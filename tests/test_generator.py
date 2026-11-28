@@ -390,6 +390,29 @@ class StyleTests(unittest.TestCase):
             self.assertEqual(store["palette"], "Espresso")
             self.assertFalse(velocitty.palette_file().exists())
 
+    def test_velocitty_opacity(self):
+        """Velocitty opacity (Terminal tab): the palette's Background with its
+        alpha, and only the terminal's own layer painted (Velocitty paints its
+        background three times over, which looked solid)."""
+        from unittest import mock
+        s = defaults()
+        s["terminal"]["velocitty_opacity"] = 85
+        t = tokens.build(s, styles.load(DEFAULT_STYLE))
+        self.assertIn(f"Background={t['term.bg']}D9\n", velocitty.palette_text(t))
+        with mock.patch.object(velocitty, "installed", return_value=True):
+            css = velocitty.opacity_css(t)
+        self.assertIn("window.terminal .term-scroller { background-color: transparent; }", css)
+        self.assertIn("inset 0 0 0 6px rgba(", css)
+        self.assertIn(", 0.85);", css)
+        s["terminal"]["velocitty_opacity"] = 100                  # the default: as before
+        t = tokens.build(s, styles.load(DEFAULT_STYLE))
+        self.assertIn(f"Background={t['term.bg']}\n", velocitty.palette_text(t))
+        with mock.patch.object(velocitty, "installed", return_value=True):
+            self.assertEqual(velocitty.opacity_css(t), "")
+        s["terminal"]["velocitty_opacity"] = 20                   # out of range
+        with self.assertRaises(settings.SettingsError):
+            settings.from_dict(s)
+
     def test_velocitty_window_css(self):
         """Velocitty's window in the theme's style, in the GTK 4 file: the
         palette's session colors kept (root red, remote blue), the theme's

@@ -44,7 +44,7 @@ DEFAULTS: dict[str, Any] = {
         "button_spacing": None,     # None: the button style's own spacing (px)
         "button_glyphs": None,      # None: the button style's own glyph set
     },
-    "terminal": {"separate_colors": False, "bg": None, "text": None},
+    "terminal": {"separate_colors": False, "bg": None, "text": None, "velocitty_opacity": 100},
     "details": {
         "tooltips": {"custom": False, "bg": None, "text": None},
         "scrollbars": {"custom": False, "mode": "overlay", "roundness": 100,
@@ -110,6 +110,7 @@ _RULES: list[tuple[tuple[str, ...], str, Any]] = [
     (("terminal", "separate_colors"), "bool", None),
     (("terminal", "bg"), "color?", None),
     (("terminal", "text"), "color?", None),
+    (("terminal", "velocitty_opacity"), "int", (50, 100)),
     (("details", "tooltips", "custom"), "bool", None),
     (("details", "tooltips", "bg"), "color?", None),
     (("details", "tooltips", "text"), "color?", None),

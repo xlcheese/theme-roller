@@ -2,6 +2,7 @@
 
 ## Next
 
+- **Velocitty opacity** on the Terminal tab, shown when Velocitty is installed: see the desktop through its terminal, from 50% to fully opaque. Velocitty has no setting of its own for it. Reopen Velocitty after Apply.
 - **The Window Borders tab says what happens on Wayland:** Cinnamon can't restart there, so most title bars change right away and the rest at your next login.
 - **Dutch reads more naturally**, thanks to Olivier Baum's review of 14 lines (Save Theme… is now Thema opslaan…).
 
