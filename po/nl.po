@@ -1,5 +1,6 @@
 # Dutch translation of Theme Roller.
 # This file is distributed under the same license as Theme Roller (GPL-3.0-or-later).
+# Revised by Olivier Baum.
 #
 msgid ""
 msgstr ""
@@ -59,7 +60,7 @@ msgstr "Importeren en exporteren"
 msgid ""
 "Folders recolored: the folder color (the front) follows your accent, and the second color (the back) a darker shade of it. Choose either and both keep their colors from then on; Reset Icons follows the theme again. Every other icon stays as in your current icon theme. Apply to use them."
 msgstr ""
-"Mappen opnieuw gekleurd: de mapkleur (de voorkant) volgt je accentkleur, en de tweede kleur (de achterkant) een donkerdere tint ervan. Kies één van beiden en beiden houden vanaf dan hun kleuren; Pictogrammen herstellen volgt het thema weer. Alle andere pictogrammen blijven zoals in je huidige pictogramthema. Pas toe om ze te gebruiken."
+"Mappen opnieuw gekleurd: de mapkleur (de voorkant) volgt je accentkleur, en de tweede kleur (de achterkant) een donkerdere tint ervan. Kies één van beide en beide houden vanaf dan hun kleuren; Pictogrammen herstellen volgt het thema weer. Alle andere pictogrammen blijven zoals in je huidige pictogramthema. Pas toe om ze te gebruiken."
 
 #: cheeselooks/app.py:65
 msgid "Themes and styles"

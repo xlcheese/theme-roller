@@ -3,7 +3,7 @@
 ## Next
 
 - **The Window Borders tab says what happens on Wayland:** Cinnamon can't restart there, so most title bars change right away and the rest at your next login.
-- **Dutch reads more naturally**, thanks to a native speaker's review of 14 lines (Save Theme… is now Thema opslaan…).
+- **Dutch reads more naturally**, thanks to Olivier Baum's review of 14 lines (Save Theme… is now Thema opslaan…).
 
 ## 0.9.1: Wayland, Velocitty and new themes
 

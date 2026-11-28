@@ -183,7 +183,7 @@ Linux Mint 22.x with Cinnamon 6.x. Everything uses the Python 3 and GTK that Min
 - Folder icons from [Mint-Y](https://github.com/linuxmint/mint-y-icons) (CC BY-SA 4.0, Sam Hewitt and Alexey Varfolomeev), [Yaru](https://github.com/ubuntu/yaru) (CC BY-SA 4.0, Canonical and the Yaru contributors) and [Breeze](https://github.com/KDE/breeze-icons) (LGPL 3+, the KDE contributors). Each style's licence is in its folder under `data/icons/`.
 - The Minted styles are after Mint-Y by Clement Lefebvre and the Linux Mint team.
 - The xl-Sa theme and style are by Ilse Hayslip.
-- Spanish revised by axrusar of the Linux Mint forums.
+- Spanish revised by axrusar of the Linux Mint forums; Dutch revised by Olivier Baum.
 - xl-Big Baddy and xl-Rad are Wesley Hayslip's designs; the Claude folders and the Claude themes were designed by Claude.
 
 ## License
