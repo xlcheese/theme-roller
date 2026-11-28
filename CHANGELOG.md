@@ -1,5 +1,10 @@
 # Changelog
 
+## Next
+
+- **The Window Borders tab says what happens on Wayland:** Cinnamon can't restart there, so most title bars change right away and the rest at your next login.
+- **Dutch reads more naturally**, thanks to a native speaker's review of 14 lines (Save Theme… is now Thema opslaan…).
+
 ## 0.9.1: Wayland, Velocitty and new themes
 
 Ready for the Linux Mint 23 beta: Wayland sessions, and Mint's new terminal, Velocitty. Five new built-in themes, and more for style sheets to set.

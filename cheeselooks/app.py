@@ -88,7 +88,8 @@ DOC_NOTES = [
     (_("Window Borders"),
      _("Title bars and window buttons: colors, height, gradient, border, roundness, and a choice of "
        "button styles and Minimize, Maximize and Close glyphs. When these change, Apply restarts "
-       "Cinnamon by itself (your windows stay open), as window borders only reload then.")),
+       "Cinnamon by itself (your windows stay open), as window borders only reload then. On Wayland, "
+       "Cinnamon can't restart: most title bars change right away, the rest at your next login.")),
     (_("Terminal"),
      _("The terminal follows the theme, or pick one of the color sets, or your own colors.")),
     (_("Details"),
