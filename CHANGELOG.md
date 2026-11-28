@@ -1,6 +1,8 @@
 # Changelog
 
-## Next
+## 0.9.2: Boing!, see-through Velocitty and a calmer panel
+
+A new window button style with its own glyphs, a see-through terminal for Velocitty, and pinned apps that stay flat in Mint's default panel list.
 
 - **Boing!**, a new window button style: nothing drawn at rest or on hover; the glyph grows a little when you point at it, and settles a touch smaller as you click. The size and click area are xl-Cheeselooks Flat's.
 - **Bubble**, a sixth set of window button glyphs (Boing!'s own): rounded outlines, a pill to minimize, a window with a title bar to maximize, two windows to restore, an outlined ✕ to close. Designed by Wesley Hayslip.
