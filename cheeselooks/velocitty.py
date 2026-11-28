@@ -78,13 +78,17 @@ def opacity_css(t: dict[str, str]) -> str:
     see-through color looked solid (85% three times over lets 0.3% through).
     Only the terminal keeps it; its 6px margin, which only the layers under it
     covered, gets the same color as an inset ring (xl_cheese tried it in the
-    Inspector on the Mint 23 beta). With Colors or Full styling."""
+    Inspector on the Mint 23 beta). The terminal's CSS background goes too:
+    our GTK 4 layer (and a theme) paints vte-terminal solid, under the color
+    it draws itself, which kept the text area white (xl_cheese). With Colors
+    or Full styling."""
     op = opacity(t)
     if op >= 100 or not installed():
         return ""
     ring = pal.rgba(t["term.bg"], op / 100)
     return ("/* Velocitty opacity (Terminal tab) */\n"
-            "window.terminal, window.terminal .term-scroller { background-color: transparent; }\n"
+            "window.terminal, window.terminal .term-scroller,\n"
+            "window.terminal vte-terminal { background-color: transparent; }\n"
             f"window.terminal .term-scroller {{ box-shadow: inset 0 0 0 {TERMINAL_MARGIN}px {ring}; }}\n")
 
 

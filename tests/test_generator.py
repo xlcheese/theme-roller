@@ -401,7 +401,7 @@ class StyleTests(unittest.TestCase):
         self.assertIn(f"Background={t['term.bg']}D9\n", velocitty.palette_text(t))
         with mock.patch.object(velocitty, "installed", return_value=True):
             css = velocitty.opacity_css(t)
-        self.assertIn("window.terminal .term-scroller { background-color: transparent; }", css)
+        self.assertIn("window.terminal vte-terminal { background-color: transparent; }", css)
         self.assertIn("inset 0 0 0 6px rgba(", css)
         self.assertIn(", 0.85);", css)
         s["terminal"]["velocitty_opacity"] = 100                  # the default: as before
