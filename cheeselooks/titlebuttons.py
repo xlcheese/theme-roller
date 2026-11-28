@@ -46,7 +46,7 @@ STYLES = {
     "unpretentious": "Unpretentious",
     "unpretentious-flat": "Unpretentious Flat",
     "claude": "Claude",
-    "boing": "Boing",
+    "boing": "Boing!",
 }
 OLD_NAMES = {"theme": "flat", "wide": "gargantuan", "circles": "unpretentious",
              "arrows": "unpretentious", "arrows-flat": "unpretentious-flat"}
@@ -110,7 +110,8 @@ GLYPHS = {
     "minus": "M3.8 8H12.2",
     "plus": "M8 3.8V12.2M3.8 8H12.2",
 }
-#   bubble glyphs (xl_cheese's design): outlines with round joins, 1.3px, their
+BUBBLE_LINE = 1.0     # px at 16px
+#   bubble glyphs (xl_cheese's design): outlines with round joins, fine lines, their
 #   bottoms on one line (12.4) as the regular set's are; close is the outline
 #   of a thick X
 BUBBLE = {
@@ -446,9 +447,12 @@ def glyph_svg(name: str, color: str, size: int = 16) -> str:
                 f"{body}</g></svg>")
     c, a = _split_color(color)
     if name in BUBBLE:
+        # fine lines: 1px at 16px, growing slower than the glyph (1.25px at 24),
+        # so a large glyph doesn't turn heavy (xl_cheese: 1.3 looked overbearing)
+        width = BUBBLE_LINE * (1 + (size - 16) / 32) * 16 / size
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 16 16">'
-                f'<path d="{BUBBLE[name]}" fill="none" stroke="{c}" stroke-opacity="{a:g}" stroke-width="1.3" '
-                'stroke-linecap="round" stroke-linejoin="round"/></svg>')
+                f'<path d="{BUBBLE[name]}" fill="none" stroke="{c}" stroke-opacity="{a:g}" '
+                f'stroke-width="{width:.3g}" stroke-linecap="round" stroke-linejoin="round"/></svg>')
     # written at the size it's shown (the drawing stays on its 16px grid): GTK 3
     # turns an SVG into pixels at its own size before scaling, so a 16px SVG
     # shown at 24 (Gargantuan) was blurred

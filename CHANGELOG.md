@@ -2,8 +2,8 @@
 
 ## Next
 
-- **Boing**, a new window button style: nothing drawn at rest or on hover; the glyph grows a little when you point at it, and settles a touch smaller as you click. The size and click area are xl-Cheeselooks Flat's.
-- **Bubble**, a sixth set of window button glyphs (Boing's own): rounded outlines, a pill to minimize, a window with a title bar to maximize, two windows to restore, an outlined ✕ to close. Designed by Wesley Hayslip.
+- **Boing!**, a new window button style: nothing drawn at rest or on hover; the glyph grows a little when you point at it, and settles a touch smaller as you click. The size and click area are xl-Cheeselooks Flat's.
+- **Bubble**, a sixth set of window button glyphs (Boing!'s own): rounded outlines, a pill to minimize, a window with a title bar to maximize, two windows to restore, an outlined ✕ to close. Designed by Wesley Hayslip.
 - **Grouped Window List** (Mint's default panel list): a pinned app with no window open is flat; it becomes a raised button once it's running, as in Mint-X. The classic Window List keeps all its buttons.
 - **Velocitty opacity** on the Terminal tab, shown when Velocitty is installed: see the desktop through its terminal, from 50% to fully opaque. Velocitty has no setting of its own for it. Reopen Velocitty after Apply.
 - **The Window Borders tab says what happens on Wayland:** Cinnamon can't restart there, so most title bars change right away and the rest at your next login.
