@@ -75,15 +75,31 @@
 
 /* --------------------------------------------------------------------------
    Window lists: full-height raised buttons (the xl_cheese panel look)
-     every button     raised, in the panel_button color (as xl_cheese does;
-                      it doesn't depend on Cinnamon having marked the app as running)
+     every button     raised, in the panel_button color; in the grouped
+                      window list only running apps (pinned ones are flat)
      hover            lighter, darker hover border
      focused window   selected_color (the accent by default), bold label
      needs attention  a red tint
    -------------------------------------------------------------------------- */
 .grouped-window-list-box, .window-list-box { spacing: {{panel.w.panel_button.spacing}}px; }
 
-.grouped-window-list-item-box, .window-list-item-box,
+/* The grouped window list (Mint's default): a pinned app with no window
+   open is flat, the raised button only once it's running (Cinnamon marks that
+   :active), as Mint-X does (xl_cheese). The classic window list lists only
+   open windows, so all its buttons are raised. */
+.grouped-window-list-item-box {
+  color: {{panel.text}};
+  margin: 0;
+  padding-top: 0;
+  padding-left: {{panel.w.panel_button.padding}}px;
+  padding-right: {{panel.w.panel_button.padding}}px;
+  border: 1px solid transparent;
+  border-radius: {{panel.r}}px;
+  background-color: transparent;
+  background-gradient-direction: none;
+  box-shadow: none;
+  transition-duration: {{hover_out_ms}}; }
+.window-list-item-box,
 .grouped-window-list-item-box:active, .grouped-window-list-item-box:checked,
 .window-list-item-box:running, .window-list-item-box:active, .window-list-item-box:checked {
   color: {{panel.text}};

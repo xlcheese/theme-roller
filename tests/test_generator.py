@@ -1249,6 +1249,11 @@ class RenderAndInstallTests(unittest.TestCase):
             install.install(REPO / "templates", t, theme, Path(tmp) / "good")
             css = (theme / "cinnamon" / "cinnamon.css").read_text()
             self.assertNotIn("{{", css)
+            # grouped window list: a pinned app with no window is flat, a running one raised
+            flat = css.rsplit("\n.grouped-window-list-item-box {", 1)[1].split("}", 1)[0]   # ours, after Mint-Y's
+            self.assertIn("background-color: transparent;", flat)
+            self.assertIn("box-shadow: none;", flat)
+            self.assertIn(".window-list-item-box,\n.grouped-window-list-item-box:active,", css)
             self.assertFalse(any(theme.rglob("*.part")))          # parts are only included
             self.assertTrue((theme / "cinnamon" / "assets" / "switch-on.svg").is_file())
             self.assertTrue((theme / "cinnamon" / "common-assets" / "misc" / "close.svg").is_file())
