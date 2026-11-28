@@ -1317,23 +1317,27 @@ msgid "A theme called “{theme}” already exists: imported as “{copy}”."
 msgstr ""
 "Er bestaat al een thema met de naam ‘{theme}’: geïmporteerd als ‘{copy}’."
 
-#: cheeselooks/titlebuttons.py:124
+#: cheeselooks/titlebuttons.py:143
 msgid "Chevrons"
 msgstr "Punthaken"
 
-#: cheeselooks/titlebuttons.py:124 settings._RULES
+#: cheeselooks/titlebuttons.py:143 settings._RULES
 msgid "Regular"
 msgstr "Normaal"
 
-#: cheeselooks/titlebuttons.py:124
+#: cheeselooks/titlebuttons.py:143
 msgid "Thin"
 msgstr "Dun"
 
-#: cheeselooks/titlebuttons.py:125
+#: cheeselooks/titlebuttons.py:144
+msgid "Bubble"
+msgstr "Bubbel"
+
+#: cheeselooks/titlebuttons.py:144
 msgid "Icon Theme"
 msgstr "Pictogramthema"
 
-#: cheeselooks/titlebuttons.py:125
+#: cheeselooks/titlebuttons.py:144
 msgid "Marks"
 msgstr "Tekens"
 

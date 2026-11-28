@@ -1027,6 +1027,24 @@ class RenderAndInstallTests(unittest.TestCase):
             t = tokens.build(s, styles.load(DEFAULT_STYLE))
             self.assertEqual(rule in t["titlebuttons4.css"], expect, style)
 
+    def test_boing_grows_its_glyphs(self):
+        """Boing: nothing drawn in any state; the glyph (Bubble by default) is
+        drawn larger on hover, in apps and on the window borders."""
+        from cheeselooks import titlebuttons
+        s = defaults()
+        s["window_borders"].update(button_style="boing", button_glyphs=None)
+        t = tokens.build(s, styles.load(DEFAULT_STYLE))
+        fc = titlebuttons.faces("boing", t)
+        self.assertTrue(all(f.shape == "none" for f in fc.values()))
+        self.assertEqual(fc[("close", "hover")].grow, titlebuttons.BOING_HOVER)
+        self.assertEqual(fc[("close", "rest")].grow, 1.0)
+        css, files = titlebuttons.css("boing", t, gtk4=True)
+        self.assertIn("tb-bubble-close-g120-", css)
+        self.assertIn('scale(1.2)', files[next(f for f in files if "bubble-close-g120" in f)])
+        tok, _files = titlebuttons.metacity("boing", t)
+        self.assertIn("bubble-close-g120", tok["wb.ops.close_prelight"])
+        self.assertNotIn("-g1", tok["wb.ops.close_focused"])
+
     def test_old_button_style_names(self):
         s = defaults()
         s["window_borders"]["button_style"] = "theme"

@@ -302,14 +302,15 @@ Theme Roller è un'applicazione gratuita che personalizza il desktop Cinnamon di
 | 288 ✂ | Chevrons | Galloni |
 | 289 ✂ | Regular | Normale |
 | 290 ✂ | Thin | Sottile |
-| 291 ✂ | Icon Theme | Tema di icone |
-| 292 ✂ | Marks | Segni |
-| 293 ✂ | Bold | Grassetto |
-| 294 ✂ | Classic | Classiche |
-| 295 ✂ | Dashed | Tratteggiato |
-| 296 ✂ | Dotted | Punteggiato |
-| 297 ✂ | Follow global | Segui Globale |
-| 298 ✂ | Light | Leggero |
-| 299 ✂ | Overlay | Sovrapposte |
-| 300 ✂ | Separate colors | Colori propri |
-| 301 ✂ | Solid | Continuo |
+| 291 ✂ | Bubble | Bolla |
+| 292 ✂ | Icon Theme | Tema di icone |
+| 293 ✂ | Marks | Segni |
+| 294 ✂ | Bold | Grassetto |
+| 295 ✂ | Classic | Classiche |
+| 296 ✂ | Dashed | Tratteggiato |
+| 297 ✂ | Dotted | Punteggiato |
+| 298 ✂ | Follow global | Segui Globale |
+| 299 ✂ | Light | Leggero |
+| 300 ✂ | Overlay | Sovrapposte |
+| 301 ✂ | Separate colors | Colori propri |
+| 302 ✂ | Solid | Continuo |

@@ -1308,23 +1308,27 @@ msgstr "El nombre superaba los {count} caracteres y se acortó a «{theme}»."
 msgid "A theme called “{theme}” already exists: imported as “{copy}”."
 msgstr "Ya existe un tema llamado «{theme}»; se importó como «{copy}»."
 
-#: cheeselooks/titlebuttons.py:124
+#: cheeselooks/titlebuttons.py:143
 msgid "Chevrons"
 msgstr "Cabrios"
 
-#: cheeselooks/titlebuttons.py:124 settings._RULES
+#: cheeselooks/titlebuttons.py:143 settings._RULES
 msgid "Regular"
 msgstr "Normal"
 
-#: cheeselooks/titlebuttons.py:124
+#: cheeselooks/titlebuttons.py:143
 msgid "Thin"
 msgstr "Fino"
 
-#: cheeselooks/titlebuttons.py:125
+#: cheeselooks/titlebuttons.py:144
+msgid "Bubble"
+msgstr "Burbuja"
+
+#: cheeselooks/titlebuttons.py:144
 msgid "Icon Theme"
 msgstr "Tema de iconos"
 
-#: cheeselooks/titlebuttons.py:125
+#: cheeselooks/titlebuttons.py:144
 msgid "Marks"
 msgstr "Marcas"
 

@@ -302,14 +302,15 @@ Theme Roller est une application gratuite qui personnalise le bureau Cinnamon de
 | 288 ✂ | Chevrons | Chevrons |
 | 289 ✂ | Regular | Normal |
 | 290 ✂ | Thin | Fin |
-| 291 ✂ | Icon Theme | Thème d'icônes |
-| 292 ✂ | Marks | Signes |
-| 293 ✂ | Bold | Gras |
-| 294 ✂ | Classic | Classique |
-| 295 ✂ | Dashed | Tirets |
-| 296 ✂ | Dotted | Pointillés |
-| 297 ✂ | Follow global | Suivre Global |
-| 298 ✂ | Light | Léger |
-| 299 ✂ | Overlay | Superposées |
-| 300 ✂ | Separate colors | Couleurs propres |
-| 301 ✂ | Solid | Plein |
+| 291 ✂ | Bubble | Bulle |
+| 292 ✂ | Icon Theme | Thème d'icônes |
+| 293 ✂ | Marks | Signes |
+| 294 ✂ | Bold | Gras |
+| 295 ✂ | Classic | Classique |
+| 296 ✂ | Dashed | Tirets |
+| 297 ✂ | Dotted | Pointillés |
+| 298 ✂ | Follow global | Suivre Global |
+| 299 ✂ | Light | Léger |
+| 300 ✂ | Overlay | Superposées |
+| 301 ✂ | Separate colors | Couleurs propres |
+| 302 ✂ | Solid | Plein |

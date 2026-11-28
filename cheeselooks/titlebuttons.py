@@ -21,6 +21,8 @@ draw behind the glyph and in what colour the glyph is. Faces are "none", a
     unpretentious       plain circles (squares with less Button roundness)
     unpretentious-flat  the same, a circle only on hover
     claude              soft squircle hover with a small accent bar
+    boing               nothing drawn, ever: the glyph grows on hover
+                        (xl_cheese; xl-Cheeselooks Flat's size and click area)
 """
 
 from __future__ import annotations
@@ -44,6 +46,7 @@ STYLES = {
     "unpretentious": "Unpretentious",
     "unpretentious-flat": "Unpretentious Flat",
     "claude": "Claude",
+    "boing": "Boing",
 }
 OLD_NAMES = {"theme": "flat", "wide": "gargantuan", "circles": "unpretentious",
              "arrows": "unpretentious", "arrows-flat": "unpretentious-flat"}
@@ -53,6 +56,7 @@ OLD_NAMES = {"theme": "flat", "wide": "gargantuan", "circles": "unpretentious",
 DEFAULT_ROUNDNESS = {
     "flat": None, "drawn": None, "linked": None, "classic": 25, "dots": 100, "gargantuan": 0,
     "gargantuan-circles": 100, "unpretentious": 100, "unpretentious-flat": 100, "claude": 60,
+    "boing": None,
 }
 
 
@@ -65,6 +69,7 @@ def roundness(style: str, chosen: int | None, theme_roundness: int) -> int:
 
 
 KINDS = ("button", "minimize", "maximize", "close")
+BOING_HOVER, BOING_PRESSED = 1.2, 1.08     # Boing: how much larger the glyph is
 STATES = ("rest", "hover", "pressed", "backdrop")
 EDGE_PAD = 6          # px from the frame edge to the first/last button (headerbar padding)
 GTK3_HEADER_PAD = 7   # Mint-Y's headerbar side padding (GTK 3)
@@ -105,6 +110,18 @@ GLYPHS = {
     "minus": "M3.8 8H12.2",
     "plus": "M8 3.8V12.2M3.8 8H12.2",
 }
+#   bubble glyphs (xl_cheese's design): outlines with round joins, 1.3px, their
+#   bottoms on one line (12.4) as the regular set's are; close is the outline
+#   of a thick X
+BUBBLE = {
+    "bubble-close": "M8 5.53L9.38 4.15A1.75 1.75 0 0 1 11.85 6.62L10.47 8L11.85 9.38A1.75 1.75 0 0 1 9.38 11.85L8 10.47L6.62 11.85A1.75 1.75 0 0 1 4.15 9.38L5.53 8L4.15 6.62A1.75 1.75 0 0 1 6.62 4.15Z",
+    "bubble-min": "M5.4 9.6H10.6A1.4 1.4 0 0 1 10.6 12.4H5.4A1.4 1.4 0 0 1 5.4 9.6Z",
+    "bubble-max": "M5.6 4.2H10.4A2 2 0 0 1 12.4 6.2V10.4A2 2 0 0 1 10.4 12.4H5.6A2 2 0 0 1 3.6 10.4V6.2"
+                  "A2 2 0 0 1 5.6 4.2ZM3.6 7.2H12.4",
+    "bubble-restore": "M4.2 6H8.8A1.6 1.6 0 0 1 10.4 7.6V10.8A1.6 1.6 0 0 1 8.8 12.4H4.2A1.6 1.6 0 0 1 2.6 10.8"
+                      "V7.6A1.6 1.6 0 0 1 4.2 6ZM2.6 8.4H10.4M5.6 6V4.8A1.6 1.6 0 0 1 7.2 3.2H11.8"
+                      "A1.6 1.6 0 0 1 13.4 4.8V8A1.6 1.6 0 0 1 11.8 9.6H10.4",
+}
 #   filled glyphs on a 16px box: Mint-Y's window button artwork (GPL-3+,
 #   Linux Mint), redrawn here as our own "regular" set
 FILLED = {
@@ -120,12 +137,14 @@ GLYPH_SETS = {
     "thin": {"close": "thin-x", "minimize": "thin-min", "maximize": "thin-max", "unmaximize": "thin-restore"},
     "chevrons": {"close": "x", "minimize": "chevron-down", "maximize": "chevron-up", "unmaximize": "diamond"},
     "marks": {"close": "x", "minimize": "minus", "maximize": "plus", "unmaximize": "plus"},
+    "bubble": {"close": "bubble-close", "minimize": "bubble-min", "maximize": "bubble-max",
+               "unmaximize": "bubble-restore"},
 }
 GLYPH_SET_NAMES = {"regular": N_("Regular"), "thin": N_("Thin"), "chevrons": N_("Chevrons"),
-                   "marks": N_("Marks"), "icons": N_("Icon Theme")}
+                   "marks": N_("Marks"), "bubble": N_("Bubble"), "icons": N_("Icon Theme")}
 # each style's own set (the picker shows it until you choose another)
 STYLE_GLYPHS = {"dots": "marks", "gargantuan": "thin", "gargantuan-circles": "thin",
-                "unpretentious": "chevrons", "unpretentious-flat": "chevrons"}
+                "unpretentious": "chevrons", "unpretentious-flat": "chevrons", "boing": "bubble"}
 
 
 def glyph_set(style: str, chosen: str | None) -> str:
@@ -172,6 +191,7 @@ class Face:
     glyph: str | None = None       # glyph colour; None hides it
     bar: str | None = None         # claude: small accent bar under the glyph
     size: int = 0                  # circle diameter / rect side when smaller than the button
+    grow: float = 1.0              # the glyph drawn this much larger (boing's hover)
 
 
 @dataclass(frozen=True)
@@ -351,6 +371,11 @@ def faces(style: str, t: dict[str, str]) -> dict[tuple[str, str], Face]:
             backdrop=none(utext))
         put(["close"], hover=rect(t["accent"], t["accent"], glyph=acc_fg, radius=sq),
             pressed=rect(acc_press, acc_press, glyph=acc_fg, radius=sq))
+    elif style == "boing":
+        # no face and no hover colour: the glyph itself answers, larger on
+        # hover and a touch smaller again while pressed
+        put(KINDS, rest=none(text), hover=Face(glyph=text, grow=BOING_HOVER),
+            pressed=Face(glyph=text, grow=BOING_PRESSED), backdrop=none(utext))
     else:  # flat
         put(KINDS, rest=none(text), hover=style_hover, pressed=style_pressed, backdrop=none(utext))
         put(["close"], hover=close_hover, pressed=close_pressed)
@@ -400,10 +425,30 @@ def _split_color(c: str) -> tuple[str, float]:
     return c, 1.0
 
 
+def grown(name: str, grow: float) -> str:
+    """The name of a glyph drawn larger (Boing's hover): name-g118 for 118%."""
+    return name if grow == 1 else f"{name}-g{round(grow * 100)}"
+
+
 def glyph_svg(name: str, color: str, size: int = 16) -> str:
     """A glyph in one colour, as an SVG the size it's shown. Filled and stroked
-    glyphs are drawn on a 16px grid; thin ones are drawn for the size itself."""
+    glyphs are drawn on a 16px grid; thin ones are drawn for the size itself.
+    A grown name (grown()) is the same glyph scaled round the centre."""
+    m = re.match(r"(.+)-g(\d+)$", name)
+    if m:
+        base, k = m.group(1), int(m.group(2)) / 100
+        svg = glyph_svg(base, color, size)
+        head, rest = svg.split(">", 1)
+        body = rest.rsplit("</svg>", 1)[0]
+        box = 16 if base in FILLED or base in GLYPHS or base in BUBBLE else size
+        c0 = box / 2
+        return (f'{head}><g transform="translate({c0:g} {c0:g}) scale({k:g}) translate({-c0:g} {-c0:g})">'
+                f"{body}</g></svg>")
     c, a = _split_color(color)
+    if name in BUBBLE:
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 16 16">'
+                f'<path d="{BUBBLE[name]}" fill="none" stroke="{c}" stroke-opacity="{a:g}" stroke-width="1.3" '
+                'stroke-linecap="round" stroke-linejoin="round"/></svg>')
     # written at the size it's shown (the drawing stays on its 16px grid): GTK 3
     # turns an SVG into pixels at its own size before scaling, so a 16px SVG
     # shown at 24 (Gargantuan) was blurred
@@ -643,14 +688,15 @@ def metacity(style: str, t: dict[str, str]) -> tuple[dict[str, str], dict[str, s
         files[name] = face_svg(face, g.fw, g.fh, corner_, shape, joined)
         return f'\t<image filename="{name}" {CENTER}/>\n'
 
-    def glyph_op(fn: str, color: str | None) -> str:
+    def glyph_op(fn: str, color: str | None, grow: float = 1.0) -> str:
         if color is None:
             return ""
         s = g.glyph or 16
         if fn in glyphs:
             c, _a = _split_color(color)
-            name = _name(glyphs[fn], c, str(s))
-            files[name] = glyph_svg(glyphs[fn], color, s)
+            gname = grown(glyphs[fn], grow)
+            name = _name(gname, c, str(s))
+            files[name] = glyph_svg(gname, color, s)
             return (f'\t<image filename="{name}" x="(width-{s})/2" y="(height-{s})/2" '
                     f'width="{s}" height="{s}"/>\n')
         if icons:        # the icon theme's glyph, copied in the right colour
@@ -661,6 +707,7 @@ def metacity(style: str, t: dict[str, str]) -> tuple[dict[str, str], dict[str, s
                 c, _a = _split_color(color)
                 name = _name("icon", fn, c, str(s))
                 files[name] = svg
+                s = round(s * grow)      # boing's hover: the same picture drawn larger
                 return (f'\t<image filename="{name}" x="(width-{s})/2" y="(height-{s})/2" '
                         f'width="{s}" height="{s}"/>\n')
         if g.glyph:      # the theme's glyph, scaled (gargantuan)
@@ -675,10 +722,10 @@ def metacity(style: str, t: dict[str, str]) -> tuple[dict[str, str], dict[str, s
                                 ("backdrop", "unfocused")):
             face = fc[(k, state)]
             c = corner if fn == "close" else (None, 0)
-            tok[f"wb.ops.{fn}_{op_state}"] = (face_op(face, c, fn) + glyph_op(fn, face.glyph)) or "\t"
+            tok[f"wb.ops.{fn}_{op_state}"] = (face_op(face, c, fn) + glyph_op(fn, face.glyph, face.grow)) or "\t"
             if fn == "close" and corner[0]:
                 # maximized and tiled windows have square corners
-                tok[f"wb.ops.{fn}_{op_state}_square"] = (face_op(face, (None, 0), fn) + glyph_op(fn, face.glyph)) or "\t"
+                tok[f"wb.ops.{fn}_{op_state}_square"] = (face_op(face, (None, 0), fn) + glyph_op(fn, face.glyph, face.grow)) or "\t"
             elif fn == "close":
                 tok[f"wb.ops.{fn}_{op_state}_square"] = tok[f"wb.ops.{fn}_{op_state}"]
     return tok, files
@@ -945,6 +992,7 @@ def _muffin_css(style: str, t: dict[str, str], g: Geometry, fc: dict, glyphs: di
         imgs, sizes, pos = [], [], []
         if glyph_name and face.glyph:
             c, _a = _split_color(face.glyph)
+            glyph_name = grown(glyph_name, face.grow)
             name = _name(glyph_name, c, str(gs))
             files[name] = glyph_svg(glyph_name, face.glyph, gs)
             imgs.append(f'url("assets/{name}")')
@@ -1068,6 +1116,10 @@ def css(style: str, t: dict[str, str], gtk4: bool = False) -> tuple[str, dict[st
                    # it fades (with its own transition it lagged behind the face)
                    f"  transition: none; }}")
 
+    if not glyphs and style == "boing":
+        # the icon theme's glyphs (GTK draws them): larger on hover, as ours are
+        out.append(f"{sel('', ':hover' + child)} {{ -gtk-icon-transform: scale({BOING_HOVER:g}); }}")
+        out.append(f"{sel('', ':active' + child)} {{ -gtk-icon-transform: scale({BOING_PRESSED:g}); }}")
     if not glyphs and g.glyph and g.glyph != 16:
         # the icon theme's glyphs, at this style's glyph size
         rule = f"-gtk-icon-size: {g.glyph}px;" if gtk4 else f"-gtk-icon-transform: scale({g.glyph / 16:g});"
@@ -1099,6 +1151,7 @@ def css(style: str, t: dict[str, str], gtk4: bool = False) -> tuple[str, dict[st
         if glyph_slot:
             if glyph_name and face.glyph:
                 c, _a = _split_color(face.glyph)
+                glyph_name = grown(glyph_name, face.grow)
                 name = _name(glyph_name, c, str(gs))
                 files[name] = glyph_svg(glyph_name, face.glyph, gs)
                 layers.append(f'url("{assets}{name}")')

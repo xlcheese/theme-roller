@@ -1303,23 +1303,27 @@ msgstr "Имя темы было длиннее {count} символов: сок
 msgid "A theme called “{theme}” already exists: imported as “{copy}”."
 msgstr "Тема «{theme}» уже есть: импортирована как «{copy}»."
 
-#: cheeselooks/titlebuttons.py:124
+#: cheeselooks/titlebuttons.py:143
 msgid "Chevrons"
 msgstr "Уголки"
 
-#: cheeselooks/titlebuttons.py:124 settings._RULES
+#: cheeselooks/titlebuttons.py:143 settings._RULES
 msgid "Regular"
 msgstr "Обычный"
 
-#: cheeselooks/titlebuttons.py:124
+#: cheeselooks/titlebuttons.py:143
 msgid "Thin"
 msgstr "Тонкие"
 
-#: cheeselooks/titlebuttons.py:125
+#: cheeselooks/titlebuttons.py:144
+msgid "Bubble"
+msgstr "Пузырь"
+
+#: cheeselooks/titlebuttons.py:144
 msgid "Icon Theme"
 msgstr "Тема значков"
 
-#: cheeselooks/titlebuttons.py:125
+#: cheeselooks/titlebuttons.py:144
 msgid "Marks"
 msgstr "Знаки"
 

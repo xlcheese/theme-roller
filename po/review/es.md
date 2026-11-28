@@ -302,14 +302,15 @@ Theme Roller es una aplicación gratuita para personalizar el escritorio Cinnamo
 | 288 ✂ | Chevrons | Cabrios |
 | 289 ✂ | Regular | Normal |
 | 290 ✂ | Thin | Fino |
-| 291 ✂ | Icon Theme | Tema de iconos |
-| 292 ✂ | Marks | Marcas |
-| 293 ✂ | Bold | Negrita |
-| 294 ✂ | Classic | Clásico |
-| 295 ✂ | Dashed | A trazos |
-| 296 ✂ | Dotted | Punteado |
-| 297 ✂ | Follow global | Seguir Global |
-| 298 ✂ | Light | Ligero |
-| 299 ✂ | Overlay | Superpuesto |
-| 300 ✂ | Separate colors | Colores propios |
-| 301 ✂ | Solid | Sólido |
+| 291 ✂ | Bubble | Burbuja |
+| 292 ✂ | Icon Theme | Tema de iconos |
+| 293 ✂ | Marks | Marcas |
+| 294 ✂ | Bold | Negrita |
+| 295 ✂ | Classic | Clásico |
+| 296 ✂ | Dashed | A trazos |
+| 297 ✂ | Dotted | Punteado |
+| 298 ✂ | Follow global | Seguir Global |
+| 299 ✂ | Light | Ligero |
+| 300 ✂ | Overlay | Superpuesto |
+| 301 ✂ | Separate colors | Colores propios |
+| 302 ✂ | Solid | Sólido |

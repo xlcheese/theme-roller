@@ -302,14 +302,15 @@ Theme Roller is een gratis programma dat het Cinnamon-bureaublad van Linux Mint 
 | 288 ✂ | Chevrons | Punthaken |
 | 289 ✂ | Regular | Normaal |
 | 290 ✂ | Thin | Dun |
-| 291 ✂ | Icon Theme | Pictogramthema |
-| 292 ✂ | Marks | Tekens |
-| 293 ✂ | Bold | Vet |
-| 294 ✂ | Classic | Klassiek |
-| 295 ✂ | Dashed | Gestreept |
-| 296 ✂ | Dotted | Gestippeld |
-| 297 ✂ | Follow global | Algemeen volgen |
-| 298 ✂ | Light | Licht |
-| 299 ✂ | Overlay | Zwevend |
-| 300 ✂ | Separate colors | Eigen kleuren |
-| 301 ✂ | Solid | Doorgetrokken |
+| 291 ✂ | Bubble | Bubbel |
+| 292 ✂ | Icon Theme | Pictogramthema |
+| 293 ✂ | Marks | Tekens |
+| 294 ✂ | Bold | Vet |
+| 295 ✂ | Classic | Klassiek |
+| 296 ✂ | Dashed | Gestreept |
+| 297 ✂ | Dotted | Gestippeld |
+| 298 ✂ | Follow global | Algemeen volgen |
+| 299 ✂ | Light | Licht |
+| 300 ✂ | Overlay | Zwevend |
+| 301 ✂ | Separate colors | Eigen kleuren |
+| 302 ✂ | Solid | Doorgetrokken |
