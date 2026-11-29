@@ -228,6 +228,8 @@ def from_dict(data: dict) -> dict:
         wb["button_style"] = titlebuttons.OLD_NAMES[wb["button_style"]]     # names before v1
     if isinstance(wb, dict) and wb.get("button_glyphs") == "theme":
         wb["button_glyphs"] = "regular"                                      # renamed
+    if isinstance(wb, dict) and wb.get("button_glyphs") == "bubble":
+        wb["button_glyphs"] = "corners"           # Bubble, replaced by Corners before its release
     integ = merged.get("integration")
     if isinstance(integ, dict):
         # three switches before 22 Nov (colors, GNOME accent, full styling): now one

@@ -302,9 +302,9 @@ O Theme Roller é um aplicativo gratuito que personaliza a área de trabalho Cin
 | 288 ✂ | Chevrons | Divisas |
 | 289 ✂ | Regular | Normal |
 | 290 ✂ | Thin | Fino |
-| 291 ✂ | Bubble | Bolha |
-| 292 ✂ | Icon Theme | Tema de ícones |
-| 293 ✂ | Marks | Sinais |
+| 291 ✂ | Icon Theme | Tema de ícones |
+| 292 ✂ | Marks | Sinais |
+| 293 ✂ | This way, please | Por aqui, por favor |
 | 294 ✂ | Bold | Negrito |
 | 295 ✂ | Classic | Clássico |
 | 296 ✂ | Dashed | Tracejado |

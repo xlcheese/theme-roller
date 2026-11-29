@@ -110,18 +110,15 @@ GLYPHS = {
     "minus": "M3.8 8H12.2",
     "plus": "M8 3.8V12.2M3.8 8H12.2",
 }
-BUBBLE_LINE = 1.0     # px at 16px
-#   bubble glyphs (xl_cheese's design): outlines with round joins, fine lines, their
-#   bottoms on one line (12.4) as the regular set's are; close is the outline
-#   of a thick X
-BUBBLE = {
-    "bubble-close": "M8 5.53L9.38 4.15A1.75 1.75 0 0 1 11.85 6.62L10.47 8L11.85 9.38A1.75 1.75 0 0 1 9.38 11.85L8 10.47L6.62 11.85A1.75 1.75 0 0 1 4.15 9.38L5.53 8L4.15 6.62A1.75 1.75 0 0 1 6.62 4.15Z",
-    "bubble-min": "M5.4 9.6H10.6A1.4 1.4 0 0 1 10.6 12.4H5.4A1.4 1.4 0 0 1 5.4 9.6Z",
-    "bubble-max": "M5.6 4.2H10.4A2 2 0 0 1 12.4 6.2V10.4A2 2 0 0 1 10.4 12.4H5.6A2 2 0 0 1 3.6 10.4V6.2"
-                  "A2 2 0 0 1 5.6 4.2ZM3.6 7.2H12.4",
-    "bubble-restore": "M4.2 6H8.8A1.6 1.6 0 0 1 10.4 7.6V10.8A1.6 1.6 0 0 1 8.8 12.4H4.2A1.6 1.6 0 0 1 2.6 10.8"
-                      "V7.6A1.6 1.6 0 0 1 4.2 6ZM2.6 8.4H10.4M5.6 6V4.8A1.6 1.6 0 0 1 7.2 3.2H11.8"
-                      "A1.6 1.6 0 0 1 13.4 4.8V8A1.6 1.6 0 0 1 11.8 9.6H10.4",
+CORNER_LINE = 1.0     # px at 16px
+#   corner glyphs (xl_cheese's pick: "big, thin and crisp"): arrows out to the
+#   corners to maximize and in from them to restore, a bar to minimize, an X;
+#   1px lines, the straight ones on whole pixels, their bottoms on one line (13.5)
+CORNERS = {
+    "corner-close": "M3.5 4.5 12.5 13.5M12.5 4.5 3.5 13.5",
+    "corner-min": "M3.5 13.5H12.5",
+    "corner-max": "M8.8 7.2 13.5 2.5M9.5 2.5H13.5V6.5M7.2 8.8 2.5 13.5M2.5 9.5V13.5H6.5",
+    "corner-restore": "M13.5 2.5 9.5 6.5M9.5 3.5V6.5H12.5M2.5 13.5 6.5 9.5M3.5 9.5H6.5V12.5",
 }
 #   filled glyphs on a 16px box: Mint-Y's window button artwork (GPL-3+,
 #   Linux Mint), redrawn here as our own "regular" set
@@ -138,14 +135,14 @@ GLYPH_SETS = {
     "thin": {"close": "thin-x", "minimize": "thin-min", "maximize": "thin-max", "unmaximize": "thin-restore"},
     "chevrons": {"close": "x", "minimize": "chevron-down", "maximize": "chevron-up", "unmaximize": "diamond"},
     "marks": {"close": "x", "minimize": "minus", "maximize": "plus", "unmaximize": "plus"},
-    "bubble": {"close": "bubble-close", "minimize": "bubble-min", "maximize": "bubble-max",
-               "unmaximize": "bubble-restore"},
+    "corners": {"close": "corner-close", "minimize": "corner-min", "maximize": "corner-max",
+                "unmaximize": "corner-restore"},
 }
 GLYPH_SET_NAMES = {"regular": N_("Regular"), "thin": N_("Thin"), "chevrons": N_("Chevrons"),
-                   "marks": N_("Marks"), "bubble": N_("Bubble"), "icons": N_("Icon Theme")}
+                   "marks": N_("Marks"), "corners": N_("This way, please"), "icons": N_("Icon Theme")}
 # each style's own set (the picker shows it until you choose another)
 STYLE_GLYPHS = {"dots": "marks", "gargantuan": "thin", "gargantuan-circles": "thin",
-                "unpretentious": "chevrons", "unpretentious-flat": "chevrons", "boing": "bubble"}
+                "unpretentious": "chevrons", "unpretentious-flat": "chevrons", "boing": "corners"}
 
 
 def glyph_set(style: str, chosen: str | None) -> str:
@@ -441,18 +438,18 @@ def glyph_svg(name: str, color: str, size: int = 16) -> str:
         svg = glyph_svg(base, color, size)
         head, rest = svg.split(">", 1)
         body = rest.rsplit("</svg>", 1)[0]
-        box = 16 if base in FILLED or base in GLYPHS or base in BUBBLE else size
+        box = 16 if base in FILLED or base in GLYPHS or base in CORNERS else size
         c0 = box / 2
         return (f'{head}><g transform="translate({c0:g} {c0:g}) scale({k:g}) translate({-c0:g} {-c0:g})">'
                 f"{body}</g></svg>")
     c, a = _split_color(color)
-    if name in BUBBLE:
+    if name in CORNERS:
         # fine lines: 1px at 16px, growing slower than the glyph (1.25px at 24),
-        # so a large glyph doesn't turn heavy (xl_cheese: 1.3 looked overbearing)
-        width = BUBBLE_LINE * (1 + (size - 16) / 32) * 16 / size
+        # so a large glyph doesn't turn heavy; square ends keep them crisp
+        width = CORNER_LINE * (1 + (size - 16) / 32) * 16 / size
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 16 16">'
-                f'<path d="{BUBBLE[name]}" fill="none" stroke="{c}" stroke-opacity="{a:g}" '
-                f'stroke-width="{width:.3g}" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+                f'<path d="{CORNERS[name]}" fill="none" stroke="{c}" stroke-opacity="{a:g}" '
+                f'stroke-width="{width:.3g}" stroke-linecap="square" stroke-linejoin="miter"/></svg>')
     # written at the size it's shown (the drawing stays on its 16px grid): GTK 3
     # turns an SVG into pixels at its own size before scaling, so a 16px SVG
     # shown at 24 (Gargantuan) was blurred

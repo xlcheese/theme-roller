@@ -302,9 +302,9 @@ Theme Roller ist ein kostenloses Programm, das den Cinnamon-Desktop von Linux Mi
 | 288 ✂ | Chevrons | Winkel |
 | 289 ✂ | Regular | Normal |
 | 290 ✂ | Thin | Dünn |
-| 291 ✂ | Bubble | Blase |
-| 292 ✂ | Icon Theme | Symbolthema |
-| 293 ✂ | Marks | Zeichen |
+| 291 ✂ | Icon Theme | Symbolthema |
+| 292 ✂ | Marks | Zeichen |
+| 293 ✂ | This way, please | Hier entlang, bitte |
 | 294 ✂ | Bold | Fett |
 | 295 ✂ | Classic | Klassisch |
 | 296 ✂ | Dashed | Gestrichelt |
