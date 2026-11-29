@@ -156,6 +156,7 @@ def block(templates_dir: Path, t: dict[str, str], css_variables: bool, full: boo
     # light touch, as Colors is for other apps)
     from . import velocitty
     vel = velocitty.gtk4_css(t, "", True) if full else ""
+    vel += velocitty.opacity_css(t)        # see-through, in either mode
     if vel:
         css += "\n" + vel.replace('url("assets/', f'url("{ASSETS}/').replace("url('assets/", f"url('{ASSETS}/")
     return f"{BEGIN}\n{css.rstrip()}\n{END}\n"

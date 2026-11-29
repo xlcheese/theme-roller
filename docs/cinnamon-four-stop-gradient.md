@@ -155,7 +155,7 @@ Test cases, with screenshots for the pull request:
    the new properties, that existing themes are unchanged, and before/after
    screenshots.
 4. Be patient: review can take weeks to months. If it's merged, it ships in a
-   later Cinnamon release (Mint 23 or later), and xl-Cheeselooks starts writing
+   later Cinnamon release (Mint 27 or later), and xl-Cheeselooks starts writing
    the middle stops.
 
 Optional: open an issue first ("St: allow a step in background gradients for

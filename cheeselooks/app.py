@@ -88,7 +88,8 @@ DOC_NOTES = [
     (_("Window Borders"),
      _("Title bars and window buttons: colors, height, gradient, border, roundness, and a choice of "
        "button styles and Minimize, Maximize and Close glyphs. When these change, Apply restarts "
-       "Cinnamon by itself (your windows stay open), as window borders only reload then.")),
+       "Cinnamon by itself (your windows stay open), as window borders only reload then. On Wayland, "
+       "Cinnamon can't restart: most title bars change right away, the rest at your next login.")),
     (_("Terminal"),
      _("The terminal follows the theme, or pick one of the color sets, or your own colors.")),
     (_("Details"),
@@ -120,6 +121,7 @@ LABELS = {
     "mode": _("Mode"), "color": _("Color"), "width": _("Width"), "style": _("Style"),
     "libadwaita": _("GNOME-style apps"),
     "enabled": _("Custom folder style"), "folder_color": _("Folder color"), "second_color": _("Second color"),
+    "velocitty_opacity": _("Velocitty opacity"),
     "flatpak_access": _("Flatpak apps"), "qt_colors": _("Qt apps (VLC…)"), "editor_colors": _("Text editors (Xed…)"),
 }
 GROUPS = {"panel_shape": _("Panel style"), "menu_shape": _("Menu style"), "tooltips": _("Tooltips"),
@@ -459,6 +461,8 @@ class SettingsWindow(Gtk.ApplicationWindow):
                 grid.attach(self._folder_style_picker(path, extra), 0, row, 2, 1)
                 row += 1
                 continue
+            if path == ("terminal", "velocitty_opacity") and not velocitty.installed():
+                continue                            # only with Velocitty (Linux Mint 27's terminal)
             if path == ("icons", "enabled"):
                 self.icons_switch_label = label     # "Custom folder style", "Yaru folder style"
             if path == ("icons", "second_color"):
@@ -1517,7 +1521,7 @@ frame.xl-prev-window > border {{ border: {t['wb.border_width']}px solid {t['wb.b
             self.data["window_borders"]["button_spacing"] = None
         parent = _get(self.data, path[:-1])
         for gate, on in GATES.items():       # changing a setting turns its hidden switch on
-            if gate in parent and path[-1] != gate:
+            if gate in parent and path[-1] != gate and path != ("terminal", "velocitty_opacity"):
                 parent[gate] = on
         self.after_change()
 
@@ -1950,7 +1954,9 @@ frame.xl-prev-window > border {{ border: {t['wb.border_width']}px solid {t['wb.b
         """Velocitty open with full styling: it reads its window's look only
         when it starts (its palette, all Colors mode gives it, changes at once)."""
         full = data.get("integration", {}).get("libadwaita") == "full"
-        return (" " + _("Reopen Velocitty to see the changes.")) if full and velocitty.running() else ""
+        # its opacity is in the GTK 4 file too, in either mode
+        see_through = data.get("terminal", {}).get("velocitty_opacity", 100) < 100
+        return (" " + _("Reopen Velocitty to see the changes.")) if (full or see_through) and velocitty.running() else ""
 
     def _login_note(self, log: list[str]) -> tuple[str, str | None]:
         """On Wayland, the title bars Cinnamon draws (older apps, through

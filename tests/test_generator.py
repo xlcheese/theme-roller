@@ -300,7 +300,7 @@ class StyleTests(unittest.TestCase):
             styles.load(d)
 
     def test_no_restart_on_wayland(self):
-        """On Wayland Cinnamon can't restart (Mint 23 beta): not asked, and the
+        """On Wayland Cinnamon can't restart (Mint 27 beta): not asked, and the
         app says window borders change at the next login."""
         import os
         from unittest import mock
@@ -358,7 +358,7 @@ class StyleTests(unittest.TestCase):
             self.assertEqual(assets(), only_now)
 
     def test_velocitty_palette(self):
-        """Velocitty (Mint 23's terminal): a Theme Roller palette from the theme,
+        """Velocitty (Mint 27's terminal): a Theme Roller palette from the theme,
         switched to the first time, kept when you pick another, your previous
         palette back when our colors come out. Velocitty reads it as it reads
         its own (a [Palette] section used for light and dark)."""
@@ -389,6 +389,29 @@ class StyleTests(unittest.TestCase):
             velocitty.disable()                           # colors out: yours back
             self.assertEqual(store["palette"], "Espresso")
             self.assertFalse(velocitty.palette_file().exists())
+
+    def test_velocitty_opacity(self):
+        """Velocitty opacity (Terminal tab): the palette's Background with its
+        alpha, and only the terminal's own layer painted (Velocitty paints its
+        background three times over, which looked solid)."""
+        from unittest import mock
+        s = defaults()
+        s["terminal"]["velocitty_opacity"] = 85
+        t = tokens.build(s, styles.load(DEFAULT_STYLE))
+        self.assertIn(f"Background={t['term.bg']}D9\n", velocitty.palette_text(t))
+        with mock.patch.object(velocitty, "installed", return_value=True):
+            css = velocitty.opacity_css(t)
+        self.assertIn("window.terminal vte-terminal { background-color: transparent; }", css)
+        self.assertIn("inset 0 0 0 6px rgba(", css)
+        self.assertIn(", 0.85);", css)
+        s["terminal"]["velocitty_opacity"] = 100                  # the default: as before
+        t = tokens.build(s, styles.load(DEFAULT_STYLE))
+        self.assertIn(f"Background={t['term.bg']}\n", velocitty.palette_text(t))
+        with mock.patch.object(velocitty, "installed", return_value=True):
+            self.assertEqual(velocitty.opacity_css(t), "")
+        s["terminal"]["velocitty_opacity"] = 20                   # out of range
+        with self.assertRaises(settings.SettingsError):
+            settings.from_dict(s)
 
     def test_velocitty_window_css(self):
         """Velocitty's window in the theme's style, in the GTK 4 file: the
@@ -1004,6 +1027,24 @@ class RenderAndInstallTests(unittest.TestCase):
             t = tokens.build(s, styles.load(DEFAULT_STYLE))
             self.assertEqual(rule in t["titlebuttons4.css"], expect, style)
 
+    def test_boing_grows_its_glyphs(self):
+        """Boing: nothing drawn in any state; the glyph (Corners by default) is
+        drawn larger on hover, in apps and on the window borders."""
+        from cheeselooks import titlebuttons
+        s = defaults()
+        s["window_borders"].update(button_style="boing", button_glyphs=None)
+        t = tokens.build(s, styles.load(DEFAULT_STYLE))
+        fc = titlebuttons.faces("boing", t)
+        self.assertTrue(all(f.shape == "none" for f in fc.values()))
+        self.assertEqual(fc[("close", "hover")].grow, titlebuttons.BOING_HOVER)
+        self.assertEqual(fc[("close", "rest")].grow, 1.0)
+        css, files = titlebuttons.css("boing", t, gtk4=True)
+        self.assertIn("tb-corner-close-g123-", css)
+        self.assertIn('scale(1.23)', files[next(f for f in files if "corner-close-g123" in f)])
+        tok, _files = titlebuttons.metacity("boing", t)
+        self.assertIn("corner-close-g123", tok["wb.ops.close_prelight"])
+        self.assertNotIn("-g1", tok["wb.ops.close_focused"])
+
     def test_old_button_style_names(self):
         s = defaults()
         s["window_borders"]["button_style"] = "theme"
@@ -1226,6 +1267,11 @@ class RenderAndInstallTests(unittest.TestCase):
             install.install(REPO / "templates", t, theme, Path(tmp) / "good")
             css = (theme / "cinnamon" / "cinnamon.css").read_text()
             self.assertNotIn("{{", css)
+            # grouped window list: a pinned app with no window is flat, a running one raised
+            flat = css.rsplit("\n.grouped-window-list-item-box {", 1)[1].split("}", 1)[0]   # ours, after Mint-Y's
+            self.assertIn("background-color: transparent;", flat)
+            self.assertIn("box-shadow: none;", flat)
+            self.assertIn(".window-list-item-box,\n.grouped-window-list-item-box:active,", css)
             self.assertFalse(any(theme.rglob("*.part")))          # parts are only included
             self.assertTrue((theme / "cinnamon" / "assets" / "switch-on.svg").is_file())
             self.assertTrue((theme / "cinnamon" / "common-assets" / "misc" / "close.svg").is_file())

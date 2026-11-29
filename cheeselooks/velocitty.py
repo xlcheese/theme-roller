@@ -1,4 +1,4 @@
-"""Velocitty, Linux Mint's terminal (Mint 23): a palette from your theme.
+"""Velocitty, Linux Mint's terminal (Mint 27): a palette from your theme.
 
 Velocitty (github.com/xapp-project/velocitty) draws its window in its own
 colors: a palette, not the GTK theme. Its header bar is the palette's Titlebar
@@ -26,6 +26,7 @@ from . import palette as pal
 from . import paths, reload
 
 SCHEMA, KEY = "org.x.velocitty", "palette"
+TERMINAL_MARGIN = 6       # Velocitty's margin round the terminal (velocitty/tab.py)
 NAME = "Theme Roller"
 
 # Linux Mint's Mint.palette (Velocitty 1.1.1): the 16 terminal colors, and the
@@ -59,11 +60,44 @@ def installed() -> bool:
     return reload.available() and reload.get(SCHEMA, KEY) is not None
 
 
+def opacity(t: dict[str, str]) -> int:
+    """Velocitty opacity (Terminal tab), in percent."""
+    return int(t.get("term.velocitty_opacity", "100"))
+
+
+def _alpha_hex(t: dict[str, str]) -> str:
+    """The palette's Background with its opacity: #RRGGBBAA, which Velocitty
+    passes on to the terminal as it is. Nothing at 100%."""
+    op = opacity(t)
+    return "" if op >= 100 else f"{round(op * 255 / 100):02X}"
+
+
+def opacity_css(t: dict[str, str]) -> str:
+    """Velocitty see-through: it paints its background three times (the
+    window, the terminal's scrolled area and the terminal itself), so even a
+    see-through color looked solid (85% three times over lets 0.3% through).
+    Only the terminal keeps it; its 6px margin, which only the layers under it
+    covered, gets the same color as an inset ring (xl_cheese tried it in the
+    Inspector on the Mint 27 beta). The terminal's CSS background goes too:
+    our GTK 4 layer (and a theme) paints vte-terminal solid, under the color
+    it draws itself, which kept the text area white (xl_cheese). With Colors
+    or Full styling."""
+    op = opacity(t)
+    if op >= 100 or not installed():
+        return ""
+    ring = pal.rgba(t["term.bg"], op / 100)
+    return ("/* Velocitty opacity (Terminal tab) */\n"
+            "window.terminal, window.terminal .term-scroller,\n"
+            "window.terminal vte-terminal { background-color: transparent; }\n"
+            f"window.terminal .term-scroller {{ box-shadow: inset 0 0 0 {TERMINAL_MARGIN}px {ring}; }}\n")
+
+
 def palette_text(t: dict[str, str]) -> str:
     """The palette: one set of colors, for both Velocitty's light and dark styles."""
     bg, fg = t["term.bg"], t["term.text"]
     mint = _MINT["dark" if pal.luminance(bg) < pal.luminance(fg) else "light"]
-    lines = ["[Palette]", f"Name={NAME}", f"Foreground={fg}", f"Background={bg}", f"Titlebar={t['wb.title']}"]
+    lines = ["[Palette]", f"Name={NAME}", f"Foreground={fg}", f"Background={bg}{_alpha_hex(t)}",
+             f"Titlebar={t['wb.title']}"]
     lines += [f"Color{i + 1}={c}" for i, c in enumerate(mint["colors"])]
     lines += [f"Admin={mint['Admin']}", f"Remote={mint['Remote']}"]
     lines += [f"{k}={v}" for k, v in _TAB_COLORS.items()]
@@ -209,7 +243,8 @@ def gtk4_css(t: dict[str, str], titlebuttons: str = "", full: bool = False) -> s
     p = _read_palette(name, dark_ui)
     if not p or not all(k in p for k in ("Foreground", "Background", "Titlebar")):
         return ""
-    bg, fg, title = p["Background"], p["Foreground"], p["Titlebar"]
+    # a see-through Background (Velocitty opacity): its color without the alpha
+    bg, fg, title = p["Background"][:7], p["Foreground"], p["Titlebar"]
     title_fg = fg if pal.contrast(fg, title) >= 4.5 else _readable(title)
     shade = "rgba(255, 255, 255, 0.16)" if pal.luminance(bg) < 0.179 else "rgba(0, 0, 0, 0.10)"
     # the theme's title bar gradient: its top is the color lightened by this much
@@ -268,7 +303,7 @@ def gtk4_css(t: dict[str, str], titlebuttons: str = "", full: bool = False) -> s
             f"  background-image: {run}, {run}, {gloss}; }}",
             # the tab strip: neither the header bar nor the terminal; the open tab joins the terminal
             # (on the tab bar itself too: newer libadwaita draws the strip there,
-            # or lets the top bar's color behind it show, xl_cheese's Mint 23 beta)
+            # or lets the top bar's color behind it show, xl_cheese's Mint 27 beta)
             f"window.terminal tabbar, window.terminal tabbar:backdrop,\n"
             f"window.terminal tabbar .box, window.terminal tabbar .box:backdrop {{\n"
             f"  background-color: {strip};\n  color: {strip_fg};\n  background-image: none; }}",

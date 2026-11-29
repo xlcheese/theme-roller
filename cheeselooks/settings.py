@@ -44,7 +44,7 @@ DEFAULTS: dict[str, Any] = {
         "button_spacing": None,     # None: the button style's own spacing (px)
         "button_glyphs": None,      # None: the button style's own glyph set
     },
-    "terminal": {"separate_colors": False, "bg": None, "text": None},
+    "terminal": {"separate_colors": False, "bg": None, "text": None, "velocitty_opacity": 100},
     "details": {
         "tooltips": {"custom": False, "bg": None, "text": None},
         "scrollbars": {"custom": False, "mode": "overlay", "roundness": 100,
@@ -110,6 +110,7 @@ _RULES: list[tuple[tuple[str, ...], str, Any]] = [
     (("terminal", "separate_colors"), "bool", None),
     (("terminal", "bg"), "color?", None),
     (("terminal", "text"), "color?", None),
+    (("terminal", "velocitty_opacity"), "int", (50, 100)),
     (("details", "tooltips", "custom"), "bool", None),
     (("details", "tooltips", "bg"), "color?", None),
     (("details", "tooltips", "text"), "color?", None),
@@ -227,6 +228,8 @@ def from_dict(data: dict) -> dict:
         wb["button_style"] = titlebuttons.OLD_NAMES[wb["button_style"]]     # names before v1
     if isinstance(wb, dict) and wb.get("button_glyphs") == "theme":
         wb["button_glyphs"] = "regular"                                      # renamed
+    if isinstance(wb, dict) and wb.get("button_glyphs") == "bubble":
+        wb["button_glyphs"] = "corners"           # Bubble, replaced by Corners before its release
     integ = merged.get("integration")
     if isinstance(integ, dict):
         # three switches before 22 Nov (colors, GNOME accent, full styling): now one

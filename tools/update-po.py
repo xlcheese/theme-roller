@@ -33,7 +33,7 @@ SOURCES = sorted((ROOT / "cheeselooks").glob("*.py"))
 LANG_NAMES = {"de": "German", "es": "Spanish", "fr": "French", "it": "Italian", "nl": "Dutch",
               "pt_BR": "Portuguese (Brazil)", "ru": "Russian"}
 # who revised each language (the file's header says so)
-REVIEWERS = {"es": "axrusar (Linux Mint forums)"}
+REVIEWERS = {"es": "axrusar (Linux Mint forums)", "nl": "Olivier Baum"}
 PLURAL_FORMS = {"ru": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);",
                 "fr": "nplurals=2; plural=(n > 1);", "pt_BR": "nplurals=2; plural=(n > 1);"}
 

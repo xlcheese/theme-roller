@@ -50,7 +50,7 @@ def identity() -> str:
     """This Theme Roller: its version and where its code is. A watcher of
     another (an older package's, from before the theme was called Theme-Roller)
     took our colors out after every Apply: it didn't know the new name
-    (xl_cheese, Mint 23 beta). Apply replaces such a watcher (enable)."""
+    (xl_cheese, Mint 27 beta). Apply replaces such a watcher (enable)."""
     from . import __version__
     return f"{__version__} {tokens.THEME_NAME} {Path(__file__).resolve().parent}"
 

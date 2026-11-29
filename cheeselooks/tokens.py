@@ -445,6 +445,8 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     tc = pal.terminal_colors(theme, term["bg"] if term["separate_colors"] else None,
                              term["text"] if term["separate_colors"] else None)
     _add_colors(t, "term.", tc)
+    # Velocitty's terminal background, see-through (cheeselooks/velocitty.py)
+    t["term.velocitty_opacity"] = str(term.get("velocitty_opacity", 100))
 
     # --- Details
     d = settings["details"]

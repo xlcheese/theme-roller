@@ -123,7 +123,7 @@ def _libadwaita(data: dict, table: dict) -> list[str]:
     # CSS variables for libadwaita 1.6+ always: Flatpak apps bring their own,
     # newer libadwaita, and GTK 4.14 accepts the variables without warnings
     colors = integ.get("libadwaita", "colors") != "off"
-    # Velocitty (Mint 23's terminal, a GNOME-style app): its palette with the
+    # Velocitty (Mint 27's terminal, a GNOME-style app): its palette with the
     # other GNOME-style apps, first, so the GTK 4 file below styles its window
     # from the palette it will use. Off: Velocitty is left as you set it
     # (xl_cheese: Apply had put our palette back after GNOME-style apps: Off)
