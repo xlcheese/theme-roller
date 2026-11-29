@@ -1,5 +1,9 @@
 # Changelog
 
+## Next
+
+- **Theme Roller reopens where you left off:** close it with changes you haven't applied, and it opens on Custom with those changes, ready to Apply. The status line says so. Your desktop keeps what you last applied.
+
 ## 0.9.2: Boing!, see-through Velocitty and a calmer panel
 
 A new window button style with its own glyphs, a see-through terminal for Velocitty, and pinned apps that stay flat in Mint's default panel list.

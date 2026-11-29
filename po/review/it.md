@@ -104,213 +104,214 @@ Theme Roller è un'applicazione gratuita che personalizza il desktop Cinnamon di
 | 90 ✂ | Apply | Applica |
 | 91 ✂ | Revert | Ripristina precedente |
 | 92 | Put the previous theme back on the desktop (your settings here stay) | Rimetti sul desktop il tema precedente (le impostazioni qui restano) |
-| 93 ✂ | Scan my apps | Analizza le mie applicazioni |
-| 94 | Lists the apps on this computer by kind, and whether Theme Roller reaches them: the answer to “why doesn't this app match?” | Elenca le applicazioni di questo computer per tipo, e se Theme Roller le raggiunge: la risposta a «perché questa applicazione non si abbina?» |
-| 95 ✂ | Reset {tab} | Ripristina {tab} |
-| 96 ✂ | Reset All to Theme Defaults | Ripristina tutto |
-| 97 ✂ | No stripes | Senza strisce |
-| 98 ✂ | Save Theme… | Salva tema… |
-| 99 | Keep your Custom settings as a theme with its own name | Conserva le impostazioni di Personalizzato come un tema con un nome suo |
-| 100 ✂ | Duplicate | Duplica |
-| 101 | Save a copy of the selected theme as one of your themes | Salva una copia del tema selezionato come uno dei tuoi temi |
-| 102 ✂ | Rename | Rinomina |
-| 103 | Rename one of your themes (built-in themes keep their names) | Rinomina uno dei tuoi temi (i temi inclusi mantengono il loro nome) |
-| 104 ✂ | Delete | Elimina |
-| 105 ✂ | Sort: | Ordina: |
-| 106 ✂ | Your theme | Il tuo tema |
-| 107 ✂ | Your latest changes | Le tue ultime modifiche |
-| 108 | Your latest changes, based on {theme} | Le tue ultime modifiche, basate su {theme} |
-| 109 ✂ | Your style | Il tuo stile |
-| 110 ✂ | Theme default | Predefinito del tema |
-| 111 | Off: switch it on in the Integration tab | Disattivato: attivalo nella scheda Integrazione |
-| 112 ✂ | On | Attivo |
-| 113 | Follow the theme on their own | Seguono il tema da sole |
-| 114 | Nothing to do: they always match. | Niente da fare: si abbinano sempre. |
-| 115 ✂ | Colors on | Colori attivi |
-| 116 | Off: set GNOME-style apps to Colors in the Integration tab | Disattivato: imposta App in stile GNOME su Colori nella scheda Integrazione |
-| 117 ✂ | Colors and full styling on | Colori e stile completo attivi |
-| 118 | . GNOME-style ones also need GNOME-style apps set to Colors | . Quelle in stile GNOME richiedono anche App in stile GNOME su Colori |
-| 119 ✂ | Qt apps | Applicazioni Qt |
-| 120 ✂ | Text editors | Editor di testo |
-| 121 ✂ | Run in a terminal | Si avviano in un terminale |
-| 122 | They use the terminal's colors (Terminal tab). | Usano i colori del terminale (scheda Terminale). |
-| 123 | They draw their own look; no theme reaches them. | Disegnano il proprio aspetto; nessun tema le raggiunge. |
-| 124 ✂ | Web-based apps | Applicazioni web |
-| 125 ✂ | Couldn't tell | Impossibile dirlo |
-| 126 | Many of these draw their own look. | Molte di queste disegnano il proprio aspetto. |
-| 127 ✂ | Your apps | Le tue applicazioni |
-| 128 ✂ | Close | Chiudi |
-| 129 | {count} apps in your menu, by kind. Changes show after Apply, in apps opened afterwards. | {count} applicazioni nel tuo menu, per tipo. Le modifiche si vedono dopo Applica, nelle applicazioni aperte in seguito. |
-| 130 ✂ | Take colors out of apps | Togli i colori dalle applicazioni |
-| 131 | Theme Roller's colors are out of your apps. Reopen open apps. The next Apply puts them back. | I colori di Theme Roller sono stati tolti dalle tue applicazioni. Riapri le applicazioni aperte. Il prossimo Applica li rimette. |
-| 132 | Removes Theme Roller's colors from all apps now. Your settings and the theme stay; the next Apply puts the colors back. | Toglie subito i colori di Theme Roller da tutte le applicazioni. Le impostazioni e il tema restano; il prossimo Applica rimette i colori. |
-| 133 ✂ | Colors from | Colori da |
-| 134 ✂ | Wallpaper | Sfondo del desktop |
-| 135 | Take an accent from your desktop wallpaper | Prendi un accento dallo sfondo del desktop |
-| 136 ✂ | Image… | Immagine… |
-| 137 | Take an accent from any picture | Prendi un accento da qualsiasi immagine |
-| 138 ✂ | Take colors from a picture | Prendi i colori da un'immagine |
-| 139 ✂ | Cancel | Annulla |
-| 140 ✂ | Use | Usa |
-| 141 ✂ | Pictures | Immagini |
-| 142 | Couldn't find your wallpaper (Cinnamon's background setting has no picture). | Sfondo del desktop non trovato (lo sfondo di Cinnamon non ha un'immagine). |
-| 143 | Couldn't read {file}: {problem} | Impossibile leggere {file}: {problem} |
-| 144 ✂ | Use {color} as the accent | Usa {color} come accento |
-| 145 | Accent from {file}. Or click another color. | Accento preso da {file}. Oppure fai clic su un altro colore. |
-| 146 | {file} has no colors vivid enough for an accent. | {file} non ha colori abbastanza vivaci per un accento. |
-| 147 | The xl-Cheeselooks theme maker for Linux Mint and the Cinnamon desktop: your colors and shapes, drawn by a style, for GTK 3 and GTK 4 apps, libadwaita apps, the Cinnamon panel and menus, and the window borders. | Il creatore del tema xl-Cheeselooks per Linux Mint e il desktop Cinnamon: i tuoi colori e le tue forme, disegnati da uno stile, per applicazioni GTK 3 e GTK 4, applicazioni libadwaita, il pannello e i menu di Cinnamon e i bordi delle finestre. |
-| 148 ✂ | Website | Sito web |
-| 149 | Enjoying {app}? It's free and always will be. | Ti piace {app}? È gratuito e lo sarà sempre. |
-| 150 ✂ | Leave a tip ☕ | Lascia una mancia ☕ |
-| 151 | Developed with the help of Claude, an AI assistant by Anthropic | Sviluppato con l'aiuto di Claude, un assistente IA di Anthropic |
-| 152 | This program comes with absolutely no warranty.<br>See the <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU General Public License, version 3 or later</a> for details. | Questo programma è fornito senza alcuna garanzia.<br>Per i dettagli consulta la <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU General Public License, versione 3 o successiva</a>. |
-| 153 ✂ | Remove from my desktop… | Rimuovi dal mio desktop… |
-| 154 | Before uninstalling Theme Roller: puts Mint's default theme back and takes Theme Roller's colors out of your apps | Prima di disinstallare Theme Roller: rimette il tema predefinito di Mint e toglie i colori di Theme Roller dalle tue applicazioni |
-| 155 | Remove Theme Roller from your desktop? | Rimuovere Theme Roller dal tuo desktop? |
-| 156 | Mint's default theme comes back, Theme Roller's colors leave your apps, and the theme watcher stops starting at login. Your settings and your own themes stay, so you can pick up where you left off. Do this before uninstalling Theme Roller. | Torna il tema predefinito di Mint, i colori di Theme Roller lasciano le tue applicazioni e il controllo del tema smette di avviarsi all'accesso. Le impostazioni e i tuoi temi restano, così puoi riprendere da dove avevi lasciato. Fallo prima di disinstallare Theme Roller. |
-| 157 | Removing… the desktop flickers once while it reloads. | Rimozione in corso… il desktop lampeggia una volta mentre si ricarica. |
-| 158 | Theme Roller is off your desktop. You can uninstall it now; Apply puts it back. | Theme Roller è stato rimosso dal desktop. Ora puoi disinstallarlo; Applica lo rimette. |
-| 159 ✂ | Remove failed: {problem} | Rimozione non riuscita: {problem} |
-| 160 ✂ | Create a starter style… | Crea uno stile di partenza… |
-| 161 | Check a style sheet for issues… | Controlla un foglio di stile… |
-| 162 | Pick a style.toml: it's checked as Theme Roller reads it, and any problems are listed with what to fix | Scegli uno style.toml: viene controllato come lo legge Theme Roller, e ogni problema è elencato con ciò che va corretto |
-| 163 ✂ | Full documentation (online) | Documentazione completa (online) |
-| 164 ✂ | Check a style sheet | Controlla un foglio di stile |
-| 165 ✂ | Check | Controlla |
-| 166 ✂ | Style sheets (style.toml) | Fogli di stile (style.toml) |
-| 167 ✂ | “{style}” looks good | «{style}» va bene |
-| 168 ✂ | Warning: {problem} | Avviso: {problem} |
-| 169 | No problems found. Pick it on the Style tab to use it. | Nessun problema trovato. Sceglilo nella scheda Stile per usarlo. |
-| 170 ✂ | Problems to fix: {count} | Problemi da correggere: {count} |
-| 171 | Fix these in the file, then check it again. | Correggili nel file, poi controllalo di nuovo. |
-| 172 ✂ | the style needs a name | lo stile ha bisogno di un nome |
-| 173 | names can be up to {count} characters | i nomi possono avere fino a {count} caratteri |
-| 174 | names can't contain / or start with a dot | i nomi non possono contenere / né iniziare con un punto |
-| 175 | there's already a style called {name} | esiste già uno stile chiamato {name} |
-| 176 ✂ | Create Style | Crea stile |
-| 177 | Give your new style a good name. | Dai un bel nome al tuo nuovo stile. |
-| 178 ✂ | My Style | Il mio stile |
-| 179 ✂ | Create | Crea |
-| 180 | Created {file}. Edit it, then pick it on the Style tab. | Creato {file}. Modificalo, poi sceglilo nella scheda Stile. |
-| 181 | Share a theme as one file (.xltheme). It holds every setting, the theme's name, the version of Theme Roller it was made with, and your style when the theme uses one of your own, so the person importing it gets exactly your look. | Condividi un tema come un unico file (.xltheme). Contiene ogni impostazione, il nome del tema, la versione di Theme Roller con cui è stato creato e il tuo stile quando il tema ne usa uno tuo, così chi lo importa ottiene esattamente il tuo aspetto. |
-| 182 ✂ | Export the current theme… | Esporta il tema attuale… |
-| 183 ✂ | Import a theme… | Importa un tema… |
-| 184 ✂ | Preview | Anteprima |
-| 185 ✂ | Edit | Modifica |
-| 186 ✂ | File | File |
-| 187 ✂ | View | Visualizza |
-| 188 ✂ | Open | Apri |
-| 189 ✂ | Quit | Esci |
-| 190 ✂ | Button | Pulsante |
-| 191 ✂ | Suggested | Suggerito |
-| 192 ✂ | Toggled | Premuto |
-| 193 ✂ | A tooltip on {button} | Un suggerimento su {button} |
-| 194 ✂ | Center | Centro |
-| 195 ✂ | Left | Sinistra |
-| 196 ✂ | Right | Destra |
-| 197 ✂ | Some text | Del testo |
-| 198 ✂ | Tooltip | Suggerimento |
-| 199 ✂ | Radio | Opzione |
-| 200 ✂ | Advanced | Avanzate |
-| 201 ✂ | General | Generale |
-| 202 ✂ | Fifth row | Quinta riga |
-| 203 ✂ | First row | Prima riga |
-| 204 ✂ | Fourth row | Quarta riga |
-| 205 ✂ | Selected row | Riga selezionata |
-| 206 ✂ | Third row | Terza riga |
-| 207 ✂ | Eighth row | Ottava riga |
-| 208 ✂ | Seventh row | Settima riga |
-| 209 ✂ | Sixth row | Sesta riga |
-| 210 ✂ | Desktop  Documents  Music | Scrivania  Documenti  Musica |
-| 211 ✂ | Accessories | Accessori |
-| 212 ✂ | Favorites | Preferiti |
-| 213 ✂ | Graphics | Grafica |
-| 214 ✂ | Calculator | Calcolatrice |
-| 215 ✂ | Files | File |
-| 216 | Panel and menu (drawn preview) | Pannello e menu (anteprima disegnata) |
-| 217 ✂ | Menu | Menu |
-| 218 ✂ | Browser | Browser |
-| 219 ✂ | Can't preview: {problem} | Impossibile mostrare l'anteprima: {problem} |
-| 220 | Preview CSS problem: {problem} | Problema nel CSS dell'anteprima: {problem} |
-| 221 ✂ | None | Nessuno |
-| 222 ✂ | Follow theme | Segui il tema |
-| 223 ✂ | Custom | Personalizzato |
-| 224 ✂ | <b>{name}</b> folder style | Stile cartelle <b>{name}</b> |
-| 225 | Put every tab back to {theme}. Your latest changes stay in Custom. | Riporta tutte le schede a {theme}. Le ultime modifiche restano in Personalizzato. |
-| 226 | Put Global back to {theme}. Other tabs keep what you set there, but colors on “Follow theme” and shapes that follow Global change with it. | Riporta Globale a {theme}. Le altre schede mantengono ciò che vi hai impostato, ma i colori su «Segui il tema» e le forme che seguono Globale cambiano con essa. |
-| 227 | Put {tab} back to {theme} (other tabs stay as they are) | Riporta {tab} a {theme} (le altre schede restano come sono) |
-| 228 ✂ | Theme: {theme} | Tema: {theme} |
-| 229 | Every tab reset to {theme}. Your latest changes are still in Custom. | Tutte le schede riportate a {theme}. Le ultime modifiche sono ancora in Personalizzato. |
-| 230 | {tab} reset to {theme}. | {tab} riportato a {theme}. |
-| 231 ✂ | Save Theme | Salva tema |
-| 232 ✂ | Save | Salva |
-| 233 | Name your theme. It uses the style “{style}” and all your current settings. | Dai un nome al tuo tema. Usa lo stile «{style}» e tutte le impostazioni attuali. |
-| 234 ✂ | {theme} copy | {theme} (copia) |
-| 235 | Up to {count} characters. Built-in themes can't be replaced; your own can. | Fino a {count} caratteri. I temi inclusi non si possono sostituire; i tuoi sì. |
-| 236 | Replace your theme “{theme}”? | Sostituire il tuo tema «{theme}»? |
-| 237 | Saved the theme “{theme}”. | Tema «{theme}» salvato. |
-| 238 ✂ | OK | OK |
-| 239 ✂ | Duplicate Theme | Duplica tema |
-| 240 | A copy of “{theme}”, as one of your themes: | Una copia di «{theme}», come uno dei tuoi temi: |
-| 241 | Duplicated “{theme}” as “{copy}”. | «{theme}» duplicato come «{copy}». |
-| 242 ✂ | A new name for “{theme}”: | Un nuovo nome per «{theme}»: |
-| 243 ✂ | Rename Theme | Rinomina tema |
-| 244 | Renamed “{old}” to “{new}”. | «{old}» rinominato in «{new}». |
-| 245 | Delete your theme “{theme}”? Its style stays installed. | Eliminare il tuo tema «{theme}»? Il suo stile resta installato. |
-| 246 ✂ | My theme | Il mio tema |
-| 247 ✂ | Export theme | Esporta tema |
-| 248 ✂ | Exported “{theme}” to {file} | «{theme}» esportato in {file} |
-| 249 ✂ | Export failed: {problem} | Esportazione non riuscita: {problem} |
-| 250 ✂ | Import theme | Importa tema |
-| 251 ✂ | Theme Roller themes | Temi di Theme Roller |
-| 252 | Imported “{theme}”. | «{theme}» importato. |
-| 253 ✂ | Import failed: {problem} | Importazione non riuscita: {problem} |
-| 254 | Applying… the desktop flickers once while it reloads. | Applicazione in corso… il desktop lampeggia una volta mentre si ricarica. |
-| 255 ✂ | Apply failed: {problem} | Applicazione non riuscita: {problem} |
-| 256 | “{theme}” is on the desktop. Revert puts the previous theme back. | «{theme}» è sul desktop. Ripristina precedente rimette il tema di prima. |
-| 257 | Reopen Velocitty to see the changes. | Riapri Velocitty per vedere le modifiche. |
-| 258 | Some older apps' title bars change at your next login. | In alcune app meno recenti, le barre del titolo cambieranno al prossimo accesso. |
-| 259 | These title bars change at your next login: {apps} | Queste barre del titolo cambieranno al prossimo accesso: {apps} |
-| 260 ✂ | Qt apps now match your theme | Le applicazioni Qt ora si abbinano al tuo tema |
-| 261 | Reverting… the desktop flickers once while it reloads. | Ripristino in corso… il desktop lampeggia una volta mentre si ricarica. |
-| 262 ✂ | Revert failed: {problem} | Ripristino non riuscito: {problem} |
-| 263 | The previous theme is back on the desktop. Your settings here are unchanged. | Il tema precedente è di nuovo sul desktop. Le impostazioni qui non sono cambiate. |
-| 264 ✂ | GNOME runtime | ambiente GNOME |
-| 265 ✂ | KDE runtime | ambiente KDE |
-| 266 | Gives Xed, gedit and Meld a color scheme from your theme, mainly for syntax colors and highlights. Most editors' own schemes follow your theme too. Reopen them to see changes. | Dà a Xed, gedit e Meld uno schema di colori dal tuo tema, soprattutto per i colori della sintassi e le evidenziazioni. Anche gli schemi propri della maggior parte degli editor seguono il tuo tema. Riaprili per vedere le modifiche. |
-| 267 ✂ | Racing stripes | Strisce da corsa |
-| 268 | Binders in your colors: the folder color follows your accent. Racing stripes are off until you pick a color for them; No stripes takes them off again. Every other icon stays as in your current icon theme. Apply to use them. | Raccoglitori nei tuoi colori: il colore della cartella segue l'accento. Le strisce da corsa sono disattivate finché non scegli un colore per loro; Senza strisce le toglie di nuovo. Tutte le altre icone restano come nel tuo tema di icone attuale. Applica per usarle. |
-| 269 ✂ | Wavy lines | Linee ondulate |
-| 270 | Binders in your colors: the folder color follows your accent, and the wavy lines a darker shade of it. Choose either and both keep their colors from then on; Reset Icons follows the theme again. Every other icon stays as in your current icon theme. Apply to use them. | Raccoglitori nei tuoi colori: il colore della cartella segue l'accento, e le linee ondulate una tonalità più scura. Scegline uno e da lì in poi entrambi mantengono i loro colori; Ripristina Icone torna a seguire il tema. Tutte le altre icone restano come nel tuo tema di icone attuale. Applica per usarle. |
-| 271 | Your Qt apps now use your theme's colors.<br><br>Your previous Qt setup is saved: {saved}.<br><br>Turning off Integration → Qt apps puts it back. | Le tue applicazioni Qt ora usano i colori del tuo tema.<br><br>La tua configurazione Qt precedente è salvata: {saved}.<br><br>Disattivare Integrazione → Applicazioni Qt la rimette. |
-| 272 | The first time, log out and back in to see your colors in Qt apps; after that, reopening them is enough. If you had your own Qt setup, it's saved and comes back when this is off. | La prima volta, esci dalla sessione e rientra per vedere i tuoi colori nelle applicazioni Qt; dopo basta riaprirle. Se avevi una tua configurazione Qt, viene salvata e torna quando questa opzione è disattivata. |
-| 273 | Needs qt5ct: sudo apt install qt5ct | Richiede qt5ct: sudo apt install qt5ct |
-| 274 | give the theme a name (not “Custom”) | dai un nome al tema (diverso da «Personalizzato») |
-| 275 | a theme's name can be up to {count} characters ({given} given) | il nome di un tema può avere fino a {count} caratteri (ne ha {given}) |
-| 276 | “{theme}” is a built-in theme: choose another name | «{theme}» è un tema incluso: scegli un altro nome |
-| 277 | you already have a theme called “{theme}” | hai già un tema chiamato «{theme}» |
-| 278 | there's already a theme called “{theme}” | esiste già un tema chiamato «{theme}» |
-| 279 | couldn't find a free name for the copy | impossibile trovare un nome libero per la copia |
-| 280 | built-in themes can't be renamed: duplicate it instead | i temi inclusi non si possono rinominare: duplicalo invece |
-| 281 | built-in themes can't be deleted | i temi inclusi non si possono eliminare |
-| 282 | {file} isn't a Theme Roller theme file | {file} non è un file di tema di Theme Roller |
-| 283 | This theme was made with a newer Theme Roller ({version}). Some of it may not show as intended; updating Theme Roller is recommended. | Questo tema è stato creato con un Theme Roller più recente ({version}). Una parte potrebbe non apparire come previsto; si consiglia di aggiornare Theme Roller. |
-| 284 | You already have a style folder “{folder}”: kept yours, so the theme uses your copy of that style. | Hai già una cartella di stile «{folder}»: è stata mantenuta la tua, quindi il tema usa la tua copia di quello stile. |
-| 285 | the theme file contains an unsafe path | il file del tema contiene un percorso non sicuro |
-| 286 | The theme's name was longer than {count} characters: shortened to “{theme}”. | Il nome del tema superava i {count} caratteri: accorciato in «{theme}». |
-| 287 | A theme called “{theme}” already exists: imported as “{copy}”. | Esiste già un tema chiamato «{theme}»: importato come «{copy}». |
-| 288 ✂ | Chevrons | Galloni |
-| 289 ✂ | Regular | Normale |
-| 290 ✂ | Thin | Sottile |
-| 291 ✂ | Icon Theme | Tema di icone |
-| 292 ✂ | Marks | Segni |
-| 293 ✂ | This way, please | Da questa parte, prego |
-| 294 ✂ | Bold | Grassetto |
-| 295 ✂ | Classic | Classiche |
-| 296 ✂ | Dashed | Tratteggiato |
-| 297 ✂ | Dotted | Punteggiato |
-| 298 ✂ | Follow global | Segui Globale |
-| 299 ✂ | Light | Leggero |
-| 300 ✂ | Overlay | Sovrapposte |
-| 301 ✂ | Separate colors | Colori propri |
-| 302 ✂ | Solid | Continuo |
+| 93 | Back where you left off: your changes in Custom, not applied yet. Apply puts them on the desktop. | Dove eri rimasto: le tue modifiche in Personalizzato, non ancora applicate. Applica le porta sul desktop. |
+| 94 ✂ | Scan my apps | Analizza le mie applicazioni |
+| 95 | Lists the apps on this computer by kind, and whether Theme Roller reaches them: the answer to “why doesn't this app match?” | Elenca le applicazioni di questo computer per tipo, e se Theme Roller le raggiunge: la risposta a «perché questa applicazione non si abbina?» |
+| 96 ✂ | Reset {tab} | Ripristina {tab} |
+| 97 ✂ | Reset All to Theme Defaults | Ripristina tutto |
+| 98 ✂ | No stripes | Senza strisce |
+| 99 ✂ | Save Theme… | Salva tema… |
+| 100 | Keep your Custom settings as a theme with its own name | Conserva le impostazioni di Personalizzato come un tema con un nome suo |
+| 101 ✂ | Duplicate | Duplica |
+| 102 | Save a copy of the selected theme as one of your themes | Salva una copia del tema selezionato come uno dei tuoi temi |
+| 103 ✂ | Rename | Rinomina |
+| 104 | Rename one of your themes (built-in themes keep their names) | Rinomina uno dei tuoi temi (i temi inclusi mantengono il loro nome) |
+| 105 ✂ | Delete | Elimina |
+| 106 ✂ | Sort: | Ordina: |
+| 107 ✂ | Your theme | Il tuo tema |
+| 108 ✂ | Your latest changes | Le tue ultime modifiche |
+| 109 | Your latest changes, based on {theme} | Le tue ultime modifiche, basate su {theme} |
+| 110 ✂ | Your style | Il tuo stile |
+| 111 ✂ | Theme default | Predefinito del tema |
+| 112 | Off: switch it on in the Integration tab | Disattivato: attivalo nella scheda Integrazione |
+| 113 ✂ | On | Attivo |
+| 114 | Follow the theme on their own | Seguono il tema da sole |
+| 115 | Nothing to do: they always match. | Niente da fare: si abbinano sempre. |
+| 116 ✂ | Colors on | Colori attivi |
+| 117 | Off: set GNOME-style apps to Colors in the Integration tab | Disattivato: imposta App in stile GNOME su Colori nella scheda Integrazione |
+| 118 ✂ | Colors and full styling on | Colori e stile completo attivi |
+| 119 | . GNOME-style ones also need GNOME-style apps set to Colors | . Quelle in stile GNOME richiedono anche App in stile GNOME su Colori |
+| 120 ✂ | Qt apps | Applicazioni Qt |
+| 121 ✂ | Text editors | Editor di testo |
+| 122 ✂ | Run in a terminal | Si avviano in un terminale |
+| 123 | They use the terminal's colors (Terminal tab). | Usano i colori del terminale (scheda Terminale). |
+| 124 | They draw their own look; no theme reaches them. | Disegnano il proprio aspetto; nessun tema le raggiunge. |
+| 125 ✂ | Web-based apps | Applicazioni web |
+| 126 ✂ | Couldn't tell | Impossibile dirlo |
+| 127 | Many of these draw their own look. | Molte di queste disegnano il proprio aspetto. |
+| 128 ✂ | Your apps | Le tue applicazioni |
+| 129 ✂ | Close | Chiudi |
+| 130 | {count} apps in your menu, by kind. Changes show after Apply, in apps opened afterwards. | {count} applicazioni nel tuo menu, per tipo. Le modifiche si vedono dopo Applica, nelle applicazioni aperte in seguito. |
+| 131 ✂ | Take colors out of apps | Togli i colori dalle applicazioni |
+| 132 | Theme Roller's colors are out of your apps. Reopen open apps. The next Apply puts them back. | I colori di Theme Roller sono stati tolti dalle tue applicazioni. Riapri le applicazioni aperte. Il prossimo Applica li rimette. |
+| 133 | Removes Theme Roller's colors from all apps now. Your settings and the theme stay; the next Apply puts the colors back. | Toglie subito i colori di Theme Roller da tutte le applicazioni. Le impostazioni e il tema restano; il prossimo Applica rimette i colori. |
+| 134 ✂ | Colors from | Colori da |
+| 135 ✂ | Wallpaper | Sfondo del desktop |
+| 136 | Take an accent from your desktop wallpaper | Prendi un accento dallo sfondo del desktop |
+| 137 ✂ | Image… | Immagine… |
+| 138 | Take an accent from any picture | Prendi un accento da qualsiasi immagine |
+| 139 ✂ | Take colors from a picture | Prendi i colori da un'immagine |
+| 140 ✂ | Cancel | Annulla |
+| 141 ✂ | Use | Usa |
+| 142 ✂ | Pictures | Immagini |
+| 143 | Couldn't find your wallpaper (Cinnamon's background setting has no picture). | Sfondo del desktop non trovato (lo sfondo di Cinnamon non ha un'immagine). |
+| 144 | Couldn't read {file}: {problem} | Impossibile leggere {file}: {problem} |
+| 145 ✂ | Use {color} as the accent | Usa {color} come accento |
+| 146 | Accent from {file}. Or click another color. | Accento preso da {file}. Oppure fai clic su un altro colore. |
+| 147 | {file} has no colors vivid enough for an accent. | {file} non ha colori abbastanza vivaci per un accento. |
+| 148 | The xl-Cheeselooks theme maker for Linux Mint and the Cinnamon desktop: your colors and shapes, drawn by a style, for GTK 3 and GTK 4 apps, libadwaita apps, the Cinnamon panel and menus, and the window borders. | Il creatore del tema xl-Cheeselooks per Linux Mint e il desktop Cinnamon: i tuoi colori e le tue forme, disegnati da uno stile, per applicazioni GTK 3 e GTK 4, applicazioni libadwaita, il pannello e i menu di Cinnamon e i bordi delle finestre. |
+| 149 ✂ | Website | Sito web |
+| 150 | Enjoying {app}? It's free and always will be. | Ti piace {app}? È gratuito e lo sarà sempre. |
+| 151 ✂ | Leave a tip ☕ | Lascia una mancia ☕ |
+| 152 | Developed with the help of Claude, an AI assistant by Anthropic | Sviluppato con l'aiuto di Claude, un assistente IA di Anthropic |
+| 153 | This program comes with absolutely no warranty.<br>See the <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU General Public License, version 3 or later</a> for details. | Questo programma è fornito senza alcuna garanzia.<br>Per i dettagli consulta la <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU General Public License, versione 3 o successiva</a>. |
+| 154 ✂ | Remove from my desktop… | Rimuovi dal mio desktop… |
+| 155 | Before uninstalling Theme Roller: puts Mint's default theme back and takes Theme Roller's colors out of your apps | Prima di disinstallare Theme Roller: rimette il tema predefinito di Mint e toglie i colori di Theme Roller dalle tue applicazioni |
+| 156 | Remove Theme Roller from your desktop? | Rimuovere Theme Roller dal tuo desktop? |
+| 157 | Mint's default theme comes back, Theme Roller's colors leave your apps, and the theme watcher stops starting at login. Your settings and your own themes stay, so you can pick up where you left off. Do this before uninstalling Theme Roller. | Torna il tema predefinito di Mint, i colori di Theme Roller lasciano le tue applicazioni e il controllo del tema smette di avviarsi all'accesso. Le impostazioni e i tuoi temi restano, così puoi riprendere da dove avevi lasciato. Fallo prima di disinstallare Theme Roller. |
+| 158 | Removing… the desktop flickers once while it reloads. | Rimozione in corso… il desktop lampeggia una volta mentre si ricarica. |
+| 159 | Theme Roller is off your desktop. You can uninstall it now; Apply puts it back. | Theme Roller è stato rimosso dal desktop. Ora puoi disinstallarlo; Applica lo rimette. |
+| 160 ✂ | Remove failed: {problem} | Rimozione non riuscita: {problem} |
+| 161 ✂ | Create a starter style… | Crea uno stile di partenza… |
+| 162 | Check a style sheet for issues… | Controlla un foglio di stile… |
+| 163 | Pick a style.toml: it's checked as Theme Roller reads it, and any problems are listed with what to fix | Scegli uno style.toml: viene controllato come lo legge Theme Roller, e ogni problema è elencato con ciò che va corretto |
+| 164 ✂ | Full documentation (online) | Documentazione completa (online) |
+| 165 ✂ | Check a style sheet | Controlla un foglio di stile |
+| 166 ✂ | Check | Controlla |
+| 167 ✂ | Style sheets (style.toml) | Fogli di stile (style.toml) |
+| 168 ✂ | “{style}” looks good | «{style}» va bene |
+| 169 ✂ | Warning: {problem} | Avviso: {problem} |
+| 170 | No problems found. Pick it on the Style tab to use it. | Nessun problema trovato. Sceglilo nella scheda Stile per usarlo. |
+| 171 ✂ | Problems to fix: {count} | Problemi da correggere: {count} |
+| 172 | Fix these in the file, then check it again. | Correggili nel file, poi controllalo di nuovo. |
+| 173 ✂ | the style needs a name | lo stile ha bisogno di un nome |
+| 174 | names can be up to {count} characters | i nomi possono avere fino a {count} caratteri |
+| 175 | names can't contain / or start with a dot | i nomi non possono contenere / né iniziare con un punto |
+| 176 | there's already a style called {name} | esiste già uno stile chiamato {name} |
+| 177 ✂ | Create Style | Crea stile |
+| 178 | Give your new style a good name. | Dai un bel nome al tuo nuovo stile. |
+| 179 ✂ | My Style | Il mio stile |
+| 180 ✂ | Create | Crea |
+| 181 | Created {file}. Edit it, then pick it on the Style tab. | Creato {file}. Modificalo, poi sceglilo nella scheda Stile. |
+| 182 | Share a theme as one file (.xltheme). It holds every setting, the theme's name, the version of Theme Roller it was made with, and your style when the theme uses one of your own, so the person importing it gets exactly your look. | Condividi un tema come un unico file (.xltheme). Contiene ogni impostazione, il nome del tema, la versione di Theme Roller con cui è stato creato e il tuo stile quando il tema ne usa uno tuo, così chi lo importa ottiene esattamente il tuo aspetto. |
+| 183 ✂ | Export the current theme… | Esporta il tema attuale… |
+| 184 ✂ | Import a theme… | Importa un tema… |
+| 185 ✂ | Preview | Anteprima |
+| 186 ✂ | Edit | Modifica |
+| 187 ✂ | File | File |
+| 188 ✂ | View | Visualizza |
+| 189 ✂ | Open | Apri |
+| 190 ✂ | Quit | Esci |
+| 191 ✂ | Button | Pulsante |
+| 192 ✂ | Suggested | Suggerito |
+| 193 ✂ | Toggled | Premuto |
+| 194 ✂ | A tooltip on {button} | Un suggerimento su {button} |
+| 195 ✂ | Center | Centro |
+| 196 ✂ | Left | Sinistra |
+| 197 ✂ | Right | Destra |
+| 198 ✂ | Some text | Del testo |
+| 199 ✂ | Tooltip | Suggerimento |
+| 200 ✂ | Radio | Opzione |
+| 201 ✂ | Advanced | Avanzate |
+| 202 ✂ | General | Generale |
+| 203 ✂ | Fifth row | Quinta riga |
+| 204 ✂ | First row | Prima riga |
+| 205 ✂ | Fourth row | Quarta riga |
+| 206 ✂ | Selected row | Riga selezionata |
+| 207 ✂ | Third row | Terza riga |
+| 208 ✂ | Eighth row | Ottava riga |
+| 209 ✂ | Seventh row | Settima riga |
+| 210 ✂ | Sixth row | Sesta riga |
+| 211 ✂ | Desktop  Documents  Music | Scrivania  Documenti  Musica |
+| 212 ✂ | Accessories | Accessori |
+| 213 ✂ | Favorites | Preferiti |
+| 214 ✂ | Graphics | Grafica |
+| 215 ✂ | Calculator | Calcolatrice |
+| 216 ✂ | Files | File |
+| 217 | Panel and menu (drawn preview) | Pannello e menu (anteprima disegnata) |
+| 218 ✂ | Menu | Menu |
+| 219 ✂ | Browser | Browser |
+| 220 ✂ | Can't preview: {problem} | Impossibile mostrare l'anteprima: {problem} |
+| 221 | Preview CSS problem: {problem} | Problema nel CSS dell'anteprima: {problem} |
+| 222 ✂ | None | Nessuno |
+| 223 ✂ | Follow theme | Segui il tema |
+| 224 ✂ | Custom | Personalizzato |
+| 225 ✂ | <b>{name}</b> folder style | Stile cartelle <b>{name}</b> |
+| 226 | Put every tab back to {theme}. Your latest changes stay in Custom. | Riporta tutte le schede a {theme}. Le ultime modifiche restano in Personalizzato. |
+| 227 | Put Global back to {theme}. Other tabs keep what you set there, but colors on “Follow theme” and shapes that follow Global change with it. | Riporta Globale a {theme}. Le altre schede mantengono ciò che vi hai impostato, ma i colori su «Segui il tema» e le forme che seguono Globale cambiano con essa. |
+| 228 | Put {tab} back to {theme} (other tabs stay as they are) | Riporta {tab} a {theme} (le altre schede restano come sono) |
+| 229 ✂ | Theme: {theme} | Tema: {theme} |
+| 230 | Every tab reset to {theme}. Your latest changes are still in Custom. | Tutte le schede riportate a {theme}. Le ultime modifiche sono ancora in Personalizzato. |
+| 231 | {tab} reset to {theme}. | {tab} riportato a {theme}. |
+| 232 ✂ | Save Theme | Salva tema |
+| 233 ✂ | Save | Salva |
+| 234 | Name your theme. It uses the style “{style}” and all your current settings. | Dai un nome al tuo tema. Usa lo stile «{style}» e tutte le impostazioni attuali. |
+| 235 ✂ | {theme} copy | {theme} (copia) |
+| 236 | Up to {count} characters. Built-in themes can't be replaced; your own can. | Fino a {count} caratteri. I temi inclusi non si possono sostituire; i tuoi sì. |
+| 237 | Replace your theme “{theme}”? | Sostituire il tuo tema «{theme}»? |
+| 238 | Saved the theme “{theme}”. | Tema «{theme}» salvato. |
+| 239 ✂ | OK | OK |
+| 240 ✂ | Duplicate Theme | Duplica tema |
+| 241 | A copy of “{theme}”, as one of your themes: | Una copia di «{theme}», come uno dei tuoi temi: |
+| 242 | Duplicated “{theme}” as “{copy}”. | «{theme}» duplicato come «{copy}». |
+| 243 ✂ | A new name for “{theme}”: | Un nuovo nome per «{theme}»: |
+| 244 ✂ | Rename Theme | Rinomina tema |
+| 245 | Renamed “{old}” to “{new}”. | «{old}» rinominato in «{new}». |
+| 246 | Delete your theme “{theme}”? Its style stays installed. | Eliminare il tuo tema «{theme}»? Il suo stile resta installato. |
+| 247 ✂ | My theme | Il mio tema |
+| 248 ✂ | Export theme | Esporta tema |
+| 249 ✂ | Exported “{theme}” to {file} | «{theme}» esportato in {file} |
+| 250 ✂ | Export failed: {problem} | Esportazione non riuscita: {problem} |
+| 251 ✂ | Import theme | Importa tema |
+| 252 ✂ | Theme Roller themes | Temi di Theme Roller |
+| 253 | Imported “{theme}”. | «{theme}» importato. |
+| 254 ✂ | Import failed: {problem} | Importazione non riuscita: {problem} |
+| 255 | Applying… the desktop flickers once while it reloads. | Applicazione in corso… il desktop lampeggia una volta mentre si ricarica. |
+| 256 ✂ | Apply failed: {problem} | Applicazione non riuscita: {problem} |
+| 257 | “{theme}” is on the desktop. Revert puts the previous theme back. | «{theme}» è sul desktop. Ripristina precedente rimette il tema di prima. |
+| 258 | Reopen Velocitty to see the changes. | Riapri Velocitty per vedere le modifiche. |
+| 259 | Some older apps' title bars change at your next login. | In alcune app meno recenti, le barre del titolo cambieranno al prossimo accesso. |
+| 260 | These title bars change at your next login: {apps} | Queste barre del titolo cambieranno al prossimo accesso: {apps} |
+| 261 ✂ | Qt apps now match your theme | Le applicazioni Qt ora si abbinano al tuo tema |
+| 262 | Reverting… the desktop flickers once while it reloads. | Ripristino in corso… il desktop lampeggia una volta mentre si ricarica. |
+| 263 ✂ | Revert failed: {problem} | Ripristino non riuscito: {problem} |
+| 264 | The previous theme is back on the desktop. Your settings here are unchanged. | Il tema precedente è di nuovo sul desktop. Le impostazioni qui non sono cambiate. |
+| 265 ✂ | GNOME runtime | ambiente GNOME |
+| 266 ✂ | KDE runtime | ambiente KDE |
+| 267 | Gives Xed, gedit and Meld a color scheme from your theme, mainly for syntax colors and highlights. Most editors' own schemes follow your theme too. Reopen them to see changes. | Dà a Xed, gedit e Meld uno schema di colori dal tuo tema, soprattutto per i colori della sintassi e le evidenziazioni. Anche gli schemi propri della maggior parte degli editor seguono il tuo tema. Riaprili per vedere le modifiche. |
+| 268 ✂ | Racing stripes | Strisce da corsa |
+| 269 | Binders in your colors: the folder color follows your accent. Racing stripes are off until you pick a color for them; No stripes takes them off again. Every other icon stays as in your current icon theme. Apply to use them. | Raccoglitori nei tuoi colori: il colore della cartella segue l'accento. Le strisce da corsa sono disattivate finché non scegli un colore per loro; Senza strisce le toglie di nuovo. Tutte le altre icone restano come nel tuo tema di icone attuale. Applica per usarle. |
+| 270 ✂ | Wavy lines | Linee ondulate |
+| 271 | Binders in your colors: the folder color follows your accent, and the wavy lines a darker shade of it. Choose either and both keep their colors from then on; Reset Icons follows the theme again. Every other icon stays as in your current icon theme. Apply to use them. | Raccoglitori nei tuoi colori: il colore della cartella segue l'accento, e le linee ondulate una tonalità più scura. Scegline uno e da lì in poi entrambi mantengono i loro colori; Ripristina Icone torna a seguire il tema. Tutte le altre icone restano come nel tuo tema di icone attuale. Applica per usarle. |
+| 272 | Your Qt apps now use your theme's colors.<br><br>Your previous Qt setup is saved: {saved}.<br><br>Turning off Integration → Qt apps puts it back. | Le tue applicazioni Qt ora usano i colori del tuo tema.<br><br>La tua configurazione Qt precedente è salvata: {saved}.<br><br>Disattivare Integrazione → Applicazioni Qt la rimette. |
+| 273 | The first time, log out and back in to see your colors in Qt apps; after that, reopening them is enough. If you had your own Qt setup, it's saved and comes back when this is off. | La prima volta, esci dalla sessione e rientra per vedere i tuoi colori nelle applicazioni Qt; dopo basta riaprirle. Se avevi una tua configurazione Qt, viene salvata e torna quando questa opzione è disattivata. |
+| 274 | Needs qt5ct: sudo apt install qt5ct | Richiede qt5ct: sudo apt install qt5ct |
+| 275 | give the theme a name (not “Custom”) | dai un nome al tema (diverso da «Personalizzato») |
+| 276 | a theme's name can be up to {count} characters ({given} given) | il nome di un tema può avere fino a {count} caratteri (ne ha {given}) |
+| 277 | “{theme}” is a built-in theme: choose another name | «{theme}» è un tema incluso: scegli un altro nome |
+| 278 | you already have a theme called “{theme}” | hai già un tema chiamato «{theme}» |
+| 279 | there's already a theme called “{theme}” | esiste già un tema chiamato «{theme}» |
+| 280 | couldn't find a free name for the copy | impossibile trovare un nome libero per la copia |
+| 281 | built-in themes can't be renamed: duplicate it instead | i temi inclusi non si possono rinominare: duplicalo invece |
+| 282 | built-in themes can't be deleted | i temi inclusi non si possono eliminare |
+| 283 | {file} isn't a Theme Roller theme file | {file} non è un file di tema di Theme Roller |
+| 284 | This theme was made with a newer Theme Roller ({version}). Some of it may not show as intended; updating Theme Roller is recommended. | Questo tema è stato creato con un Theme Roller più recente ({version}). Una parte potrebbe non apparire come previsto; si consiglia di aggiornare Theme Roller. |
+| 285 | You already have a style folder “{folder}”: kept yours, so the theme uses your copy of that style. | Hai già una cartella di stile «{folder}»: è stata mantenuta la tua, quindi il tema usa la tua copia di quello stile. |
+| 286 | the theme file contains an unsafe path | il file del tema contiene un percorso non sicuro |
+| 287 | The theme's name was longer than {count} characters: shortened to “{theme}”. | Il nome del tema superava i {count} caratteri: accorciato in «{theme}». |
+| 288 | A theme called “{theme}” already exists: imported as “{copy}”. | Esiste già un tema chiamato «{theme}»: importato come «{copy}». |
+| 289 ✂ | Chevrons | Galloni |
+| 290 ✂ | Regular | Normale |
+| 291 ✂ | Thin | Sottile |
+| 292 ✂ | Icon Theme | Tema di icone |
+| 293 ✂ | Marks | Segni |
+| 294 ✂ | This way, please | Da questa parte, prego |
+| 295 ✂ | Bold | Grassetto |
+| 296 ✂ | Classic | Classiche |
+| 297 ✂ | Dashed | Tratteggiato |
+| 298 ✂ | Dotted | Punteggiato |
+| 299 ✂ | Follow global | Segui Globale |
+| 300 ✂ | Light | Leggero |
+| 301 ✂ | Overlay | Sovrapposte |
+| 302 ✂ | Separate colors | Colori propri |
+| 303 ✂ | Solid | Continuo |

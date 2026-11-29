@@ -1045,6 +1045,32 @@ class RenderAndInstallTests(unittest.TestCase):
         self.assertIn("corner-close-g123", tok["wb.ops.close_prelight"])
         self.assertNotIn("-g1", tok["wb.ops.close_focused"])
 
+    def test_reopens_on_unapplied_custom(self):
+        """Closed with Custom changes made after the last Apply: the app opens
+        on them (xl_cheese); applied since, or the same as the desktop: not."""
+        import os
+        from unittest import mock
+        from cheeselooks import app
+        d = Path(tempfile.mkdtemp())
+        applied_f, custom_f = d / "settings.json", d / "custom.json"
+        applied = defaults()
+        with mock.patch.object(paths, "settings_file", return_value=applied_f), \
+                mock.patch.object(themes, "custom_file", return_value=custom_f):
+            self.assertIsNone(app._unapplied_custom(applied))                 # no Custom yet
+            applied_f.write_text(json.dumps(applied))
+            changed = copy.deepcopy(applied)
+            changed["global"]["accent"] = "#123456"
+            themes.save_custom(changed, "xl-Cheeselooks")
+            os.utime(applied_f, (1, 1))                                       # applied long before
+            got = app._unapplied_custom(applied)
+            self.assertEqual(got["global"]["accent"], "#123456")
+            self.assertEqual(got["theme"], themes.CUSTOM)
+            os.utime(applied_f, None); os.utime(custom_f, (1, 1))              # applied after
+            self.assertIsNone(app._unapplied_custom(applied))
+            themes.save_custom(applied, "xl-Cheeselooks")                     # nothing new
+            os.utime(applied_f, (1, 1))
+            self.assertIsNone(app._unapplied_custom(applied))
+
     def test_old_button_style_names(self):
         s = defaults()
         s["window_borders"]["button_style"] = "theme"

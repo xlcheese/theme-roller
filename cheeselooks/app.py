@@ -262,6 +262,23 @@ def _same(a: dict, b: dict) -> bool:
     return strip(a) == strip(settings.keep_per_user(b, a))
 
 
+def _unapplied_custom(applied: dict) -> dict | None:
+    """Custom's changes, if they were made after the last Apply and differ from
+    what's on the desktop: the app was closed before applying them."""
+    custom, last_apply = themes.custom_file(), paths.settings_file()
+    if not custom.exists():
+        return None
+    try:
+        if last_apply.exists() and custom.stat().st_mtime <= last_apply.stat().st_mtime:
+            return None
+        data = themes.load_custom()
+    except (OSError, ValueError, settings.SettingsError, themes.ThemeError):
+        return None
+    if data is None or _same(data, applied):
+        return None
+    return data
+
+
 def _needs_apply(data: dict, applied: dict) -> bool:
     """Anything to Apply: another theme, a changed setting, or one of your
     per-user settings (Integration, the Icons switch and folder style: they
@@ -296,6 +313,14 @@ class SettingsWindow(Gtk.ApplicationWindow):
             self.base = themes.based_on() or settings.DEFAULTS["theme"]
         else:
             self.base = self.data["theme"]
+        # closed with changes not yet applied: open where you left off, on
+        # Custom with those changes (xl_cheese); the desktop keeps what was applied
+        self.resumed = False
+        unapplied = _unapplied_custom(self.applied)
+        if unapplied is not None:
+            self.data = settings.keep_per_user(unapplied, self.data)
+            self.base = themes.based_on() or self.base
+            self.resumed = True
         self.base_cache: dict[str, dict] = {}
         self.controls: dict[tuple[str, ...], tuple[Any, str]] = {}
         self.reset_btns: dict[str, Gtk.Button] = {}
@@ -377,6 +402,9 @@ class SettingsWindow(Gtk.ApplicationWindow):
         self.update_preview()
         self.update_buttons()
         self.show_all()
+        if self.resumed:
+            self.say(_("Back where you left off: your changes in Custom, not applied yet. "
+                       "Apply puts them on the desktop."), "attention")
         self._styles_seen = self._style_files()
         self.connect("focus-in-event", self._on_focus_in)
 
