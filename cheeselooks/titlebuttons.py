@@ -69,7 +69,7 @@ def roundness(style: str, chosen: int | None, theme_roundness: int) -> int:
 
 
 KINDS = ("button", "minimize", "maximize", "close")
-BOING_HOVER, BOING_PRESSED = 1.2, 1.08     # Boing: how much larger the glyph is
+BOING_HOVER, BOING_PRESSED = 1.23, 1.08     # Boing: how much larger the glyph is
 STATES = ("rest", "hover", "pressed", "backdrop")
 EDGE_PAD = 6          # px from the frame edge to the first/last button (headerbar padding)
 GTK3_HEADER_PAD = 7   # Mint-Y's headerbar side padding (GTK 3)

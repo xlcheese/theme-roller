@@ -1039,10 +1039,10 @@ class RenderAndInstallTests(unittest.TestCase):
         self.assertEqual(fc[("close", "hover")].grow, titlebuttons.BOING_HOVER)
         self.assertEqual(fc[("close", "rest")].grow, 1.0)
         css, files = titlebuttons.css("boing", t, gtk4=True)
-        self.assertIn("tb-corner-close-g120-", css)
-        self.assertIn('scale(1.2)', files[next(f for f in files if "corner-close-g120" in f)])
+        self.assertIn("tb-corner-close-g123-", css)
+        self.assertIn('scale(1.23)', files[next(f for f in files if "corner-close-g123" in f)])
         tok, _files = titlebuttons.metacity("boing", t)
-        self.assertIn("corner-close-g120", tok["wb.ops.close_prelight"])
+        self.assertIn("corner-close-g123", tok["wb.ops.close_prelight"])
         self.assertNotIn("-g1", tok["wb.ops.close_focused"])
 
     def test_old_button_style_names(self):
