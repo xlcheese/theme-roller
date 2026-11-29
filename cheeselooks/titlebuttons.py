@@ -1044,7 +1044,7 @@ def css(style: str, t: dict[str, str], gtk4: bool = False) -> tuple[str, dict[st
         img = "windowcontrols > button > image"
     else:
         # ...and title bars GTK draws itself for windows without a header bar
-        # (every such app on Wayland, the Mint 23 beta's default): Mint-Y's base
+        # (every such app on Wayland, the Mint 27 beta's default): Mint-Y's base
         # sizes their buttons 32x24 with a more specific rule, which beat ours,
         # so our faces and glyphs sat off centre (xl_cheese). .csd only: on X11
         # Cinnamon draws these from the .ssd rules (_muffin_css)

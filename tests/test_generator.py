@@ -300,7 +300,7 @@ class StyleTests(unittest.TestCase):
             styles.load(d)
 
     def test_no_restart_on_wayland(self):
-        """On Wayland Cinnamon can't restart (Mint 23 beta): not asked, and the
+        """On Wayland Cinnamon can't restart (Mint 27 beta): not asked, and the
         app says window borders change at the next login."""
         import os
         from unittest import mock
@@ -358,7 +358,7 @@ class StyleTests(unittest.TestCase):
             self.assertEqual(assets(), only_now)
 
     def test_velocitty_palette(self):
-        """Velocitty (Mint 23's terminal): a Theme Roller palette from the theme,
+        """Velocitty (Mint 27's terminal): a Theme Roller palette from the theme,
         switched to the first time, kept when you pick another, your previous
         palette back when our colors come out. Velocitty reads it as it reads
         its own (a [Palette] section used for light and dark)."""

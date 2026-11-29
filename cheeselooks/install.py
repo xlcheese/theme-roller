@@ -51,7 +51,7 @@ def _keep_login_assets(old: Path, new: Path) -> None:
     keeps drawing older apps' (Xwayland) title bars from that theme's CSS. Its
     window button images are named after their colors, so an Apply took away
     the files it still pointed at and those buttons lost their glyphs
-    (xl_cheese, Mint 23 beta). Keep the earlier images until the next login:
+    (xl_cheese, Mint 27 beta). Keep the earlier images until the next login:
     a login loads the current theme, so after one nothing is carried over."""
     marker = new.parent / f".{new.name}.session"
     session = os.environ.get("XDG_SESSION_ID", "")

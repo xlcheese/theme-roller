@@ -86,7 +86,7 @@ LOGIN_NEEDED = "window borders change at the next login (Cinnamon can't restart 
 
 
 def wayland() -> bool:
-    """A Wayland session (Linux Mint 23 beta's default): Cinnamon can't restart there."""
+    """A Wayland session (Linux Mint 27 beta's default): Cinnamon can't restart there."""
     return os.environ.get("XDG_SESSION_TYPE") == "wayland" or bool(os.environ.get("WAYLAND_DISPLAY"))
 
 
@@ -124,7 +124,7 @@ def restart_cinnamon() -> str:
     """Restart Cinnamon (like Ctrl+Alt+Esc): reloads everything, including the
     window borders, which Muffin otherwise only re-reads at the next login.
     Windows stay open. X11 only: on Wayland Cinnamon still offers the command
-    but can't restart (xl_cheese, Mint 23 beta), so it isn't asked."""
+    but can't restart (xl_cheese, Mint 27 beta), so it isn't asked."""
     if wayland():
         return LOGIN_NEEDED
     if not shutil.which("gdbus"):

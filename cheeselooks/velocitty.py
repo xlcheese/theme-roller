@@ -1,4 +1,4 @@
-"""Velocitty, Linux Mint's terminal (Mint 23): a palette from your theme.
+"""Velocitty, Linux Mint's terminal (Mint 27): a palette from your theme.
 
 Velocitty (github.com/xapp-project/velocitty) draws its window in its own
 colors: a palette, not the GTK theme. Its header bar is the palette's Titlebar
@@ -78,7 +78,7 @@ def opacity_css(t: dict[str, str]) -> str:
     see-through color looked solid (85% three times over lets 0.3% through).
     Only the terminal keeps it; its 6px margin, which only the layers under it
     covered, gets the same color as an inset ring (xl_cheese tried it in the
-    Inspector on the Mint 23 beta). The terminal's CSS background goes too:
+    Inspector on the Mint 27 beta). The terminal's CSS background goes too:
     our GTK 4 layer (and a theme) paints vte-terminal solid, under the color
     it draws itself, which kept the text area white (xl_cheese). With Colors
     or Full styling."""
@@ -303,7 +303,7 @@ def gtk4_css(t: dict[str, str], titlebuttons: str = "", full: bool = False) -> s
             f"  background-image: {run}, {run}, {gloss}; }}",
             # the tab strip: neither the header bar nor the terminal; the open tab joins the terminal
             # (on the tab bar itself too: newer libadwaita draws the strip there,
-            # or lets the top bar's color behind it show, xl_cheese's Mint 23 beta)
+            # or lets the top bar's color behind it show, xl_cheese's Mint 27 beta)
             f"window.terminal tabbar, window.terminal tabbar:backdrop,\n"
             f"window.terminal tabbar .box, window.terminal tabbar .box:backdrop {{\n"
             f"  background-color: {strip};\n  color: {strip_fg};\n  background-image: none; }}",

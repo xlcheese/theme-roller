@@ -462,7 +462,7 @@ class SettingsWindow(Gtk.ApplicationWindow):
                 row += 1
                 continue
             if path == ("terminal", "velocitty_opacity") and not velocitty.installed():
-                continue                            # only with Velocitty (Linux Mint 23's terminal)
+                continue                            # only with Velocitty (Linux Mint 27's terminal)
             if path == ("icons", "enabled"):
                 self.icons_switch_label = label     # "Custom folder style", "Yaru folder style"
             if path == ("icons", "second_color"):
