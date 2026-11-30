@@ -193,6 +193,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
 
     # --- meta
     t["theme_name"] = THEME_NAME
+    t["theme_comment"] = f"A Linux Mint theme you style yourself (style: {style.name})"
     t["style_name"] = style.name
     t["is_dark"] = "true" if pal.is_dark(theme) else "false"
 
