@@ -262,6 +262,24 @@ def _same(a: dict, b: dict) -> bool:
     return strip(a) == strip(settings.keep_per_user(b, a))
 
 
+def cinnamon_scrollbar_width() -> int | None:
+    """The scrollbar width Cinnamon's Themes settings force on every GTK 3 app
+    ("Override the current theme's scrollbar width"), or None when it's off.
+    It's a rule it writes in your own gtk.css, which outranks any theme."""
+    import re
+    f = Path(GLib.get_user_config_dir()) / "gtk-3.0" / "gtk.css"
+    try:
+        text = f.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    m = re.search(r"(?:^|[}\s])scrollbar\s+slider\s*\{([^}]*)\}", text)
+    if not m:
+        return None
+    w = re.search(r"min-width\s*:\s*(\d+)px", m.group(1))
+    return int(w.group(1)) if w else None
+
+
 def _unapplied_custom(applied: dict) -> dict | None:
     """Custom's changes, if they were made after the last Apply and differ from
     what's on the desktop: the app was closed before applying them."""
@@ -430,7 +448,25 @@ class SettingsWindow(Gtk.ApplicationWindow):
             self.fill_style_list()
             self.update_preview()
         self.update_buttons()          # another theme picked in Mint's settings meanwhile: Apply
+        self._scrollbar_override_note()   # Cinnamon's override switched meanwhile
         return False
+
+    def _scrollbar_override_note(self) -> None:
+        """Under Scrollbar width: say so when Cinnamon's Themes settings
+        override it (xl_cheese's slider seemed to do nothing)."""
+        note = getattr(self, "sb_override_note", None)
+        if note is None:
+            return
+        px = cinnamon_scrollbar_width()
+        if px is None:
+            note.hide()
+            return
+        # the switch as Cinnamon's settings show it, in your language (its own translations)
+        import gettext
+        switch = gettext.dgettext("cinnamon", "Override the current theme's scrollbar width")
+        note.set_text(_("Cinnamon's Themes settings set the scrollbar width ({px}px), which overrides this. "
+                        "Turn off “{switch}” there to use this slider.").format(px=px, switch=switch))
+        note.show()
 
     # ------------------------------------------------------------------ tabs
     def _page(self, grid: Gtk.Grid) -> Gtk.Widget:
@@ -499,6 +535,13 @@ class SettingsWindow(Gtk.ApplicationWindow):
             ctl = self._control(path, kind, extra)
             grid.attach(ctl, 1, row, 1, 1)
             row += 1
+            if path == ("details", "scrollbars", "width"):
+                # Cinnamon's own scrollbar width wins over every theme's
+                self.sb_override_note = Gtk.Label(xalign=0, wrap=True, max_width_chars=60, no_show_all=True)
+                self.sb_override_note.get_style_context().add_class("dim-label")
+                grid.attach(self.sb_override_note, 0, row, 2, 1)
+                row += 1
+                self._scrollbar_override_note()
             if path[0] == "integration":
                 tip = INTEGRATION_TIPS.get(path[-1], "")
                 label.set_tooltip_text(tip() if callable(tip) else tip)

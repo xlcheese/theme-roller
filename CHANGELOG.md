@@ -2,6 +2,7 @@
 
 ## Next
 
+- **Scrollbar width says when Cinnamon overrides it:** Cinnamon's Themes settings can force a scrollbar width on every app ("Override the current theme's scrollbar width"), which beats any theme. The Details tab now says so under Scrollbar width, naming the switch as your Cinnamon shows it.
 - **The Import & Export tab says which files it takes:** only themes made with Theme Roller (.xltheme). Themes installed in ~/.themes or /usr/share/themes are finished style sheets it can't read (a question from the French forum).
 - **Theme Roller reopens where you left off:** close it with changes you haven't applied, and it opens on Custom with those changes, ready to Apply. The status line says so. Your desktop keeps what you last applied.
 

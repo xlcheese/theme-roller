@@ -1045,6 +1045,25 @@ class RenderAndInstallTests(unittest.TestCase):
         self.assertIn("corner-close-g123", tok["wb.ops.close_prelight"])
         self.assertNotIn("-g1", tok["wb.ops.close_focused"])
 
+    def test_cinnamon_scrollbar_override(self):
+        """Cinnamon's Themes settings can force a scrollbar width in your own
+        gtk.css, over any theme: the Details tab names it (xl_cheese)."""
+        from unittest import mock
+        from cheeselooks import app
+        d = Path(tempfile.mkdtemp())
+        with mock.patch.object(app.GLib, "get_user_config_dir", return_value=str(d)):
+            self.assertIsNone(app.cinnamon_scrollbar_width())                  # no file
+            (d / "gtk-3.0").mkdir()
+            css = d / "gtk-3.0" / "gtk.css"
+            css.write_text("window { color: red; }\n")
+            self.assertIsNone(app.cinnamon_scrollbar_width())                  # no override
+            css.write_text("window { color: red; }\n"
+                           "/***** scrollbar slider - cinnamon-settings-generated - do not edit *****/\n"
+                           "scrollbar slider {\n  min-width: 10px;\n  min-height: 10px;\n}\n")
+            self.assertEqual(app.cinnamon_scrollbar_width(), 10)
+            css.write_text("/* scrollbar slider { min-width: 12px; } */\n")
+            self.assertIsNone(app.cinnamon_scrollbar_width())                  # commented out
+
     def test_reopens_on_unapplied_custom(self):
         """Closed with Custom changes made after the last Apply: the app opens
         on them (xl_cheese); applied since, or the same as the desktop: not."""
