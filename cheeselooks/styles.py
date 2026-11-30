@@ -89,15 +89,20 @@ PANEL_KEYS = ("color",
               # the main menu's hovered items (apps, categories, favorites):
               # "smooth" (default) or "inverted", as the panel bar, with the
               # same inverted settings
-              "menu_hover_shape")
+              "menu_hover_shape",
+              # the Cinnamon menus' background (the main menu, applet and
+              # right-click menus); the favorites column, sidebar and hovers keep
+              # their steps from it. Apps' own menus: [palette] menu
+              "menu_bg")
 PANEL_SHAPES = ("smooth", "inverted")
 PANEL_EDGE_KEYS = ("menu_hover_edge", "menu_category_edge")
 # [palette]: the surfaces a style can work out in its own way, from your colors
 # (expressions such as "darker(bg, 0.26)"; a fixed #RRGGBB isn't allowed, it
 # wouldn't follow the color choosers). base: fields, lists and pages; header:
 # menu bars, toolbars and the title bar (unless Window Borders sets one);
-# sidebar: sidebars. Everything worked out from them follows.
-PALETTE_KEYS = ("base", "header", "sidebar")
+# sidebar: sidebars; menu: apps' menus and popovers (File, Edit, right-click
+# menus; default: base, as Mint-Y). Everything worked out from them follows.
+PALETTE_KEYS = ("base", "header", "sidebar", "menu")
 # [notification]: Cinnamon's notification popups. kind: "line" (an accent line
 # along the top, Mint-Y's look), "flat" (no accent) or "bordered" (a thin
 # border all round); color: the line / border color (default accent).

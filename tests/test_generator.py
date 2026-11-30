@@ -1132,6 +1132,21 @@ class RenderAndInstallTests(unittest.TestCase):
         self.assertIn("1px", edged["menu.main_hover_ring"])                   # the line, not the glow
         self.assertEqual(styles.check({"name": "X", "panel": {"menu_hover_shape": "inverted"}}), ([], []))
 
+    def test_menu_backgrounds(self):
+        """[panel] menu_bg for Cinnamon's menus (the favorites column and hover
+        keep their step from it) and [palette] menu for apps' menus."""
+        plain = tokens.build(defaults(), styles.Style(name="Fixture", path=None))
+        st = styles.Style(name="Fixture", path=None, panel={"menu_bg": "#203040"}, palette={"menu": "#405060"})
+        t = tokens.build(defaults(), st)
+        self.assertEqual(t["menu.menu_bg"], "#203040")                       # Cinnamon menus
+        self.assertEqual(t["menu_bg"], "#405060")                            # apps' menus
+        step = [b - a for a, b in zip(palette.to_rgb(plain["menu.menu_bg"]), palette.to_rgb(plain["menu.fav_bg"]))]
+        self.assertEqual([b - a for a, b in zip(palette.to_rgb(t["menu.menu_bg"]), palette.to_rgb(t["menu.fav_bg"]))], step)
+        self.assertEqual(plain["menu_bg"], plain["base"])                    # default: as Mint-Y
+        errs, _w = styles.check({"name": "X", "panel": {"menu_bg": "darker(bg, 0.05)"},
+                                 "palette": {"menu": "lighter(base, 0.3)"}})
+        self.assertEqual(errs, [])
+
     def test_cinnamon_scrollbar_override(self):
         """Cinnamon's Themes settings can force a scrollbar width in your own
         gtk.css, over any theme: the Details tab names it (xl_cheese)."""

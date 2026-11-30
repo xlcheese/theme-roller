@@ -205,6 +205,8 @@ menubar_item   = { hover_color = "menubar_hover" }
 #inverted_shade = 0.35               # how dark the bottom line is (drawn at half this)
 #menu_hover_shape = "smooth"         # the main menu's hovered items: smooth, or inverted as the panel
 #                                    # (the same inverted settings)
+#menu_bg       = "darker(bg, 0.05)"  # the Cinnamon menus' background: the main menu, applet and right-click
+#                                    # menus (default: a step toward the text). Apps' menus: [palette] menu
 #menu_category = "accent"            # the main menu's selected category (default: a light grey)
 #menu_hover    = "lift(menu_bg, 0.7)"  # the main menu's hover: apps, categories, favorites (default: a step
                                       # toward the text, set by Hover strength)
@@ -224,6 +226,7 @@ menubar_item   = { hover_color = "menubar_hover" }
 #header  = "darker(bg, 0.26)"         # toolbars one dark band with the title bar (Mint-Y Dark)
 #base    = "bg"                       # file views and pages in the window color
 #sidebar = "darker(bg, 0.04)"
+#menu    = "lighter(base, 0.3)"       # apps' menus and popovers: File, Edit, View, right-click (default: base)
 
 #[notification]
 #kind  = "line"                      # "line" (an accent line on top), "flat" or "bordered"

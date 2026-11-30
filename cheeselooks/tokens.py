@@ -290,6 +290,13 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     # Cinnamon menus use the shell menu colors under the same names, so a
     # style's "menu_hover" means the right thing in GTK and in Cinnamon.
     mcolors = dict(pcolors, menu_bg=pcolors["shell_menu_bg"], menu_hover=pcolors["shell_menu_hover"])
+    if style.panel.get("menu_bg"):
+        # [panel] menu_bg: the Cinnamon menus' background; what's worked out
+        # from it (hover, favorites column) keeps its step from it
+        old, new = mcolors["menu_bg"], sty._resolve_color(style.panel["menu_bg"], mcolors)
+        for k in ("menu_hover", "fav_bg", "fav_hover"):
+            mcolors[k] = _shift(mcolors[k], old, new)
+        mcolors["menu_bg"] = mcolors["shell_menu_bg"] = new
     _add_colors(t, "menu.", mcolors)
     _add_gradients(t, "menu.", mcolors, m_grad / 100)
     _add_widgets(t, "menu.", style, mcolors, depth, m_grad / 100)

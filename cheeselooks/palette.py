@@ -282,7 +282,7 @@ def derive(accent: str, bg: str, text: str, hover: float = 1.0,
     if button_face:      # a style's button color: the face, and the hover worked out from it
         button = normalize(button_face)
     border_strong = pick(mix(bg, text, 0.30), mix(bg, text, 0.26))
-    menu_bg = base                                             # GTK menus: content color, as Mint-Y
+    menu_bg = surfaces.get("menu", base)                       # GTK menus: content color, as Mint-Y
     shell_menu_bg = pick(mix(bg, text, 0.03), mix(bg, text, 0.04))  # Cinnamon menus and popups
     fav_bg = pick(mix(bg, text, 0.075), mix(bg, text, 0.09))
 
