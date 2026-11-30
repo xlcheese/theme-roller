@@ -1063,8 +1063,8 @@ class RenderAndInstallTests(unittest.TestCase):
         self.assertEqual(st.inverted_edge, 0.15)
         t = tokens.build(defaults(), st)
         self.assertIn(" 15%", t["button_grad"])
-        self.assertIn("height*10/100", t["wb.ops.titlebar_focused"])      # four stretches, at 10% and 90%
-        self.assertEqual(t["wb.ops.titlebar_focused"].count("<gradient"), 3)
+        self.assertIn("height*10/100", t["wb.ops.titlebar_focused"])      # the glow ends at 10%, then one climb
+        self.assertEqual(t["wb.ops.titlebar_focused"].count("<gradient"), 2)
         # checked like glass's settings
         errs, warns = styles.check({"name": "X", "inverted_edge": 0.8})
         self.assertTrue(any("inverted_edge" in e for e in errs))
@@ -1089,6 +1089,8 @@ class RenderAndInstallTests(unittest.TestCase):
         self.assertIn("box-shadow: inset 0 ", css)
         self.assertNotIn("panel-left", css)
         self.assertTrue(t["wb.title_grad"].endswith(f"{t['wb.title_bottom']})"))        # blends into the toolbar
+        self.assertEqual(t["wb.title_grad"].count("%"), 1)                  # glow, dip, climb: one run
+        self.assertEqual(t["wb.ops.titlebar_focused"].count("<gradient"), 2)
         plain = tokens.build(s, styles.Style(name="Fixture", path=None))
         self.assertEqual(plain["panel_shape.css"], "/* panel bar: smooth */")
         errs, _w = styles.check({"name": "X", "panel": {"gradient_shape": "glass"}})

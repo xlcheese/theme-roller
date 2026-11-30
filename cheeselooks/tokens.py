@@ -733,13 +733,21 @@ def _title_gradient(t: dict[str, str], style: sty.Style) -> None:
     shape = (tb.get("gradient_shape", "smooth"), float(tb.get("split_step", 0.4)),
              float(tb.get("glass_return", 0.4)),
              *(float(tb.get(k, v)) for k, v in pal.INVERTED_DEFAULTS.items()))
-    if shape[0] == "inverted":
-        # no dark bottom edge on the title bar: it ends on the toolbar / menu
-        # bar colour, so a header bar blends into what's under it (xl_cheese)
-        shape = (*shape[:5], 0.0)
     top, bottom = t["wb.title_top"], t["wb.title_bottom"]
-    t["wb.title_grad"] = pal.gradient_css(top, bottom, *shape)
-    stops = pal.gradient_stops(top, bottom, *shape)
+    if shape[0] == "inverted" and top != bottom:
+        # one run, as the panel (xl_cheese): the bright top edge fades into a
+        # dip, and the dip climbs all the way to the toolbar / menu bar colour,
+        # so a header bar blends into what's under it. The dip is as far below
+        # that colour as the title bar's top colour is above it (Title bar
+        # gradient sets the strength); no dark bottom edge.
+        edge, glow = shape[3], shape[4]
+        dip = pal.from_rgb(*(2 * b - a for a, b in zip(pal.to_rgb(top), pal.to_rgb(bottom))))
+        stops = [(0.0, pal.lighter(top, glow)), (edge, dip), (1.0, bottom)]
+        mids = "".join(f", {c} {o * 100:g}%" for o, c in stops[1:-1])
+        t["wb.title_grad"] = f"linear-gradient(to bottom, {stops[0][1]}{mids}, {stops[-1][1]})"
+    else:
+        t["wb.title_grad"] = pal.gradient_css(top, bottom, *shape)
+        stops = pal.gradient_stops(top, bottom, *shape)
 
     def grad(y: str, h: str, a: str, b: str) -> str:
         return (f'<gradient type="vertical" x="0" y="{y}" width="width" height="{h}">'
