@@ -22,7 +22,12 @@
 #                      surfaces: lighter on light ones, toward the text on dark),
 #                      "spin(accent, 180)"  (the hue turned by degrees, as light
 #                      as before: a second accent that follows yours; 180 the
-#                      opposite colour, 120 / 240 triadic, 30 / -30 neighbours)
+#                      opposite colour, 120 / 240 triadic, 30 / -30 neighbours),
+#                      "saturate(accent, 0.5)"  (more vivid: 0-1 of the way to the
+#                      most vivid the screen shows, hue and lightness kept;
+#                      negative toward grey). Together, a muted teal #498588
+#                      becomes coral #FF7969:
+#                      "saturate(lighter(spin(accent, 189), 0.35), 0.98)"
 #
 # Alpha values are written for Depth 50 (the Depth slider scales them).
 # alpha_dark, where given, is used on dark surfaces (dark themes, dark title bars).

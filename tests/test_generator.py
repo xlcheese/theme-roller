@@ -1151,6 +1151,26 @@ class RenderAndInstallTests(unittest.TestCase):
         errs, _w = styles.check({"name": "X", "panel": {"menu_category": "spin(accent, 120)"}})
         self.assertEqual(errs, [])
 
+    def test_saturate(self):
+        """saturate(color, amount): toward the most vivid at the same hue and
+        lightness (0-1), toward grey when negative; with spin and lighter,
+        xl_cheese's teal #498588 becomes their coral #FF7969."""
+        import math
+        from cheeselooks.palette import _oklab
+        teal = "#498588"
+        chroma = lambda c: math.hypot(*_oklab(c)[1:])                      # noqa: E731
+        self.assertEqual(palette.saturate(teal, 0), teal)
+        self.assertGreater(chroma(palette.saturate(teal, 0.5)), chroma(teal))
+        self.assertLess(chroma(palette.saturate(teal, -0.5)), chroma(teal))
+        self.assertLess(chroma(palette.saturate(teal, -1)), 0.002)             # grey
+        self.assertAlmostEqual(_oklab(palette.saturate(teal, 1))[0], _oklab(teal)[0], places=2)
+        self.assertEqual(palette.saturate("#808080", 1), "#808080")            # no hue to strengthen
+        coral = render.evaluate("saturate(lighter(spin(accent, 189), 0.35), 0.98)",
+                                palette.derive(teal, "#F5F5F5", "#303030"))
+        self.assertLess(math.dist(_oklab(coral), _oklab("#FF7969")), 0.01)
+        errs, _w = styles.check({"name": "X", "panel": {"menu_category": "saturate(accent, 0.4)"}})
+        self.assertEqual(errs, [])
+
     def test_menu_backgrounds(self):
         """[panel] menu_bg for Cinnamon's menus (the favorites column and hover
         keep their step from it) and [palette] menu for apps' menus."""

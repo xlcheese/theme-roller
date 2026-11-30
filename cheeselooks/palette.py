@@ -87,6 +87,39 @@ def _from_oklab(L: float, a: float, b: float) -> tuple[float, float, float] | No
     return tuple(enc(v) for v in lin)
 
 
+def _max_chroma(L: float, hue: float) -> float:
+    """The most chroma sRGB can show at this OKLab lightness and hue (radians)."""
+    import math
+    lo, hi = 0.0, 0.5
+    for _ in range(26):
+        mid = (lo + hi) / 2
+        if _from_oklab(L, mid * math.cos(hue), mid * math.sin(hue)) is None:
+            hi = mid
+        else:
+            lo = mid
+    return lo
+
+
+def saturate(color: str, amount: float) -> str:
+    """The colour more vivid, keeping its hue and how light it looks (OKLCH):
+    `amount` (0-1) is how far toward the most vivid the screen can show at that
+    hue and lightness (1 = fully vivid); negative toward grey (-1 = grey). So it
+    never goes past what a screen shows, whatever the colour (xl_cheese: a
+    muted teal turned into a vivid coral with spin and lighter)."""
+    import math
+    L, a, b = _oklab(color)
+    chroma, hue = math.hypot(a, b), math.atan2(b, a)
+    amount = max(-1.0, min(1.0, amount))
+    if chroma < 1e-6:                    # a grey has no hue to strengthen
+        return normalize(color)
+    if amount >= 0:
+        chroma += (_max_chroma(L, hue) - chroma) * amount
+    else:
+        chroma *= 1 + amount
+    rgb = _from_oklab(L, chroma * math.cos(hue), chroma * math.sin(hue)) or to_rgb(color)
+    return from_rgb(*rgb)
+
+
 def spin(color: str, degrees: float) -> str:
     """The colour with its hue turned by `degrees` (360 = all the way round;
     180 = the opposite colour, 120 / 240 triadic, ±30 neighbours), keeping how
