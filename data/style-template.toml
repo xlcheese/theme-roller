@@ -45,10 +45,15 @@ description = "My own style."
 #spin_gap = 5
 
 # Button faces: "smooth" (top to bottom), "split" (glossy, a step at the
-# middle, as Clearlooks Gummy) or "glass" (light reflected from below).
+# middle, as Clearlooks Gummy), "glass" (light reflected from below) or
+# "inverted" (lit from below: a bright top edge, a dip, a long climb back and a
+# dark bottom edge; shallow with inverted_edge 0.10, deep with 0.15).
 #gradient_shape = "smooth"
 #split_step     = 0.4    # split / glass: how much of the fade is the middle step (0-1)
 #glass_return   = 0.4    # glass: how far the bottom climbs back toward the top (0-1)
+#inverted_edge  = 0.10   # inverted: how far each edge reaches in (0-0.5)
+#inverted_glow  = 0.6    # inverted: how bright the top edge is (0 = the top color, 1 = white)
+#inverted_shade = 0.35   # inverted: how dark the bottom edge is (0 = the bottom color, 1 = black)
 
 # ---------------------------------------------------------------------------
 # Suggested settings, applied when the style is picked (users can change them)
@@ -219,9 +224,12 @@ menubar_item   = { hover_color = "menubar_hover" }
 #[title_bar]
 #highlight      = 0.15               # the light line along the top of header bars (0 = none)
 #highlight_dark = 0.08               # the same on dark title bars
-#gradient_shape = "smooth"           # the title bar's own gradient: smooth, split or glass
+#gradient_shape = "smooth"           # the title bar's own gradient: smooth, split, glass or inverted
 #split_step     = 0.4
 #glass_return   = 0.4
+#inverted_edge  = 0.10
+#inverted_glow  = 0.6
+#inverted_shade = 0.35
 
 # The window buttons' own colors (xl-Cheeselooks, Linked and Classic buttons);
 # close_hover works with every button style.

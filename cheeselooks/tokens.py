@@ -122,7 +122,8 @@ def _add_face_gradients(t: dict[str, str], style: sty.Style) -> None:
                 and str(t[key]).startswith("#") and str(t[base + "_bottom"]).startswith("#")):
             t[base + "_grad"] = pal.gradient_css(t[key], t[base + "_bottom"],
                                                  style.gradient_shape, style.split_step,
-                                                 style.glass_return)
+                                                 style.glass_return, style.inverted_edge,
+                                                 style.inverted_glow, style.inverted_shade)
 
 
 def _sidebar_colors(style: sty.Style, theme: dict[str, str]) -> tuple[dict[str, str], tuple[str, str]]:
@@ -439,6 +440,9 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     t["style.gradient_shape"] = style.gradient_shape
     t["style.split_step"] = str(style.split_step)
     t["style.glass_return"] = str(style.glass_return)
+    t["style.inverted_edge"] = str(style.inverted_edge)
+    t["style.inverted_glow"] = str(style.inverted_glow)
+    t["style.inverted_shade"] = str(style.inverted_shade)
     t.update(titlebuttons.tokens(t))
 
     # --- Terminal
@@ -699,7 +703,8 @@ def _title_gradient(t: dict[str, str], style: sty.Style) -> None:
     by default), as CSS for header bars and draw ops for Muffin's title bars."""
     tb = style.title_bar
     shape = (tb.get("gradient_shape", "smooth"), float(tb.get("split_step", 0.4)),
-             float(tb.get("glass_return", 0.4)))
+             float(tb.get("glass_return", 0.4)),
+             *(float(tb.get(k, v)) for k, v in pal.INVERTED_DEFAULTS.items()))
     top, bottom = t["wb.title_top"], t["wb.title_bottom"]
     t["wb.title_grad"] = pal.gradient_css(top, bottom, *shape)
     stops = pal.gradient_stops(top, bottom, *shape)
@@ -707,10 +712,14 @@ def _title_gradient(t: dict[str, str], style: sty.Style) -> None:
     def grad(y: str, h: str, a: str, b: str) -> str:
         return (f'<gradient type="vertical" x="0" y="{y}" width="width" height="{h}">'
                 f'<color value="{a}"/><color value="{b}"/></gradient>')
-    if len(stops) == 4:
-        # metacity gradients have evenly spaced colours, so a step is two gradients
-        t["wb.ops.titlebar_focused"] = (grad("0", "height/2", stops[0][1], stops[1][1]) + "\n\t"
-                                        + grad("height/2", "height-height/2", stops[2][1], stops[3][1]))
+    if len(stops) > 2:
+        # metacity gradients have evenly spaced colours, so each stretch between
+        # two stops is a gradient of its own (a step: two stops at one place)
+        def at(o: float) -> str:
+            return "0" if o == 0 else "height" if o == 1 else f"height*{round(o * 100)}/100"
+        parts = [grad(at(a), f"{at(b)}-{at(a)}" if a else at(b), ca, cb)
+                 for (a, ca), (b, cb) in zip(stops, stops[1:]) if b > a]
+        t["wb.ops.titlebar_focused"] = "\n\t".join(parts)
     else:
         t["wb.ops.titlebar_focused"] = grad("0", "height", top, bottom)
 

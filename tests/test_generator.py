@@ -1045,6 +1045,32 @@ class RenderAndInstallTests(unittest.TestCase):
         self.assertIn("corner-close-g123", tok["wb.ops.close_prelight"])
         self.assertNotIn("-g1", tok["wb.ops.close_focused"])
 
+    def test_inverted_gradient(self):
+        """inverted (xl_cheese's panel bar, lit from below): a bright top edge,
+        a dip to the bottom colour, a climb back to the top colour and a dark
+        bottom edge; inverted_edge sets the depth, glow and shade the edges."""
+        stops = palette.gradient_stops("#EEEEEE", "#BBBBBB", "inverted", edge=0.15, glow=0.6, shade=0.35)
+        self.assertEqual([o for o, _c in stops], [0.0, 0.15, 0.85, 1.0])
+        self.assertEqual(stops[1][1], "#BBBBBB")
+        self.assertEqual(stops[2][1], "#EEEEEE")
+        self.assertGreater(palette.luminance(stops[0][1]), palette.luminance("#EEEEEE"))
+        self.assertLess(palette.luminance(stops[3][1]), palette.luminance("#BBBBBB"))
+        # in a style sheet, buttons and the title bar
+        d = Path(tempfile.mkdtemp())
+        (d / "style.toml").write_text('name = "Inv"\ngradient_shape = "inverted"\ninverted_edge = 0.15\n'
+                                      '[title_bar]\ngradient_shape = "inverted"\n')
+        st = styles.load(d)
+        self.assertEqual(st.inverted_edge, 0.15)
+        t = tokens.build(defaults(), st)
+        self.assertIn(" 15%", t["button_grad"])
+        self.assertIn("height*10/100", t["wb.ops.titlebar_focused"])      # four stretches, at 10% and 90%
+        self.assertEqual(t["wb.ops.titlebar_focused"].count("<gradient"), 3)
+        # checked like glass's settings
+        errs, warns = styles.check({"name": "X", "inverted_edge": 0.8})
+        self.assertTrue(any("inverted_edge" in e for e in errs))
+        errs, warns = styles.check({"name": "X", "inverted_glow": 0.5})
+        self.assertTrue(any("only matters" in w for w in warns))
+
     def test_cinnamon_scrollbar_override(self):
         """Cinnamon's Themes settings can force a scrollbar width in your own
         gtk.css, over any theme: the Details tab names it (xl_cheese)."""

@@ -126,11 +126,14 @@ def gradient(color: str, amount: float) -> tuple[str, str]:
     return lighter(color, 0.10 * amount), darker(color, 0.20 * amount)
 
 
-GRADIENT_SHAPES = ("smooth", "split", "glass")
+GRADIENT_SHAPES = ("smooth", "split", "glass", "inverted")
+# inverted: its settings and defaults (xl_cheese's "shallow" panel bar)
+INVERTED_DEFAULTS = {"inverted_edge": 0.10, "inverted_glow": 0.6, "inverted_shade": 0.35}
 
 
 def gradient_stops(top: str, bottom: str, shape: str = "smooth", step: float = 0.4,
-                   glass_return: float = 0.4) -> list[tuple[float, str]]:
+                   glass_return: float = 0.4, edge: float = 0.10, glow: float = 0.6,
+                   shade: float = 0.35) -> list[tuple[float, str]]:
     """A top-to-bottom face as (offset 0-1, colour) stops.
 
     smooth  top fading to bottom
@@ -144,6 +147,12 @@ def gradient_stops(top: str, bottom: str, shape: str = "smooth", step: float = 0
             the darkest at the middle, then the bottom half fades back *lighter*.
             `step` as for split (0 = no step, a smooth dip); `glass_return` (0-1)
             is how far the bottom half climbs back toward the top colour.
+    inverted lit from below (xl_cheese's panel bar): a bright line along the top
+            edge, a quick dip to the bottom colour, a long climb back to the top
+            colour, then a dark line along the bottom edge. `edge` (0-0.5) is
+            how far each edge reaches in (0.10 shallow, 0.15 deep); `glow` (0-1)
+            how bright the top edge is (0 = the top colour, 1 = white); `shade`
+            (0-1) how dark the bottom edge is (0 = the bottom colour, 1 = black).
     """
     if top == bottom:
         return [(0.0, top), (1.0, bottom)]
@@ -151,6 +160,9 @@ def gradient_stops(top: str, bottom: str, shape: str = "smooth", step: float = 0
         upper = mix(top, bottom, 0.5 * (1 - step))   # where the top half ends
         middle = mix(top, bottom, 0.5)               # where the bottom half starts
         return [(0.0, top), (0.5, upper), (0.5, middle), (1.0, bottom)]
+    if shape == "inverted":
+        e = max(0.0, min(0.5, edge))
+        return [(0.0, lighter(top, glow)), (e, bottom), (1 - e, top), (1.0, darker(bottom, shade))]
     if shape == "glass":
         upper = mix(top, bottom, 1 - 0.5 * step)     # the top half ends just above the darkest
         end = mix(bottom, top, glass_return)          # the bottom edge, lighter again
@@ -159,9 +171,10 @@ def gradient_stops(top: str, bottom: str, shape: str = "smooth", step: float = 0
 
 
 def gradient_css(top: str, bottom: str, shape: str = "smooth", step: float = 0.4,
-                 glass_return: float = 0.4) -> str:
+                 glass_return: float = 0.4, edge: float = 0.10, glow: float = 0.6,
+                 shade: float = 0.35) -> str:
     """The face as a CSS gradient (see gradient_stops)."""
-    stops = gradient_stops(top, bottom, shape, step, glass_return)
+    stops = gradient_stops(top, bottom, shape, step, glass_return, edge, glow, shade)
     parts = [stops[0][1]] + [f"{c} {o * 100:g}%" for o, c in stops[1:-1]] + [stops[-1][1]]
     return f"linear-gradient(to bottom, {', '.join(parts)})"
 

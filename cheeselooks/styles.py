@@ -98,7 +98,8 @@ NOTIFICATION_KEYS = ("kind", "color")
 TITLE_BAR_KEYS = {"highlight": 0.15, "highlight_dark": 0.08,
                   # the title bar's own gradient shape (smooth unless set; the
                   # style's gradient_shape doesn't apply to title bars)
-                  "gradient_shape": "smooth", "split_step": 0.4, "glass_return": 0.4}
+                  "gradient_shape": "smooth", "split_step": 0.4, "glass_return": 0.4,
+                  **pal.INVERTED_DEFAULTS}
 # [title_buttons]: the window buttons' colours. color / hover_color /
 # pressed_color / border / hover_border / glyph are for the button styles that
 # draw the style's own button (xl-Cheeselooks, Linked, Classic); close_hover is
@@ -202,6 +203,9 @@ class Style:
     gradient_shape: str = "smooth"     # "smooth", "split" (glossy) or "glass" (see palette.gradient_css)
     split_step: float = 0.4
     glass_return: float = 0.4
+    inverted_edge: float = 0.10        # inverted: how far each edge reaches in (0-0.5)
+    inverted_glow: float = 0.6         # inverted: how bright the top edge is (0-1)
+    inverted_shade: float = 0.35       # inverted: how dark the bottom edge is (0-1)
     edges: dict[str, dict[str, Any]] = field(default_factory=dict)
     widgets: dict[str, dict[str, Any]] = field(default_factory=dict)
     panel: dict[str, Any] = field(default_factory=dict)
@@ -250,7 +254,8 @@ def check(data: dict[str, Any]) -> tuple[list[str], list[str]]:
     for key in data:
         if key not in ("name", "author", "description", "defaults", "edges", "widgets", "panel", "notification",
                        "title_bar", "title_buttons", "palette", "dividers", "spin_gap",
-                       "adapt_strength", "gradient_shape", "split_step", "glass_return"):
+                       "adapt_strength", "gradient_shape", "split_step", "glass_return",
+                       *pal.INVERTED_DEFAULTS):
             warnings.append(f"unknown top-level key '{key}' is ignored")
 
     shape = data.get("gradient_shape", "smooth")
@@ -266,6 +271,14 @@ def check(data: dict[str, Any]) -> tuple[list[str], list[str]]:
         errors.append("glass_return must be a number from 0 (no return) to 1 (back to the top color)")
     elif "glass_return" in data and shape != "glass":
         warnings.append("glass_return only matters with gradient_shape = \"glass\"")
+    for key, hi, what in (("inverted_edge", 0.5, "how far each edge reaches in"),
+                          ("inverted_glow", 1, "how bright the top edge is"),
+                          ("inverted_shade", 1, "how dark the bottom edge is")):
+        v = data.get(key, pal.INVERTED_DEFAULTS[key])
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= hi:
+            errors.append(f"{key} must be a number from 0 to {hi:g} ({what})")
+        elif key in data and shape != "inverted":
+            warnings.append(f"{key} only matters with gradient_shape = \"inverted\"")
 
     a = data.get("adapt_strength", DEFAULT_ADAPT_STRENGTH)
     if isinstance(a, bool) or not isinstance(a, (int, float)) or not 0 <= a <= 1:
@@ -326,8 +339,9 @@ def check(data: dict[str, Any]) -> tuple[list[str], list[str]]:
             elif k == "gradient_shape":
                 if v not in pal.GRADIENT_SHAPES:
                     errors.append(f"title_bar.gradient_shape must be one of {', '.join(pal.GRADIENT_SHAPES)}")
-            elif isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 1:
-                errors.append(f"title_bar.{k} must be a number from 0 to 1")
+            elif isinstance(v, bool) or not isinstance(v, (int, float)) or \
+                    not 0 <= v <= (0.5 if k == "inverted_edge" else 1):
+                errors.append(f"title_bar.{k} must be a number from 0 to {0.5 if k == 'inverted_edge' else 1:g}")
 
     if "spin_gap" in data:
         v = data["spin_gap"]
@@ -501,6 +515,7 @@ def load(path: Path) -> Style:
         gradient_shape=data.get("gradient_shape", "smooth"),
         split_step=float(data.get("split_step", 0.4)),
         glass_return=float(data.get("glass_return", 0.4)),
+        **{k: float(data.get(k, v)) for k, v in pal.INVERTED_DEFAULTS.items()},
         edges=copy.deepcopy(data.get("edges", {})),
         widgets=copy.deepcopy(data.get("widgets", {})),
         panel=copy.deepcopy(data.get("panel", {})),
