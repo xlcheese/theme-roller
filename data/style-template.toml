@@ -19,7 +19,10 @@
 #   an expression      "darker(bg, 0.25)", "lighter(button, 0.1)",
 #                      "mix(border_strong, accent, 0.3)", "alpha(text, 0.5)",
 #                      "lift(header, 0.7)"  (a hover that also works on dark
-#                      surfaces: lighter on light ones, toward the text on dark)
+#                      surfaces: lighter on light ones, toward the text on dark),
+#                      "spin(accent, 180)"  (the hue turned by degrees, as light
+#                      as before: a second accent that follows yours; 180 the
+#                      opposite colour, 120 / 240 triadic, 30 / -30 neighbours)
 #
 # Alpha values are written for Depth 50 (the Depth slider scales them).
 # alpha_dark, where given, is used on dark surfaces (dark themes, dark title bars).

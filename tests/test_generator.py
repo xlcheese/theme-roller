@@ -1132,6 +1132,25 @@ class RenderAndInstallTests(unittest.TestCase):
         self.assertIn("1px", edged["menu.main_hover_ring"])                   # the line, not the glow
         self.assertEqual(styles.check({"name": "X", "panel": {"menu_hover_shape": "inverted"}}), ([], []))
 
+    def test_spin(self):
+        """spin(color, degrees): the hue turned, how light it looks kept (OKLCH),
+        a full turn back where it started; usable in any style expression."""
+        from cheeselooks.palette import _oklab
+        acc = "#FA8562"
+        self.assertEqual(palette.spin(acc, 0), acc)
+        self.assertEqual(palette.spin(acc, 360), acc)
+        self.assertEqual(palette.spin(acc, -90), palette.spin(acc, 270))
+        opposite = palette.spin(acc, 180)
+        self.assertNotEqual(opposite, acc)
+        self.assertAlmostEqual(_oklab(opposite)[0], _oklab(acc)[0], places=2)
+        for c in ("#3366CC", "#B0DA88", "#1F9EDE", "#FFFF00"):             # every hue, in gamut
+            for d in range(0, 360, 15):
+                self.assertTrue(palette.is_hex(palette.spin(c, d)))
+        self.assertTrue(palette.is_hex(render.evaluate("mix(bg, spin(accent, 180), 0.2)",
+                                                       palette.derive(acc, "#F5F5F5", "#303030"))))
+        errs, _w = styles.check({"name": "X", "panel": {"menu_category": "spin(accent, 120)"}})
+        self.assertEqual(errs, [])
+
     def test_menu_backgrounds(self):
         """[panel] menu_bg for Cinnamon's menus (the favorites column and hover
         keep their step from it) and [palette] menu for apps' menus."""

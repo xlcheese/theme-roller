@@ -57,6 +57,60 @@ def darker(color: str, t: float) -> str:
     return mix(color, BLACK, t)
 
 
+def _oklab(color: str) -> tuple[float, float, float]:
+    """sRGB to OKLab (Björn Ottosson's perceptual space, as CSS's oklch())."""
+    def lin(v: int) -> float:
+        c = v / 255
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (lin(v) for v in to_rgb(color))
+    l_ = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
+    m_ = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
+    s_ = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
+    return (0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
+            1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
+            0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_)
+
+
+def _from_oklab(L: float, a: float, b: float) -> tuple[float, float, float] | None:
+    """OKLab to sRGB (0-255 floats), or None if the colour is outside sRGB."""
+    l_ = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    m_ = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    s_ = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
+    lin = (4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
+           -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
+           -0.0041960863 * l_ - 0.7034186147 * m_ + 1.7076147010 * s_)
+    if any(v < -1e-4 or v > 1 + 1e-4 for v in lin):
+        return None
+    def enc(v: float) -> float:
+        v = min(1.0, max(0.0, v))
+        return 255 * (12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055)
+    return tuple(enc(v) for v in lin)
+
+
+def spin(color: str, degrees: float) -> str:
+    """The colour with its hue turned by `degrees` (360 = all the way round;
+    180 = the opposite colour, 120 / 240 triadic, ±30 neighbours), keeping how
+    light it looks: turned in OKLCH, as CSS's oklch(), so a spun accent is as
+    strong as the accent and text that reads on one reads on the other. A hue
+    the screen can't show at that lightness and strength loses strength
+    (chroma), never lightness (xl_cheese: a second accent that follows the
+    first)."""
+    import math
+    L, a, b = _oklab(color)
+    chroma, hue = math.hypot(a, b), math.atan2(b, a) + math.radians(degrees)
+    lo, hi = 0.0, chroma
+    rgb = _from_oklab(L, chroma * math.cos(hue), chroma * math.sin(hue))
+    if rgb is None:                     # out of gamut: the most chroma that fits
+        for _ in range(24):
+            mid = (lo + hi) / 2
+            if _from_oklab(L, mid * math.cos(hue), mid * math.sin(hue)) is None:
+                hi = mid
+            else:
+                lo = mid
+        rgb = _from_oklab(L, lo * math.cos(hue), lo * math.sin(hue)) or to_rgb(color)
+    return from_rgb(*rgb)
+
+
 def luminance(color: str) -> float:
     """WCAG relative luminance."""
 
