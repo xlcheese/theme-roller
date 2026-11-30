@@ -715,6 +715,9 @@ def _panel_shape_css(t: dict[str, str], panel: dict) -> str:
     inverted_glow), the two-colour gradient turned over, and a 1px line along
     the bottom at half of inverted_shade. Top and bottom panels; side panels
     keep the smooth gradient."""
+    # what the settings app's drawn panel uses, the same either way
+    t["panel.bar_top"], t["panel.bar_bottom"] = t["panel.panel_top"], t["panel.panel_bottom"]
+    t["panel.bar_shadow"], t["panel.bar_line"] = "none", "transparent"
     if panel.get("gradient_shape", "smooth") != "inverted":
         return "/* panel bar: smooth */"
     edge, glow, shade = (float(panel.get(k, v)) for k, v in pal.INVERTED_DEFAULTS.items())
@@ -724,6 +727,9 @@ def _panel_shape_css(t: dict[str, str], panel: dict) -> str:
     lift = b + b // 2                                       # as panelmarker's glow, from the top
     glow_c = pal.rgba(pal.lighter(top, glow), op)
     line = pal.rgba(pal.darker(bottom, shade / 2), op)
+    t["panel.bar_top"], t["panel.bar_bottom"] = bottom, top
+    t["panel.bar_shadow"] = f"inset 0 {lift}px {b}px -{b}px {glow_c}"
+    t["panel.bar_line"] = line
     return ("/* panel bar: inverted (a soft top glow, the gradient turned over, a 1px bottom line) */\n"
             ".panel-top, .panel-bottom {\n"
             f"  background-gradient-start: rgba({pal.rgb_triplet(bottom)}, {op:g});\n"
@@ -741,6 +747,9 @@ def _invert_panel_buttons(t: dict[str, str], panel: dict) -> str:
     has room for one), and a 1px bottom border at half of inverted_shade. The
     focused window's marker still takes the shadow when the style has one.
     Changes the panel_button tokens; returns the bottom border rules."""
+    w = "panel.w.panel_button."
+    t["panel.pb_glow"] = t["panel.pb_hover_glow"] = "none"           # the settings app's drawn panel
+    t["panel.pb_line"], t["panel.pb_hover_line"] = t[w + "border"], t[w + "hover_border"]
     if panel.get("gradient_shape", "smooth") != "inverted":
         return "/* panel buttons: as the style draws them */"
     edge, glow, shade = (float(panel.get(k, v)) for k, v in pal.INVERTED_DEFAULTS.items())
@@ -757,6 +766,8 @@ def _invert_panel_buttons(t: dict[str, str], panel: dict) -> str:
             t[f"{w}hover_st_shadow"] = glow_shadow
     line = pal.darker(t[f"{w}color_top"], shade / 2)          # the face's darker colour, now on top
     hover_line = pal.darker(t[f"{w}hover_top"], shade / 2)
+    t["panel.pb_glow"], t["panel.pb_hover_glow"] = t[w + "st_shadow"], t[w + "hover_st_shadow"]
+    t["panel.pb_line"], t["panel.pb_hover_line"] = line, hover_line
     raised = (".window-list-item-box, .window-list-item-box:running, .window-list-item-box:active,\n"
               ".window-list-item-box:checked, .window-list-item-box:focus,\n"
               ".grouped-window-list-item-box:active, .grouped-window-list-item-box:checked,\n"
@@ -777,6 +788,7 @@ def _invert_menu_hovers(t: dict[str, str], panel: dict, item_h: int) -> str:
     room for one), and a 1px bottom border at half of inverted_shade (the
     items have a clear 1px border already, so nothing moves). Changes the menu
     hover tokens; returns the bottom border rule."""
+    t["menu.main_hover_line"] = t["menu.category_line"] = "transparent"   # the settings app's drawn menu
     if panel.get("menu_hover_shape", "smooth") != "inverted":
         return "/* main menu hovers: smooth */"
     edge, glow, shade = (float(panel.get(k, v)) for k, v in pal.INVERTED_DEFAULTS.items())
@@ -794,6 +806,7 @@ def _invert_menu_hovers(t: dict[str, str], panel: dict, item_h: int) -> str:
         if panel.get(edge_key, "flat") == "flat":
             t[f"menu.{ring}"] = f"inset 0 {lift}px {b}px -{b}px {pal.lighter(lightest, glow)}"
         lines[name] = pal.darker(darkest, shade / 2)
+    t["menu.main_hover_line"], t["menu.category_line"] = lines["main_hover"], lines["category"]
     return ("/* main menu hovers and the selected category: inverted, as the panel bar */\n"
             ".menu-application-button-selected, .menu-category-button:hover,\n"
             ".appmenu-category-button:hover, .appmenu-application-button-selected "

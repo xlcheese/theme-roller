@@ -1091,6 +1091,10 @@ class RenderAndInstallTests(unittest.TestCase):
         self.assertIn("border-bottom: 1px solid", css)
         self.assertIn("box-shadow: inset 0 ", css)
         self.assertNotIn("panel-left", css)
+        # the settings app's drawn panel gets the same pieces
+        self.assertEqual((t["panel.bar_top"], t["panel.bar_bottom"]), (t["panel.panel_bottom"], t["panel.panel_top"]))
+        self.assertTrue(t["panel.bar_shadow"].startswith("inset 0 "))
+        self.assertTrue(t["panel.pb_glow"].startswith("inset 0 "))
         self.assertTrue(t["wb.title_grad"].endswith(f"{t['wb.title_bottom']})"))        # blends into the toolbar
         self.assertEqual(t["wb.title_grad"].count("%"), 1)                  # glow, dip, climb: one run
         self.assertEqual(t["wb.ops.titlebar_focused"].count("<gradient"), 2)

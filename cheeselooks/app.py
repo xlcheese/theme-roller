@@ -1442,9 +1442,11 @@ class SettingsWindow(Gtk.ApplicationWindow):
 .xl-status.error label {{ color: {t['text']}; }}
 .xl-status.error image {{ color: {t['destructive']}; }}
 .xl-prev-panel {{ background-color: rgba({t['panel.panel_rgb']}, {t['panel.opacity']});
-  background-image: linear-gradient(to bottom, rgba({t['panel.panel_top_rgb']}, {t['panel.opacity']}),
-  rgba({t['panel.panel_bottom_rgb']}, {t['panel.opacity']}));
-  border-top: 1px solid {t['panel.border']}; padding: 3px 4px; color: {t['panel.text']}; }}
+  background-image: linear-gradient(to bottom, {pal.rgba(t['panel.bar_top'], float(t['panel.opacity']))},
+  {pal.rgba(t['panel.bar_bottom'], float(t['panel.opacity']))});
+  box-shadow: {t['panel.bar_shadow']};
+  border-top: 1px solid {t['panel.border']}; border-bottom: 1px solid {t['panel.bar_line']};
+  padding: 3px 4px; color: {t['panel.text']}; }}
 .xl-prev-panel label {{ color: {t['panel.text']}; font-weight: {t['panel.label_weight']}; }}
 .xl-prev-menu {{ color: {t['menu.text']}; background-color: rgba({t['menu.menu_bg_rgb']}, {t['menu.opacity']});
   border: 1px solid {pal.rgba(t['menu.border'], 0.9)}; border-radius: {t['menu.r2']}px {t['menu.r2']}px 0 0;
@@ -1452,22 +1454,24 @@ class SettingsWindow(Gtk.ApplicationWindow):
 .xl-prev-menu label {{ color: {t['menu.text']}; }}
 .xl-prev-favs {{ background-color: {t['menu.fav_bg']}; border-radius: {t['menu.r2']}px; padding: 4px; }}
 .xl-prev-fav {{ min-width: 22px; min-height: 22px; color: {pal.rgba(t['menu.text'], 0.55)}; }}
-.xl-prev-mitem {{ padding: 4px 10px; min-width: 96px; border-radius: {t['menu.item_r']}px; }}
+.xl-prev-mitem {{ padding: 4px 10px; min-width: 96px; border-radius: {t['menu.item_r']}px;
+  border: 1px solid transparent; }}
 .xl-prev-mitem.hover {{ background-color: {t['menu.main_hover']};
   background-image: linear-gradient(to bottom, {t['menu.main_hover_top']}, {t['menu.main_hover_bottom']});
-  box-shadow: {t['menu.main_hover_ring']}; }}
+  box-shadow: {t['menu.main_hover_ring']}; border-bottom-color: {t['menu.main_hover_line']}; }}
 .xl-prev-mitem.hover label, label.xl-prev-mitem.hover {{ color: {t['menu.main_hover_fg']}; }}
 .xl-prev-mitem.selected {{ color: {t['menu.category_fg']}; background-color: {t['menu.category']};
   background-image: linear-gradient(to bottom, {t['menu.category_top']}, {t['menu.category_bottom']});
-  box-shadow: {t['menu.category_ring']}; }}
+  box-shadow: {t['menu.category_ring']}; border-bottom-color: {t['menu.category_line']}; }}
 .xl-prev-mitem.selected label, label.xl-prev-mitem.selected {{ color: {t['menu.category_fg']}; }}
 button.xl-prev-pb {{ min-height: {max(14, int(t['panel.height']) - 14)}px; padding: 0 {t[pb + 'padding']}px; margin-right: {t[pb + 'spacing']}px;
   border: 1px solid {t[pb + 'border']}; border-radius: {t['panel.r']}px;
   background-color: {t[pb + 'color']};
   background-image: linear-gradient(to bottom, {t[pb + 'color_top']}, {t[pb + 'color_bottom']});
-  box-shadow: none; }}
+  border-bottom-color: {t['panel.pb_line']}; box-shadow: {t['panel.pb_glow']}; }}
 button.xl-prev-pb:hover {{ border-color: {t[pb + 'hover_border']}; background-color: {t[pb + 'hover_color']};
-  background-image: linear-gradient(to bottom, {t[pb + 'hover_top']}, {t[pb + 'hover_bottom']}); }}
+  background-image: linear-gradient(to bottom, {t[pb + 'hover_top']}, {t[pb + 'hover_bottom']});
+  border-bottom-color: {t['panel.pb_hover_line']}; box-shadow: {t['panel.pb_hover_glow']}; }}
 button.xl-prev-pb.focused {{ border-color: {t[pb + 'selected_border']}; background-color: {t[pb + 'selected_color']};
   background-image: linear-gradient(to bottom, {t[pb + 'selected_top']}, {t[pb + 'selected_bottom']});
   box-shadow: {marker}; }}
