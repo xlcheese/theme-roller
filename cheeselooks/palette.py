@@ -170,6 +170,23 @@ def gradient_stops(top: str, bottom: str, shape: str = "smooth", step: float = 0
     return [(0.0, top), (1.0, bottom)]
 
 
+def inverted_run(top: str, bottom: str, edge: float = 0.10, glow: float = 0.6) -> list[tuple[float, str]]:
+    """inverted for a surface that sits on another, with no dark bottom edge
+    (xl_cheese: the title bar, tabs): the bright top edge fades into a dip, and
+    the dip climbs all the way to the bottom colour, so it joins what's under
+    it. The dip is as far below the bottom colour as the top colour is above."""
+    if top == bottom:
+        return [(0.0, lighter(top, glow)), (max(0.0, min(0.5, edge)), top), (1.0, bottom)]
+    dip = from_rgb(*(2 * b - a for a, b in zip(to_rgb(top), to_rgb(bottom))))
+    return [(0.0, lighter(top, glow)), (max(0.0, min(0.5, edge)), dip), (1.0, bottom)]
+
+
+def stops_css(stops: list[tuple[float, str]]) -> str:
+    """Gradient stops as a top-to-bottom CSS gradient."""
+    parts = [stops[0][1]] + [f"{c} {o * 100:g}%" for o, c in stops[1:-1]] + [stops[-1][1]]
+    return f"linear-gradient(to bottom, {', '.join(parts)})"
+
+
 def gradient_css(top: str, bottom: str, shape: str = "smooth", step: float = 0.4,
                  glass_return: float = 0.4, edge: float = 0.10, glow: float = 0.6,
                  shade: float = 0.35) -> str:

@@ -120,6 +120,11 @@ def _add_face_gradients(t: dict[str, str], style: sty.Style) -> None:
         # Gargantuan buttons crashed the preview: "not a hex color: '1'", xl_cheese)
         if (base + "_bottom" in t and not key.endswith("_rgb")
                 and str(t[key]).startswith("#") and str(t[base + "_bottom"]).startswith("#")):
+            if style.gradient_shape == "inverted" and base.startswith("w.tab."):
+                # a tab sits on its page: no dark bottom edge (xl_cheese), as the title bar
+                t[base + "_grad"] = pal.stops_css(pal.inverted_run(t[key], t[base + "_bottom"],
+                                                                   style.inverted_edge, style.inverted_glow))
+                continue
             t[base + "_grad"] = pal.gradient_css(t[key], t[base + "_bottom"],
                                                  style.gradient_shape, style.split_step,
                                                  style.glass_return, style.inverted_edge,
@@ -776,11 +781,8 @@ def _title_gradient(t: dict[str, str], style: sty.Style) -> None:
         # so a header bar blends into what's under it. The dip is as far below
         # that colour as the title bar's top colour is above it (Title bar
         # gradient sets the strength); no dark bottom edge.
-        edge, glow = shape[3], shape[4]
-        dip = pal.from_rgb(*(2 * b - a for a, b in zip(pal.to_rgb(top), pal.to_rgb(bottom))))
-        stops = [(0.0, pal.lighter(top, glow)), (edge, dip), (1.0, bottom)]
-        mids = "".join(f", {c} {o * 100:g}%" for o, c in stops[1:-1])
-        t["wb.title_grad"] = f"linear-gradient(to bottom, {stops[0][1]}{mids}, {stops[-1][1]})"
+        stops = pal.inverted_run(top, bottom, shape[3], shape[4])
+        t["wb.title_grad"] = pal.stops_css(stops)
     else:
         t["wb.title_grad"] = pal.gradient_css(top, bottom, *shape)
         stops = pal.gradient_stops(top, bottom, *shape)
