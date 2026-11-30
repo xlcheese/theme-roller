@@ -1171,6 +1171,20 @@ class RenderAndInstallTests(unittest.TestCase):
         errs, _w = styles.check({"name": "X", "panel": {"menu_category": "saturate(accent, 0.4)"}})
         self.assertEqual(errs, [])
 
+    def test_text_on_worked_out_faces(self):
+        """Text on a face a style works out: light on a vivid face that still
+        reads (xl_cheese's coral from spin/saturate got dark text), the better
+        contrast on greys and pale faces (white on a light grey doesn't read)."""
+        self.assertEqual(palette.text_on("#FF7969", "#303030", "#FFFFFF"), "#FFFFFF")
+        self.assertEqual(palette.text_on("#3366CC", "#303030", "#FFFFFF"), "#FFFFFF")
+        self.assertEqual(palette.text_on("#C0BDBA", "#303030", "#FFFFFF"), "#303030")   # a light grey
+        self.assertEqual(palette.text_on("#FFE9A8", "#303030", "#FFFFFF"), "#303030")   # pale
+        st = styles.Style(name="Fixture", path=None,
+                          panel={"menu_category": "saturate(lighter(spin(accent, 189), 0.35), 0.98)"})
+        s = defaults()
+        s["global"]["accent"] = "#498588"
+        self.assertEqual(tokens.build(s, st)["menu.category_fg"], "#FFFFFF")
+
     def test_menu_backgrounds(self):
         """[panel] menu_bg for Cinnamon's menus (the favorites column and hover
         keep their step from it) and [palette] menu for apps' menus."""

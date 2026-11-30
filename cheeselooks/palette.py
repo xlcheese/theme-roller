@@ -144,6 +144,30 @@ def spin(color: str, degrees: float) -> str:
     return from_rgb(*rgb)
 
 
+# the accent's own text: light on accents at or below this luminance
+LIGHT_TEXT_BELOW = 0.55
+# text on a face a style works out (spin(), saturate(), a hover...): a vivid
+# face (OKLCH chroma at least VIVID) takes light text whenever it still reads
+# at LIGHT_TEXT_CONTRAST, as accents do (xl_cheese's coral #FF7969 got dark
+# text from a plain contrast count, white as an accent); greys and pale faces
+# take whichever text reads best (white on a light grey didn't)
+VIVID = 0.08
+LIGHT_TEXT_CONTRAST = 2.5
+
+
+def text_on(face: str, text: str, accent_fg: str) -> str:
+    """Which text goes on a face a style chose: light text on a vivid face if
+    it reads well enough, else whichever of text / text-on-accent reads best."""
+    import math
+    light = max((text, accent_fg), key=luminance)
+    if luminance(light) <= 0.5:
+        light = WHITE
+    _L, a, b = _oklab(face)
+    if math.hypot(a, b) >= VIVID and contrast(face, light) >= LIGHT_TEXT_CONTRAST:
+        return light
+    return max((text, accent_fg), key=lambda c: contrast(c, face))
+
+
 def luminance(color: str) -> float:
     """WCAG relative luminance."""
 
@@ -342,7 +366,7 @@ def derive(accent: str, bg: str, text: str, hover: float = 1.0,
             return mix(surface, text, 0.05 * hover)
         return mix(surface, WHITE, min(1.0, amount * hover))
 
-    if luminance(accent) > 0.55:
+    if luminance(accent) > LIGHT_TEXT_BELOW:
         accent_fg = darker(bg, 0.2) if dark else mix(text, BLACK, 0.3)
     else:
         accent_fg = WHITE
