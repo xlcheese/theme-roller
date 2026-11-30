@@ -1105,6 +1105,23 @@ class RenderAndInstallTests(unittest.TestCase):
         errs, _w = styles.check({"name": "X", "panel": {"gradient_shape": "glass"}})
         self.assertTrue(errs)
 
+    def test_inverted_main_menu_hovers(self):
+        """[panel] menu_hover_shape = "inverted": the main menu's hovered items
+        as the panel bar (turned over, a top glow, a bottom line); a hover
+        edge keeps its line instead of the glow."""
+        st = styles.Style(name="Fixture", path=None, panel={"menu_hover_shape": "inverted"})
+        plain = tokens.build(defaults(), styles.Style(name="Fixture", path=None))
+        t = tokens.build(defaults(), st)
+        self.assertEqual((t["menu.main_hover_top"], t["menu.main_hover_bottom"]),
+                         (plain["menu.main_hover_bottom"], plain["menu.main_hover_top"]))
+        self.assertTrue(t["menu.main_hover_ring"].startswith("inset 0 "))
+        self.assertIn("border-bottom-color", t["menu_hover_shape.css"])
+        self.assertEqual(plain["menu_hover_shape.css"], "/* main menu hovers: smooth */")
+        edged = tokens.build(defaults(), styles.Style(name="Fixture", path=None,
+                             panel={"menu_hover_shape": "inverted", "menu_hover_edge": "focus"}))
+        self.assertIn("1px", edged["menu.main_hover_ring"])                   # the line, not the glow
+        self.assertEqual(styles.check({"name": "X", "panel": {"menu_hover_shape": "inverted"}}), ([], []))
+
     def test_cinnamon_scrollbar_override(self):
         """Cinnamon's Themes settings can force a scrollbar width in your own
         gtk.css, over any theme: the Details tab names it (xl_cheese)."""

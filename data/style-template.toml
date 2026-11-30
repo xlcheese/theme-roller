@@ -203,6 +203,8 @@ menubar_item   = { hover_color = "menubar_hover" }
 #inverted_edge  = 0.10               # how far the top glow reaches down (0-0.5)
 #inverted_glow  = 0.6                # how bright it is
 #inverted_shade = 0.35               # how dark the bottom line is (drawn at half this)
+#menu_hover_shape = "smooth"         # the main menu's hovered items: smooth, or inverted as the panel
+#                                    # (the same inverted settings)
 #menu_category = "accent"            # the main menu's selected category (default: a light grey)
 #menu_hover    = "lift(menu_bg, 0.7)"  # the main menu's hover: apps, categories, favorites (default: a step
                                       # toward the text, set by Hover strength)

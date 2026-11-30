@@ -341,6 +341,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
         css = sty.edge_css(edges[ename], mcolors, depth, None, surface, style.adapt_strength)
         t[f"menu.{name}_ring"] = sty.ring_css(css)[2]
     t["menu.fav_hover_ring"] = t["menu.side_hover_ring"] = t["menu.main_hover_ring"]
+    t["menu_hover_shape.css"] = _invert_menu_hovers(t, style.panel, ctl)
     # [panel] menu_see_through: the main menu's hovers and selected category as
     # see-through as the menu (Menu opacity), so the desktop shows through them too
     # (each as the most see-through tint that looks the same on the menu)
@@ -765,6 +766,34 @@ def _invert_panel_buttons(t: dict[str, str], panel: dict) -> str:
             "   turned over, a 1px bottom line) */\n"
             f"{raised} {{ border-bottom-color: {line}; }}\n"
             f"{hovered} {{ border-bottom-color: {hover_line}; }}")
+
+
+def _invert_menu_hovers(t: dict[str, str], panel: dict, item_h: int) -> str:
+    """[panel] menu_hover_shape = "inverted": the main menu's hovered items
+    (apps, categories, favorites) as the inverted panel bar (xl_cheese): the
+    hover's two colours turned over, a soft glow from the top edge as the
+    item's shadow (unless menu_hover_edge already draws a line there: St has
+    room for one), and a 1px bottom border at half of inverted_shade (the
+    items have a clear 1px border already, so nothing moves). Changes the menu
+    hover tokens; returns the bottom border rule."""
+    if panel.get("menu_hover_shape", "smooth") != "inverted":
+        return "/* main menu hovers: smooth */"
+    edge, glow, shade = (float(panel.get(k, v)) for k, v in pal.INVERTED_DEFAULTS.items())
+    b = max(2, round(edge * item_h))
+    lift = b + b // 2
+    for name in ("main_hover", "fav_main_hover"):
+        top, bottom = t[f"menu.{name}_top"], t[f"menu.{name}_bottom"]
+        t[f"menu.{name}_top"], t[f"menu.{name}_bottom"] = bottom, top
+    lightest = max(t["menu.main_hover_bottom"], t["menu.main_hover_top"], key=pal.luminance)
+    darkest = min(t["menu.main_hover_bottom"], t["menu.main_hover_top"], key=pal.luminance)
+    if panel.get("menu_hover_edge", "flat") == "flat":
+        glow_shadow = f"inset 0 {lift}px {b}px -{b}px {pal.lighter(lightest, glow)}"
+        t["menu.main_hover_ring"] = t["menu.fav_hover_ring"] = glow_shadow
+    line = pal.darker(darkest, shade / 2)
+    return ("/* main menu hovers: inverted, as the panel bar */\n"
+            ".menu-application-button-selected, .menu-category-button:hover, .menu-favorites-button:hover,\n"
+            ".appmenu-category-button:hover, .appmenu-application-button-selected "
+            f"{{ border-bottom-color: {line}; }}")
 
 
 def _title_gradient(t: dict[str, str], style: sty.Style) -> None:
