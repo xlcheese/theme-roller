@@ -1204,12 +1204,20 @@ class SettingsWindow(Gtk.ApplicationWindow):
                         "the version of Theme Roller it was made with, and your style when the theme "
                         "uses one of your own, so the person importing it gets exactly your look."))
         grid.attach(text, 0, 0, 2, 1)
+        # "Import" read as "any theme" (a French reviewer looked for WhiteSur
+        # from ~/.themes): say which files it takes
+        only = Gtk.Label(xalign=0, wrap=True, max_width_chars=60)
+        only.set_text(_("Only themes made with Theme Roller (.xltheme files) can be imported. Themes "
+                        "installed on your computer, in ~/.themes or /usr/share/themes, can't: they're "
+                        "finished style sheets, with no settings for Theme Roller to read."))
+        only.get_style_context().add_class("dim-label")
+        grid.attach(only, 0, 1, 2, 1)
         export = Gtk.Button(label=_("Export the current theme…"), halign=Gtk.Align.START)
         export.connect("clicked", self.on_export)
         imp = Gtk.Button(label=_("Import a theme…"), halign=Gtk.Align.START)
         imp.connect("clicked", self.on_import)
-        grid.attach(export, 0, 1, 2, 1)
-        grid.attach(imp, 0, 2, 2, 1)
+        grid.attach(export, 0, 2, 2, 1)
+        grid.attach(imp, 0, 3, 2, 1)
         return grid
 
     # --------------------------------------------------------------- preview

@@ -2,6 +2,7 @@
 
 ## Next
 
+- **The Import & Export tab says which files it takes:** only themes made with Theme Roller (.xltheme). Themes installed in ~/.themes or /usr/share/themes are finished style sheets it can't read (a question from the French forum).
 - **Theme Roller reopens where you left off:** close it with changes you haven't applied, and it opens on Custom with those changes, ready to Apply. The status line says so. Your desktop keeps what you last applied.
 
 ## 0.9.2: Boing!, see-through Velocitty and a calmer panel

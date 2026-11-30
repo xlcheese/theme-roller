@@ -194,124 +194,125 @@ Theme Roller — бесплатная программа для оформлен
 | 180 ✂ | Create | Создать |
 | 181 | Created {file}. Edit it, then pick it on the Style tab. | Создан {file}. Отредактируйте его, затем выберите на вкладке Стиль. |
 | 182 | Share a theme as one file (.xltheme). It holds every setting, the theme's name, the version of Theme Roller it was made with, and your style when the theme uses one of your own, so the person importing it gets exactly your look. | Делитесь темой как одним файлом (.xltheme). В нём каждая настройка, имя темы, версия Theme Roller, в которой она сделана, и ваш стиль, если тема использует ваш собственный, так что импортировавший получит в точности ваш вид. |
-| 183 ✂ | Export the current theme… | Экспортировать текущую тему… |
-| 184 ✂ | Import a theme… | Импортировать тему… |
-| 185 ✂ | Preview | Предпросмотр |
-| 186 ✂ | Edit | Правка |
-| 187 ✂ | File | Файл |
-| 188 ✂ | View | Вид |
-| 189 ✂ | Open | Открыть |
-| 190 ✂ | Quit | Выход |
-| 191 ✂ | Button | Кнопка |
-| 192 ✂ | Suggested | Основная |
-| 193 ✂ | Toggled | Нажатая |
-| 194 ✂ | A tooltip on {button} | Подсказка к кнопке «{button}» |
-| 195 ✂ | Center | Центр |
-| 196 ✂ | Left | Слева |
-| 197 ✂ | Right | Справа |
-| 198 ✂ | Some text | Немного текста |
-| 199 ✂ | Tooltip | Подсказка |
-| 200 ✂ | Radio | Выбор |
-| 201 ✂ | Advanced | Дополнительно |
-| 202 ✂ | General | Основное |
-| 203 ✂ | Fifth row | Пятая строка |
-| 204 ✂ | First row | Первая строка |
-| 205 ✂ | Fourth row | Четвёртая строка |
-| 206 ✂ | Selected row | Выбранная строка |
-| 207 ✂ | Third row | Третья строка |
-| 208 ✂ | Eighth row | Восьмая строка |
-| 209 ✂ | Seventh row | Седьмая строка |
-| 210 ✂ | Sixth row | Шестая строка |
-| 211 ✂ | Desktop  Documents  Music | Рабочий стол  Документы  Музыка |
-| 212 ✂ | Accessories | Стандартные |
-| 213 ✂ | Favorites | Избранное |
-| 214 ✂ | Graphics | Графика |
-| 215 ✂ | Calculator | Калькулятор |
-| 216 ✂ | Files | Файлы |
-| 217 | Panel and menu (drawn preview) | Панель и меню (нарисованный предпросмотр) |
-| 218 ✂ | Menu | Меню |
-| 219 ✂ | Browser | Браузер |
-| 220 ✂ | Can't preview: {problem} | Предпросмотр невозможен: {problem} |
-| 221 | Preview CSS problem: {problem} | Проблема CSS в предпросмотре: {problem} |
-| 222 ✂ | None | Нет |
-| 223 ✂ | Follow theme | Следовать теме |
-| 224 ✂ | Custom | Своя |
-| 225 ✂ | <b>{name}</b> folder style | Стиль папок <b>{name}</b> |
-| 226 | Put every tab back to {theme}. Your latest changes stay in Custom. | Вернуть все вкладки к {theme}. Ваши последние изменения остаются в «Своей». |
-| 227 | Put Global back to {theme}. Other tabs keep what you set there, but colors on “Follow theme” and shapes that follow Global change with it. | Вернуть вкладку Общее к {theme}. Другие вкладки сохраняют ваши настройки, но цвета на «Следовать теме» и формы, следующие вкладке Общее, изменятся вместе с ней. |
-| 228 | Put {tab} back to {theme} (other tabs stay as they are) | Вернуть «{tab}» к {theme} (другие вкладки остаются как есть) |
-| 229 ✂ | Theme: {theme} | Тема: {theme} |
-| 230 | Every tab reset to {theme}. Your latest changes are still in Custom. | Все вкладки сброшены к {theme}. Ваши последние изменения по-прежнему в «Своей». |
-| 231 | {tab} reset to {theme}. | «{tab}» сброшено к {theme}. |
-| 232 ✂ | Save Theme | Сохранить тему |
-| 233 ✂ | Save | Сохранить |
-| 234 | Name your theme. It uses the style “{style}” and all your current settings. | Назовите свою тему. Она использует стиль «{style}» и все ваши текущие настройки. |
-| 235 ✂ | {theme} copy | {theme} (копия) |
-| 236 | Up to {count} characters. Built-in themes can't be replaced; your own can. | До {count} символов. Встроенные темы заменить нельзя, свои — можно. |
-| 237 | Replace your theme “{theme}”? | Заменить вашу тему «{theme}»? |
-| 238 | Saved the theme “{theme}”. | Тема «{theme}» сохранена. |
-| 239 ✂ | OK | ОК |
-| 240 ✂ | Duplicate Theme | Дублировать тему |
-| 241 | A copy of “{theme}”, as one of your themes: | Копия «{theme}» как одна из ваших тем: |
-| 242 | Duplicated “{theme}” as “{copy}”. | «{theme}» продублирована как «{copy}». |
-| 243 ✂ | A new name for “{theme}”: | Новое имя для «{theme}»: |
-| 244 ✂ | Rename Theme | Переименовать тему |
-| 245 | Renamed “{old}” to “{new}”. | «{old}» переименована в «{new}». |
-| 246 | Delete your theme “{theme}”? Its style stays installed. | Удалить вашу тему «{theme}»? Её стиль останется установленным. |
-| 247 ✂ | My theme | Моя тема |
-| 248 ✂ | Export theme | Экспорт темы |
-| 249 ✂ | Exported “{theme}” to {file} | «{theme}» экспортирована в {file} |
-| 250 ✂ | Export failed: {problem} | Не удалось экспортировать: {problem} |
-| 251 ✂ | Import theme | Импорт темы |
-| 252 ✂ | Theme Roller themes | Темы Theme Roller |
-| 253 | Imported “{theme}”. | «{theme}» импортирована. |
-| 254 ✂ | Import failed: {problem} | Не удалось импортировать: {problem} |
-| 255 | Applying… the desktop flickers once while it reloads. | Применение… рабочий стол один раз мигнёт при перезагрузке. |
-| 256 ✂ | Apply failed: {problem} | Не удалось применить: {problem} |
-| 257 | “{theme}” is on the desktop. Revert puts the previous theme back. | «{theme}» на рабочем столе. «Вернуть» вернёт предыдущую тему. |
-| 258 | Reopen Velocitty to see the changes. | Перезапустите Velocitty, чтобы увидеть изменения. |
-| 259 | Some older apps' title bars change at your next login. | У некоторых старых приложений заголовки окон изменятся при следующем входе в систему. |
-| 260 | These title bars change at your next login: {apps} | Эти заголовки окон изменятся при следующем входе в систему: {apps} |
-| 261 ✂ | Qt apps now match your theme | Приложения Qt теперь совпадают с вашей темой |
-| 262 | Reverting… the desktop flickers once while it reloads. | Возврат… рабочий стол один раз мигнёт при перезагрузке. |
-| 263 ✂ | Revert failed: {problem} | Не удалось вернуть: {problem} |
-| 264 | The previous theme is back on the desktop. Your settings here are unchanged. | Предыдущая тема снова на рабочем столе. Ваши настройки здесь не изменились. |
-| 265 ✂ | GNOME runtime | среда GNOME |
-| 266 ✂ | KDE runtime | среда KDE |
-| 267 | Gives Xed, gedit and Meld a color scheme from your theme, mainly for syntax colors and highlights. Most editors' own schemes follow your theme too. Reopen them to see changes. | Даёт Xed, gedit и Meld цветовую схему из вашей темы, в основном для подсветки синтаксиса и выделений. Собственные схемы большинства редакторов тоже следуют вашей теме. Откройте их заново, чтобы увидеть изменения. |
-| 268 ✂ | Racing stripes | Гоночные полосы |
-| 269 | Binders in your colors: the folder color follows your accent. Racing stripes are off until you pick a color for them; No stripes takes them off again. Every other icon stays as in your current icon theme. Apply to use them. | Папки-скоросшиватели в ваших цветах: цвет папки следует за акцентом. Гоночные полосы выключены, пока вы не выберете для них цвет; «Без полос» снова убирает их. Все остальные значки остаются как в вашей текущей теме значков. Нажмите «Применить», чтобы использовать их. |
-| 270 ✂ | Wavy lines | Волнистые линии |
-| 271 | Binders in your colors: the folder color follows your accent, and the wavy lines a darker shade of it. Choose either and both keep their colors from then on; Reset Icons follows the theme again. Every other icon stays as in your current icon theme. Apply to use them. | Папки-скоросшиватели в ваших цветах: цвет папки следует за акцентом, а волнистые линии — за его более тёмным оттенком. Выберите любой из них, и оба сохранят свои цвета; «Сбросить: Значки» снова следует теме. Все остальные значки остаются как в вашей текущей теме значков. Нажмите «Применить», чтобы использовать их. |
-| 272 | Your Qt apps now use your theme's colors.<br><br>Your previous Qt setup is saved: {saved}.<br><br>Turning off Integration → Qt apps puts it back. | Ваши приложения Qt теперь используют цвета вашей темы.<br><br>Ваша прежняя настройка Qt сохранена: {saved}.<br><br>Выключите «Интеграция → Qt», чтобы вернуть её. |
-| 273 | The first time, log out and back in to see your colors in Qt apps; after that, reopening them is enough. If you had your own Qt setup, it's saved and comes back when this is off. | В первый раз выйдите из сеанса и войдите снова, чтобы увидеть свои цвета в приложениях Qt; потом достаточно открыть их заново. Если у вас была своя настройка Qt, она сохраняется и возвращается, когда это выключено. |
-| 274 | Needs qt5ct: sudo apt install qt5ct | Нужен qt5ct: sudo apt install qt5ct |
-| 275 | give the theme a name (not “Custom”) | дайте теме имя (не «Своя») |
-| 276 | a theme's name can be up to {count} characters ({given} given) | имя темы может быть длиной до {count} символов (сейчас {given}) |
-| 277 | “{theme}” is a built-in theme: choose another name | «{theme}» — встроенная тема: выберите другое имя |
-| 278 | you already have a theme called “{theme}” | у вас уже есть тема «{theme}» |
-| 279 | there's already a theme called “{theme}” | тема «{theme}» уже есть |
-| 280 | couldn't find a free name for the copy | не удалось подобрать свободное имя для копии |
-| 281 | built-in themes can't be renamed: duplicate it instead | встроенные темы нельзя переименовать: продублируйте её |
-| 282 | built-in themes can't be deleted | встроенные темы нельзя удалить |
-| 283 | {file} isn't a Theme Roller theme file | {file} — не файл темы Theme Roller |
-| 284 | This theme was made with a newer Theme Roller ({version}). Some of it may not show as intended; updating Theme Roller is recommended. | Эта тема сделана в более новом Theme Roller ({version}). Часть её может выглядеть не так, как задумано; рекомендуется обновить Theme Roller. |
-| 285 | You already have a style folder “{folder}”: kept yours, so the theme uses your copy of that style. | У вас уже есть папка стиля «{folder}»: оставлена ваша, так что тема использует вашу копию этого стиля. |
-| 286 | the theme file contains an unsafe path | файл темы содержит небезопасный путь |
-| 287 | The theme's name was longer than {count} characters: shortened to “{theme}”. | Имя темы было длиннее {count} символов: сокращено до «{theme}». |
-| 288 | A theme called “{theme}” already exists: imported as “{copy}”. | Тема «{theme}» уже есть: импортирована как «{copy}». |
-| 289 ✂ | Chevrons | Уголки |
-| 290 ✂ | Regular | Обычный |
-| 291 ✂ | Thin | Тонкие |
-| 292 ✂ | Icon Theme | Тема значков |
-| 293 ✂ | Marks | Знаки |
-| 294 ✂ | This way, please | Сюда, пожалуйста |
-| 295 ✂ | Bold | Жирный |
-| 296 ✂ | Classic | Классические |
-| 297 ✂ | Dashed | Штрихи |
-| 298 ✂ | Dotted | Точки |
-| 299 ✂ | Follow global | Следовать Общему |
-| 300 ✂ | Light | Светлый |
-| 301 ✂ | Overlay | Поверх |
-| 302 ✂ | Separate colors | Свои цвета |
-| 303 ✂ | Solid | Сплошная |
+| 183 | Only themes made with Theme Roller (.xltheme files) can be imported. Themes installed on your computer, in ~/.themes or /usr/share/themes, can't: they're finished style sheets, with no settings for Theme Roller to read. | Импортировать можно только темы, созданные в Theme Roller (файлы .xltheme). Темы, установленные на компьютере, в ~/.themes или /usr/share/themes, — нельзя: это готовые таблицы стилей без настроек, которые Theme Roller мог бы прочитать. |
+| 184 ✂ | Export the current theme… | Экспортировать текущую тему… |
+| 185 ✂ | Import a theme… | Импортировать тему… |
+| 186 ✂ | Preview | Предпросмотр |
+| 187 ✂ | Edit | Правка |
+| 188 ✂ | File | Файл |
+| 189 ✂ | View | Вид |
+| 190 ✂ | Open | Открыть |
+| 191 ✂ | Quit | Выход |
+| 192 ✂ | Button | Кнопка |
+| 193 ✂ | Suggested | Основная |
+| 194 ✂ | Toggled | Нажатая |
+| 195 ✂ | A tooltip on {button} | Подсказка к кнопке «{button}» |
+| 196 ✂ | Center | Центр |
+| 197 ✂ | Left | Слева |
+| 198 ✂ | Right | Справа |
+| 199 ✂ | Some text | Немного текста |
+| 200 ✂ | Tooltip | Подсказка |
+| 201 ✂ | Radio | Выбор |
+| 202 ✂ | Advanced | Дополнительно |
+| 203 ✂ | General | Основное |
+| 204 ✂ | Fifth row | Пятая строка |
+| 205 ✂ | First row | Первая строка |
+| 206 ✂ | Fourth row | Четвёртая строка |
+| 207 ✂ | Selected row | Выбранная строка |
+| 208 ✂ | Third row | Третья строка |
+| 209 ✂ | Eighth row | Восьмая строка |
+| 210 ✂ | Seventh row | Седьмая строка |
+| 211 ✂ | Sixth row | Шестая строка |
+| 212 ✂ | Desktop  Documents  Music | Рабочий стол  Документы  Музыка |
+| 213 ✂ | Accessories | Стандартные |
+| 214 ✂ | Favorites | Избранное |
+| 215 ✂ | Graphics | Графика |
+| 216 ✂ | Calculator | Калькулятор |
+| 217 ✂ | Files | Файлы |
+| 218 | Panel and menu (drawn preview) | Панель и меню (нарисованный предпросмотр) |
+| 219 ✂ | Menu | Меню |
+| 220 ✂ | Browser | Браузер |
+| 221 ✂ | Can't preview: {problem} | Предпросмотр невозможен: {problem} |
+| 222 | Preview CSS problem: {problem} | Проблема CSS в предпросмотре: {problem} |
+| 223 ✂ | None | Нет |
+| 224 ✂ | Follow theme | Следовать теме |
+| 225 ✂ | Custom | Своя |
+| 226 ✂ | <b>{name}</b> folder style | Стиль папок <b>{name}</b> |
+| 227 | Put every tab back to {theme}. Your latest changes stay in Custom. | Вернуть все вкладки к {theme}. Ваши последние изменения остаются в «Своей». |
+| 228 | Put Global back to {theme}. Other tabs keep what you set there, but colors on “Follow theme” and shapes that follow Global change with it. | Вернуть вкладку Общее к {theme}. Другие вкладки сохраняют ваши настройки, но цвета на «Следовать теме» и формы, следующие вкладке Общее, изменятся вместе с ней. |
+| 229 | Put {tab} back to {theme} (other tabs stay as they are) | Вернуть «{tab}» к {theme} (другие вкладки остаются как есть) |
+| 230 ✂ | Theme: {theme} | Тема: {theme} |
+| 231 | Every tab reset to {theme}. Your latest changes are still in Custom. | Все вкладки сброшены к {theme}. Ваши последние изменения по-прежнему в «Своей». |
+| 232 | {tab} reset to {theme}. | «{tab}» сброшено к {theme}. |
+| 233 ✂ | Save Theme | Сохранить тему |
+| 234 ✂ | Save | Сохранить |
+| 235 | Name your theme. It uses the style “{style}” and all your current settings. | Назовите свою тему. Она использует стиль «{style}» и все ваши текущие настройки. |
+| 236 ✂ | {theme} copy | {theme} (копия) |
+| 237 | Up to {count} characters. Built-in themes can't be replaced; your own can. | До {count} символов. Встроенные темы заменить нельзя, свои — можно. |
+| 238 | Replace your theme “{theme}”? | Заменить вашу тему «{theme}»? |
+| 239 | Saved the theme “{theme}”. | Тема «{theme}» сохранена. |
+| 240 ✂ | OK | ОК |
+| 241 ✂ | Duplicate Theme | Дублировать тему |
+| 242 | A copy of “{theme}”, as one of your themes: | Копия «{theme}» как одна из ваших тем: |
+| 243 | Duplicated “{theme}” as “{copy}”. | «{theme}» продублирована как «{copy}». |
+| 244 ✂ | A new name for “{theme}”: | Новое имя для «{theme}»: |
+| 245 ✂ | Rename Theme | Переименовать тему |
+| 246 | Renamed “{old}” to “{new}”. | «{old}» переименована в «{new}». |
+| 247 | Delete your theme “{theme}”? Its style stays installed. | Удалить вашу тему «{theme}»? Её стиль останется установленным. |
+| 248 ✂ | My theme | Моя тема |
+| 249 ✂ | Export theme | Экспорт темы |
+| 250 ✂ | Exported “{theme}” to {file} | «{theme}» экспортирована в {file} |
+| 251 ✂ | Export failed: {problem} | Не удалось экспортировать: {problem} |
+| 252 ✂ | Import theme | Импорт темы |
+| 253 ✂ | Theme Roller themes | Темы Theme Roller |
+| 254 | Imported “{theme}”. | «{theme}» импортирована. |
+| 255 ✂ | Import failed: {problem} | Не удалось импортировать: {problem} |
+| 256 | Applying… the desktop flickers once while it reloads. | Применение… рабочий стол один раз мигнёт при перезагрузке. |
+| 257 ✂ | Apply failed: {problem} | Не удалось применить: {problem} |
+| 258 | “{theme}” is on the desktop. Revert puts the previous theme back. | «{theme}» на рабочем столе. «Вернуть» вернёт предыдущую тему. |
+| 259 | Reopen Velocitty to see the changes. | Перезапустите Velocitty, чтобы увидеть изменения. |
+| 260 | Some older apps' title bars change at your next login. | У некоторых старых приложений заголовки окон изменятся при следующем входе в систему. |
+| 261 | These title bars change at your next login: {apps} | Эти заголовки окон изменятся при следующем входе в систему: {apps} |
+| 262 ✂ | Qt apps now match your theme | Приложения Qt теперь совпадают с вашей темой |
+| 263 | Reverting… the desktop flickers once while it reloads. | Возврат… рабочий стол один раз мигнёт при перезагрузке. |
+| 264 ✂ | Revert failed: {problem} | Не удалось вернуть: {problem} |
+| 265 | The previous theme is back on the desktop. Your settings here are unchanged. | Предыдущая тема снова на рабочем столе. Ваши настройки здесь не изменились. |
+| 266 ✂ | GNOME runtime | среда GNOME |
+| 267 ✂ | KDE runtime | среда KDE |
+| 268 | Gives Xed, gedit and Meld a color scheme from your theme, mainly for syntax colors and highlights. Most editors' own schemes follow your theme too. Reopen them to see changes. | Даёт Xed, gedit и Meld цветовую схему из вашей темы, в основном для подсветки синтаксиса и выделений. Собственные схемы большинства редакторов тоже следуют вашей теме. Откройте их заново, чтобы увидеть изменения. |
+| 269 ✂ | Racing stripes | Гоночные полосы |
+| 270 | Binders in your colors: the folder color follows your accent. Racing stripes are off until you pick a color for them; No stripes takes them off again. Every other icon stays as in your current icon theme. Apply to use them. | Папки-скоросшиватели в ваших цветах: цвет папки следует за акцентом. Гоночные полосы выключены, пока вы не выберете для них цвет; «Без полос» снова убирает их. Все остальные значки остаются как в вашей текущей теме значков. Нажмите «Применить», чтобы использовать их. |
+| 271 ✂ | Wavy lines | Волнистые линии |
+| 272 | Binders in your colors: the folder color follows your accent, and the wavy lines a darker shade of it. Choose either and both keep their colors from then on; Reset Icons follows the theme again. Every other icon stays as in your current icon theme. Apply to use them. | Папки-скоросшиватели в ваших цветах: цвет папки следует за акцентом, а волнистые линии — за его более тёмным оттенком. Выберите любой из них, и оба сохранят свои цвета; «Сбросить: Значки» снова следует теме. Все остальные значки остаются как в вашей текущей теме значков. Нажмите «Применить», чтобы использовать их. |
+| 273 | Your Qt apps now use your theme's colors.<br><br>Your previous Qt setup is saved: {saved}.<br><br>Turning off Integration → Qt apps puts it back. | Ваши приложения Qt теперь используют цвета вашей темы.<br><br>Ваша прежняя настройка Qt сохранена: {saved}.<br><br>Выключите «Интеграция → Qt», чтобы вернуть её. |
+| 274 | The first time, log out and back in to see your colors in Qt apps; after that, reopening them is enough. If you had your own Qt setup, it's saved and comes back when this is off. | В первый раз выйдите из сеанса и войдите снова, чтобы увидеть свои цвета в приложениях Qt; потом достаточно открыть их заново. Если у вас была своя настройка Qt, она сохраняется и возвращается, когда это выключено. |
+| 275 | Needs qt5ct: sudo apt install qt5ct | Нужен qt5ct: sudo apt install qt5ct |
+| 276 | give the theme a name (not “Custom”) | дайте теме имя (не «Своя») |
+| 277 | a theme's name can be up to {count} characters ({given} given) | имя темы может быть длиной до {count} символов (сейчас {given}) |
+| 278 | “{theme}” is a built-in theme: choose another name | «{theme}» — встроенная тема: выберите другое имя |
+| 279 | you already have a theme called “{theme}” | у вас уже есть тема «{theme}» |
+| 280 | there's already a theme called “{theme}” | тема «{theme}» уже есть |
+| 281 | couldn't find a free name for the copy | не удалось подобрать свободное имя для копии |
+| 282 | built-in themes can't be renamed: duplicate it instead | встроенные темы нельзя переименовать: продублируйте её |
+| 283 | built-in themes can't be deleted | встроенные темы нельзя удалить |
+| 284 | {file} isn't a Theme Roller theme file | {file} — не файл темы Theme Roller |
+| 285 | This theme was made with a newer Theme Roller ({version}). Some of it may not show as intended; updating Theme Roller is recommended. | Эта тема сделана в более новом Theme Roller ({version}). Часть её может выглядеть не так, как задумано; рекомендуется обновить Theme Roller. |
+| 286 | You already have a style folder “{folder}”: kept yours, so the theme uses your copy of that style. | У вас уже есть папка стиля «{folder}»: оставлена ваша, так что тема использует вашу копию этого стиля. |
+| 287 | the theme file contains an unsafe path | файл темы содержит небезопасный путь |
+| 288 | The theme's name was longer than {count} characters: shortened to “{theme}”. | Имя темы было длиннее {count} символов: сокращено до «{theme}». |
+| 289 | A theme called “{theme}” already exists: imported as “{copy}”. | Тема «{theme}» уже есть: импортирована как «{copy}». |
+| 290 ✂ | Chevrons | Уголки |
+| 291 ✂ | Regular | Обычный |
+| 292 ✂ | Thin | Тонкие |
+| 293 ✂ | Icon Theme | Тема значков |
+| 294 ✂ | Marks | Знаки |
+| 295 ✂ | This way, please | Сюда, пожалуйста |
+| 296 ✂ | Bold | Жирный |
+| 297 ✂ | Classic | Классические |
+| 298 ✂ | Dashed | Штрихи |
+| 299 ✂ | Dotted | Точки |
+| 300 ✂ | Follow global | Следовать Общему |
+| 301 ✂ | Light | Светлый |
+| 302 ✂ | Overlay | Поверх |
+| 303 ✂ | Separate colors | Свои цвета |
+| 304 ✂ | Solid | Сплошная |

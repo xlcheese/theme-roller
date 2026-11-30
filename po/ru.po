@@ -23,7 +23,7 @@ msgstr "Панель и меню"
 msgid "Theme"
 msgstr "Тема"
 
-#: cheeselooks/app.py:51 cheeselooks/app.py:93 cheeselooks/app.py:1307 cheeselooks/app.py:1329
+#: cheeselooks/app.py:51 cheeselooks/app.py:93 cheeselooks/app.py:1315 cheeselooks/app.py:1337
 msgid "Terminal"
 msgstr "Терминал"
 
@@ -381,7 +381,7 @@ msgstr "Старые"
 msgid "Z–A"
 msgstr "Я–А"
 
-#: cheeselooks/app.py:222 cheeselooks/app.py:1278 cheeselooks/app.py:846 settings._RULES
+#: cheeselooks/app.py:222 cheeselooks/app.py:1286 cheeselooks/app.py:846 settings._RULES
 msgid "Colors"
 msgstr "Цвета"
 
@@ -447,7 +447,7 @@ msgstr "Сохранить…"
 msgid "Keep your Custom settings as a theme with its own name"
 msgstr "Сохранить настройки «Своей» как тему с собственным именем"
 
-#: cheeselooks/app.py:701 cheeselooks/app.py:1839
+#: cheeselooks/app.py:701 cheeselooks/app.py:1847
 msgid "Duplicate"
 msgstr "Копия"
 
@@ -455,7 +455,7 @@ msgstr "Копия"
 msgid "Save a copy of the selected theme as one of your themes"
 msgstr "Сохранить копию выбранной темы как одну из своих"
 
-#: cheeselooks/app.py:704 cheeselooks/app.py:1859
+#: cheeselooks/app.py:704 cheeselooks/app.py:1867
 msgid "Rename"
 msgstr "Переименовать"
 
@@ -463,7 +463,7 @@ msgstr "Переименовать"
 msgid "Rename one of your themes (built-in themes keep their names)"
 msgstr "Переименовать одну из своих тем (встроенные темы сохраняют имена)"
 
-#: cheeselooks/app.py:707 cheeselooks/app.py:1238
+#: cheeselooks/app.py:707 cheeselooks/app.py:1246
 msgid "Delete"
 msgstr "Удалить"
 
@@ -612,7 +612,7 @@ msgstr "Взять акцентный цвет из любой картинки"
 msgid "Take colors from a picture"
 msgstr "Взять цвета из картинки"
 
-#: cheeselooks/app.py:990 cheeselooks/app.py:1143 cheeselooks/app.py:1750 cheeselooks/app.py:1808
+#: cheeselooks/app.py:990 cheeselooks/app.py:1143 cheeselooks/app.py:1758 cheeselooks/app.py:1816
 msgid "Cancel"
 msgstr "Отмена"
 
@@ -737,7 +737,7 @@ msgstr "Полная документация (в сети)"
 msgid "Check a style sheet"
 msgstr "Проверить файл стиля"
 
-#: cheeselooks/app.py:1143 cheeselooks/app.py:1262
+#: cheeselooks/app.py:1143 cheeselooks/app.py:1270
 msgid "Check"
 msgstr "Проверить"
 
@@ -814,367 +814,373 @@ msgid ""
 msgstr ""
 "Делитесь темой как одним файлом (.xltheme). В нём каждая настройка, имя темы, версия Theme Roller, в которой она сделана, и ваш стиль, если тема использует ваш собственный, так что импортировавший получит в точности ваш вид."
 
-#: cheeselooks/app.py:1207
+#: cheeselooks/app.py:1210
+msgid ""
+"Only themes made with Theme Roller (.xltheme files) can be imported. Themes installed on your computer, in ~/.themes or /usr/share/themes, can't: they're finished style sheets, with no settings for Theme Roller to read."
+msgstr ""
+"Импортировать можно только темы, созданные в Theme Roller (файлы .xltheme). Темы, установленные на компьютере, в ~/.themes или /usr/share/themes, — нельзя: это готовые таблицы стилей без настроек, которые Theme Roller мог бы прочитать."
+
+#: cheeselooks/app.py:1215
 msgid "Export the current theme…"
 msgstr "Экспортировать текущую тему…"
 
-#: cheeselooks/app.py:1209
+#: cheeselooks/app.py:1217
 msgid "Import a theme…"
 msgstr "Импортировать тему…"
 
-#: cheeselooks/app.py:1222
+#: cheeselooks/app.py:1230
 msgid "Preview"
 msgstr "Предпросмотр"
 
-#: cheeselooks/app.py:1227
+#: cheeselooks/app.py:1235
 msgid "Edit"
 msgstr "Правка"
 
-#: cheeselooks/app.py:1227
+#: cheeselooks/app.py:1235
 msgid "File"
 msgstr "Файл"
 
-#: cheeselooks/app.py:1227
+#: cheeselooks/app.py:1235
 msgid "View"
 msgstr "Вид"
 
-#: cheeselooks/app.py:1230
+#: cheeselooks/app.py:1238
 msgid "Open"
 msgstr "Открыть"
 
-#: cheeselooks/app.py:1230
+#: cheeselooks/app.py:1238
 msgid "Quit"
 msgstr "Выход"
 
-#: cheeselooks/app.py:1237
+#: cheeselooks/app.py:1245
 msgid "Button"
 msgstr "Кнопка"
 
-#: cheeselooks/app.py:1237
+#: cheeselooks/app.py:1245
 msgid "Suggested"
 msgstr "Основная"
 
-#: cheeselooks/app.py:1244 cheeselooks/app.py:1245
+#: cheeselooks/app.py:1252 cheeselooks/app.py:1253
 msgid "Toggled"
 msgstr "Нажатая"
 
-#: cheeselooks/app.py:1245 cheeselooks/app.py:1240
+#: cheeselooks/app.py:1253 cheeselooks/app.py:1248
 #, python-brace-format
 msgid "A tooltip on {button}"
 msgstr "Подсказка к кнопке «{button}»"
 
-#: cheeselooks/app.py:1250
+#: cheeselooks/app.py:1258
 msgid "Center"
 msgstr "Центр"
 
-#: cheeselooks/app.py:1250 settings._RULES
+#: cheeselooks/app.py:1258 settings._RULES
 msgid "Left"
 msgstr "Слева"
 
-#: cheeselooks/app.py:1250 settings._RULES
+#: cheeselooks/app.py:1258 settings._RULES
 msgid "Right"
 msgstr "Справа"
 
-#: cheeselooks/app.py:1254
+#: cheeselooks/app.py:1262
 msgid "Some text"
 msgstr "Немного текста"
 
-#: cheeselooks/app.py:1258
+#: cheeselooks/app.py:1266
 msgid "Tooltip"
 msgstr "Подсказка"
 
-#: cheeselooks/app.py:1263
+#: cheeselooks/app.py:1271
 msgid "Radio"
 msgstr "Выбор"
 
-#: cheeselooks/app.py:1278
+#: cheeselooks/app.py:1286
 msgid "Advanced"
 msgstr "Дополнительно"
 
-#: cheeselooks/app.py:1278
+#: cheeselooks/app.py:1286
 msgid "General"
 msgstr "Основное"
 
-#: cheeselooks/app.py:1280
+#: cheeselooks/app.py:1288
 msgid "Fifth row"
 msgstr "Пятая строка"
 
-#: cheeselooks/app.py:1280
+#: cheeselooks/app.py:1288
 msgid "First row"
 msgstr "Первая строка"
 
-#: cheeselooks/app.py:1280
+#: cheeselooks/app.py:1288
 msgid "Fourth row"
 msgstr "Четвёртая строка"
 
-#: cheeselooks/app.py:1280
+#: cheeselooks/app.py:1288
 msgid "Selected row"
 msgstr "Выбранная строка"
 
-#: cheeselooks/app.py:1280
+#: cheeselooks/app.py:1288
 msgid "Third row"
 msgstr "Третья строка"
 
-#: cheeselooks/app.py:1281
+#: cheeselooks/app.py:1289
 msgid "Eighth row"
 msgstr "Восьмая строка"
 
-#: cheeselooks/app.py:1281
+#: cheeselooks/app.py:1289
 msgid "Seventh row"
 msgstr "Седьмая строка"
 
-#: cheeselooks/app.py:1281
+#: cheeselooks/app.py:1289
 msgid "Sixth row"
 msgstr "Шестая строка"
 
-#: cheeselooks/app.py:1289
+#: cheeselooks/app.py:1297
 msgid "Desktop  Documents  Music"
 msgstr "Рабочий стол  Документы  Музыка"
 
-#: cheeselooks/app.py:1306
+#: cheeselooks/app.py:1314
 msgid "Accessories"
 msgstr "Стандартные"
 
-#: cheeselooks/app.py:1306
+#: cheeselooks/app.py:1314
 msgid "Favorites"
 msgstr "Избранное"
 
-#: cheeselooks/app.py:1306
+#: cheeselooks/app.py:1314
 msgid "Graphics"
 msgstr "Графика"
 
-#: cheeselooks/app.py:1307
+#: cheeselooks/app.py:1315
 msgid "Calculator"
 msgstr "Калькулятор"
 
-#: cheeselooks/app.py:1307 cheeselooks/app.py:1329
+#: cheeselooks/app.py:1315 cheeselooks/app.py:1337
 msgid "Files"
 msgstr "Файлы"
 
-#: cheeselooks/app.py:1318
+#: cheeselooks/app.py:1326
 msgid "Panel and menu (drawn preview)"
 msgstr "Панель и меню (нарисованный предпросмотр)"
 
-#: cheeselooks/app.py:1326
+#: cheeselooks/app.py:1334
 msgid "Menu"
 msgstr "Меню"
 
-#: cheeselooks/app.py:1329
+#: cheeselooks/app.py:1337
 msgid "Browser"
 msgstr "Браузер"
 
-#: cheeselooks/app.py:1454
+#: cheeselooks/app.py:1462
 #, python-brace-format
 msgid "Can't preview: {problem}"
 msgstr "Предпросмотр невозможен: {problem}"
 
-#: cheeselooks/app.py:1476
+#: cheeselooks/app.py:1484
 #, python-brace-format
 msgid "Preview CSS problem: {problem}"
 msgstr "Проблема CSS в предпросмотре: {problem}"
 
-#: cheeselooks/app.py:1631
+#: cheeselooks/app.py:1639
 msgid "None"
 msgstr "Нет"
 
-#: cheeselooks/app.py:1632
+#: cheeselooks/app.py:1640
 msgid "Follow theme"
 msgstr "Следовать теме"
 
-#: cheeselooks/app.py:1641 settings._RULES
+#: cheeselooks/app.py:1649 settings._RULES
 msgid "Custom"
 msgstr "Своя"
 
-#: cheeselooks/app.py:1643
+#: cheeselooks/app.py:1651
 #, python-brace-format
 msgid "<b>{name}</b> folder style"
 msgstr "Стиль папок <b>{name}</b>"
 
-#: cheeselooks/app.py:1689
+#: cheeselooks/app.py:1697
 #, python-brace-format
 msgid "Put every tab back to {theme}. Your latest changes stay in Custom."
 msgstr ""
 "Вернуть все вкладки к {theme}. Ваши последние изменения остаются в «Своей»."
 
-#: cheeselooks/app.py:1692
+#: cheeselooks/app.py:1700
 #, python-brace-format
 msgid ""
 "Put Global back to {theme}. Other tabs keep what you set there, but colors on “Follow theme” and shapes that follow Global change with it."
 msgstr ""
 "Вернуть вкладку Общее к {theme}. Другие вкладки сохраняют ваши настройки, но цвета на «Следовать теме» и формы, следующие вкладке Общее, изменятся вместе с ней."
 
-#: cheeselooks/app.py:1696
+#: cheeselooks/app.py:1704
 #, python-brace-format
 msgid "Put {tab} back to {theme} (other tabs stay as they are)"
 msgstr "Вернуть «{tab}» к {theme} (другие вкладки остаются как есть)"
 
-#: cheeselooks/app.py:1726
+#: cheeselooks/app.py:1734
 #, python-brace-format
 msgid "Theme: {theme}"
 msgstr "Тема: {theme}"
 
-#: cheeselooks/app.py:1738
+#: cheeselooks/app.py:1746
 #, python-brace-format
 msgid "Every tab reset to {theme}. Your latest changes are still in Custom."
 msgstr ""
 "Все вкладки сброшены к {theme}. Ваши последние изменения по-прежнему в «Своей»."
 
-#: cheeselooks/app.py:1745
+#: cheeselooks/app.py:1753
 #, python-brace-format
 msgid "{tab} reset to {theme}."
 msgstr "«{tab}» сброшено к {theme}."
 
-#: cheeselooks/app.py:1749
+#: cheeselooks/app.py:1757
 msgid "Save Theme"
 msgstr "Сохранить тему"
 
-#: cheeselooks/app.py:1750 cheeselooks/app.py:1230
+#: cheeselooks/app.py:1758 cheeselooks/app.py:1238
 msgid "Save"
 msgstr "Сохранить"
 
-#: cheeselooks/app.py:1755
+#: cheeselooks/app.py:1763
 #, python-brace-format
 msgid ""
 "Name your theme. It uses the style “{style}” and all your current settings."
 msgstr ""
 "Назовите свою тему. Она использует стиль «{style}» и все ваши текущие настройки."
 
-#: cheeselooks/app.py:1773
+#: cheeselooks/app.py:1781
 #, python-brace-format
 msgid "{theme} copy"
 msgstr "{theme} (копия)"
 
-#: cheeselooks/app.py:1776
+#: cheeselooks/app.py:1784
 #, python-brace-format
 msgid ""
 "Up to {count} characters. Built-in themes can't be replaced; your own can."
 msgstr "До {count} символов. Встроенные темы заменить нельзя, свои — можно."
 
-#: cheeselooks/app.py:1789
+#: cheeselooks/app.py:1797
 #, python-brace-format
 msgid "Replace your theme “{theme}”?"
 msgstr "Заменить вашу тему «{theme}»?"
 
-#: cheeselooks/app.py:1799
+#: cheeselooks/app.py:1807
 #, python-brace-format
 msgid "Saved the theme “{theme}”."
 msgstr "Тема «{theme}» сохранена."
 
-#: cheeselooks/app.py:1808
+#: cheeselooks/app.py:1816
 msgid "OK"
 msgstr "ОК"
 
-#: cheeselooks/app.py:1837
+#: cheeselooks/app.py:1845
 msgid "Duplicate Theme"
 msgstr "Дублировать тему"
 
-#: cheeselooks/app.py:1838
+#: cheeselooks/app.py:1846
 #, python-brace-format
 msgid "A copy of “{theme}”, as one of your themes:"
 msgstr "Копия «{theme}» как одна из ваших тем:"
 
-#: cheeselooks/app.py:1848
+#: cheeselooks/app.py:1856
 #, python-brace-format
 msgid "Duplicated “{theme}” as “{copy}”."
 msgstr "«{theme}» продублирована как «{copy}»."
 
-#: cheeselooks/app.py:1858
+#: cheeselooks/app.py:1866
 #, python-brace-format
 msgid "A new name for “{theme}”:"
 msgstr "Новое имя для «{theme}»:"
 
-#: cheeselooks/app.py:1858
+#: cheeselooks/app.py:1866
 msgid "Rename Theme"
 msgstr "Переименовать тему"
 
-#: cheeselooks/app.py:1877
+#: cheeselooks/app.py:1885
 #, python-brace-format
 msgid "Renamed “{old}” to “{new}”."
 msgstr "«{old}» переименована в «{new}»."
 
-#: cheeselooks/app.py:1883
+#: cheeselooks/app.py:1891
 #, python-brace-format
 msgid "Delete your theme “{theme}”? Its style stays installed."
 msgstr "Удалить вашу тему «{theme}»? Её стиль останется установленным."
 
-#: cheeselooks/app.py:1899 cheeselooks/app.py:1767
+#: cheeselooks/app.py:1907 cheeselooks/app.py:1775
 msgid "My theme"
 msgstr "Моя тема"
 
-#: cheeselooks/app.py:1901
+#: cheeselooks/app.py:1909
 msgid "Export theme"
 msgstr "Экспорт темы"
 
-#: cheeselooks/app.py:1910
+#: cheeselooks/app.py:1918
 #, python-brace-format
 msgid "Exported “{theme}” to {file}"
 msgstr "«{theme}» экспортирована в {file}"
 
-#: cheeselooks/app.py:1912
+#: cheeselooks/app.py:1920
 #, python-brace-format
 msgid "Export failed: {problem}"
 msgstr "Не удалось экспортировать: {problem}"
 
-#: cheeselooks/app.py:1916
+#: cheeselooks/app.py:1924
 msgid "Import theme"
 msgstr "Импорт темы"
 
-#: cheeselooks/app.py:1919
+#: cheeselooks/app.py:1927
 msgid "Theme Roller themes"
 msgstr "Темы Theme Roller"
 
-#: cheeselooks/app.py:1929
+#: cheeselooks/app.py:1937
 #, python-brace-format
 msgid "Imported “{theme}”."
 msgstr "«{theme}» импортирована."
 
-#: cheeselooks/app.py:1932
+#: cheeselooks/app.py:1940
 #, python-brace-format
 msgid "Import failed: {problem}"
 msgstr "Не удалось импортировать: {problem}"
 
-#: cheeselooks/app.py:1937
+#: cheeselooks/app.py:1945
 msgid "Applying… the desktop flickers once while it reloads."
 msgstr "Применение… рабочий стол один раз мигнёт при перезагрузке."
 
-#: cheeselooks/app.py:1948
+#: cheeselooks/app.py:1956
 #, python-brace-format
 msgid "Apply failed: {problem}"
 msgstr "Не удалось применить: {problem}"
 
-#: cheeselooks/app.py:1967
+#: cheeselooks/app.py:1975
 #, python-brace-format
 msgid "“{theme}” is on the desktop. Revert puts the previous theme back."
 msgstr "«{theme}» на рабочем столе. «Вернуть» вернёт предыдущую тему."
 
-#: cheeselooks/app.py:1987
+#: cheeselooks/app.py:1995
 msgid "Reopen Velocitty to see the changes."
 msgstr "Перезапустите Velocitty, чтобы увидеть изменения."
 
-#: cheeselooks/app.py:1997
+#: cheeselooks/app.py:2005
 msgid "Some older apps' title bars change at your next login."
 msgstr ""
 "У некоторых старых приложений заголовки окон изменятся при следующем входе в систему."
 
-#: cheeselooks/app.py:2002
+#: cheeselooks/app.py:2010
 #, python-brace-format
 msgid "These title bars change at your next login: {apps}"
 msgstr "Эти заголовки окон изменятся при следующем входе в систему: {apps}"
 
-#: cheeselooks/app.py:2007
+#: cheeselooks/app.py:2015
 msgid "Qt apps now match your theme"
 msgstr "Приложения Qt теперь совпадают с вашей темой"
 
-#: cheeselooks/app.py:2020
+#: cheeselooks/app.py:2028
 msgid "Reverting… the desktop flickers once while it reloads."
 msgstr "Возврат… рабочий стол один раз мигнёт при перезагрузке."
 
-#: cheeselooks/app.py:2027
+#: cheeselooks/app.py:2035
 #, python-brace-format
 msgid "Revert failed: {problem}"
 msgstr "Не удалось вернуть: {problem}"
 
-#: cheeselooks/app.py:2037
+#: cheeselooks/app.py:2045
 msgid ""
 "The previous theme is back on the desktop. Your settings here are unchanged."
 msgstr ""

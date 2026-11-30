@@ -194,124 +194,125 @@ Theme Roller is een gratis programma dat het Cinnamon-bureaublad van Linux Mint 
 | 180 ✂ | Create | Maken |
 | 181 | Created {file}. Edit it, then pick it on the Style tab. | {file} gemaakt. Bewerk het en kies de stijl daarna op het tabblad Stijl. |
 | 182 | Share a theme as one file (.xltheme). It holds every setting, the theme's name, the version of Theme Roller it was made with, and your style when the theme uses one of your own, so the person importing it gets exactly your look. | Deel een thema als één bestand (.xltheme). Het bevat elke instelling, de naam van het thema, de versie van Theme Roller waarmee het gemaakt is, en je stijl als het thema een eigen stijl gebruikt, zodat wie het importeert precies jouw uiterlijk krijgt. |
-| 183 ✂ | Export the current theme… | Huidig thema exporteren… |
-| 184 ✂ | Import a theme… | Thema importeren… |
-| 185 ✂ | Preview | Voorbeeld |
-| 186 ✂ | Edit | Bewerken |
-| 187 ✂ | File | Bestand |
-| 188 ✂ | View | Beeld |
-| 189 ✂ | Open | Openen |
-| 190 ✂ | Quit | Afsluiten |
-| 191 ✂ | Button | Knop |
-| 192 ✂ | Suggested | Voorgesteld |
-| 193 ✂ | Toggled | Ingedrukt |
-| 194 ✂ | A tooltip on {button} | Een tooltip bij {button} |
-| 195 ✂ | Center | Midden |
-| 196 ✂ | Left | Links |
-| 197 ✂ | Right | Rechts |
-| 198 ✂ | Some text | Wat tekst |
-| 199 ✂ | Tooltip | Tooltip |
-| 200 ✂ | Radio | Keuze |
-| 201 ✂ | Advanced | Geavanceerd |
-| 202 ✂ | General | Algemeen |
-| 203 ✂ | Fifth row | Vijfde rij |
-| 204 ✂ | First row | Eerste rij |
-| 205 ✂ | Fourth row | Vierde rij |
-| 206 ✂ | Selected row | Gekozen rij |
-| 207 ✂ | Third row | Derde rij |
-| 208 ✂ | Eighth row | Achtste rij |
-| 209 ✂ | Seventh row | Zevende rij |
-| 210 ✂ | Sixth row | Zesde rij |
-| 211 ✂ | Desktop  Documents  Music | Bureaublad  Documenten  Muziek |
-| 212 ✂ | Accessories | Hulpmiddelen |
-| 213 ✂ | Favorites | Favorieten |
-| 214 ✂ | Graphics | Grafisch |
-| 215 ✂ | Calculator | Rekenmachine |
-| 216 ✂ | Files | Bestanden |
-| 217 | Panel and menu (drawn preview) | Paneel en menu (getekend voorbeeld) |
-| 218 ✂ | Menu | Menu |
-| 219 ✂ | Browser | Browser |
-| 220 ✂ | Can't preview: {problem} | Geen voorbeeld mogelijk: {problem} |
-| 221 | Preview CSS problem: {problem} | CSS-probleem in het voorbeeld: {problem} |
-| 222 ✂ | None | Geen |
-| 223 ✂ | Follow theme | Thema volgen |
-| 224 ✂ | Custom | Aangepast |
-| 225 ✂ | <b>{name}</b> folder style | Mapstijl <b>{name}</b> |
-| 226 | Put every tab back to {theme}. Your latest changes stay in Custom. | Alle tabbladen terugzetten naar {theme}. Je laatste wijzigingen blijven in Aangepast. |
-| 227 | Put Global back to {theme}. Other tabs keep what you set there, but colors on “Follow theme” and shapes that follow Global change with it. | Algemeen terugzetten naar {theme}. Andere tabbladen houden wat je daar instelde, maar kleuren op ‘Thema volgen’ en vormen die Algemeen volgen veranderen mee. |
-| 228 | Put {tab} back to {theme} (other tabs stay as they are) | {tab} terugzetten naar {theme} (andere tabbladen blijven zoals ze zijn) |
-| 229 ✂ | Theme: {theme} | Thema: {theme} |
-| 230 | Every tab reset to {theme}. Your latest changes are still in Custom. | Alle tabbladen teruggezet naar {theme}. Je laatste wijzigingen staan nog in Aangepast. |
-| 231 | {tab} reset to {theme}. | {tab} teruggezet naar {theme}. |
-| 232 ✂ | Save Theme | Thema opslaan |
-| 233 ✂ | Save | Opslaan |
-| 234 | Name your theme. It uses the style “{style}” and all your current settings. | Geef je thema een naam. Het gebruikt de stijl ‘{style}’ en al je huidige instellingen. |
-| 235 ✂ | {theme} copy | {theme} (kopie) |
-| 236 | Up to {count} characters. Built-in themes can't be replaced; your own can. | Tot {count} tekens. Ingebouwde thema's kunnen niet vervangen worden; je eigen thema's wel. |
-| 237 | Replace your theme “{theme}”? | Je thema ‘{theme}’ vervangen? |
-| 238 | Saved the theme “{theme}”. | Thema ‘{theme}’ opgeslagen. |
-| 239 ✂ | OK | OK |
-| 240 ✂ | Duplicate Theme | Thema dupliceren |
-| 241 | A copy of “{theme}”, as one of your themes: | Een kopie van ‘{theme}’, als een van je thema's: |
-| 242 | Duplicated “{theme}” as “{copy}”. | ‘{theme}’ gedupliceerd als ‘{copy}’. |
-| 243 ✂ | A new name for “{theme}”: | Een nieuwe naam voor ‘{theme}’: |
-| 244 ✂ | Rename Theme | Thema hernoemen |
-| 245 | Renamed “{old}” to “{new}”. | ‘{old}’ hernoemd naar ‘{new}’. |
-| 246 | Delete your theme “{theme}”? Its style stays installed. | Je thema ‘{theme}’ verwijderen? De stijl ervan blijft geïnstalleerd. |
-| 247 ✂ | My theme | Mijn thema |
-| 248 ✂ | Export theme | Thema exporteren |
-| 249 ✂ | Exported “{theme}” to {file} | ‘{theme}’ geëxporteerd naar {file} |
-| 250 ✂ | Export failed: {problem} | Exporteren mislukt: {problem} |
-| 251 ✂ | Import theme | Thema importeren |
-| 252 ✂ | Theme Roller themes | Theme Roller-thema's |
-| 253 | Imported “{theme}”. | ‘{theme}’ geïmporteerd. |
-| 254 ✂ | Import failed: {problem} | Importeren mislukt: {problem} |
-| 255 | Applying… the desktop flickers once while it reloads. | Bezig met toepassen… het bureaublad knippert één keer tijdens het herladen. |
-| 256 ✂ | Apply failed: {problem} | Toepassen mislukt: {problem} |
-| 257 | “{theme}” is on the desktop. Revert puts the previous theme back. | ‘{theme}’ staat op het bureaublad. Terugdraaien zet het vorige thema terug. |
-| 258 | Reopen Velocitty to see the changes. | Open Velocitty opnieuw om de wijzigingen te zien. |
-| 259 | Some older apps' title bars change at your next login. | Bij sommige oudere apps veranderen de titelbalken pas bij de volgende keer aanmelden. |
-| 260 | These title bars change at your next login: {apps} | Deze titelbalken veranderen pas bij de volgende keer aanmelden: {apps} |
-| 261 ✂ | Qt apps now match your theme | Qt-apps passen nu bij je thema |
-| 262 | Reverting… the desktop flickers once while it reloads. | Bezig met terugdraaien… het bureaublad knippert één keer tijdens het herladen. |
-| 263 ✂ | Revert failed: {problem} | Terugdraaien mislukt: {problem} |
-| 264 | The previous theme is back on the desktop. Your settings here are unchanged. | Het vorige thema staat weer op het bureaublad. Je instellingen hier zijn niet veranderd. |
-| 265 ✂ | GNOME runtime | GNOME-runtime |
-| 266 ✂ | KDE runtime | KDE-runtime |
-| 267 | Gives Xed, gedit and Meld a color scheme from your theme, mainly for syntax colors and highlights. Most editors' own schemes follow your theme too. Reopen them to see changes. | Geeft Xed, gedit en Meld een kleurenschema uit je thema, vooral voor syntaxiskleuren en markeringen. De eigen schema's van de meeste editors volgen je thema ook. Open ze opnieuw om de wijzigingen te zien. |
-| 268 ✂ | Racing stripes | Racestrepen |
-| 269 | Binders in your colors: the folder color follows your accent. Racing stripes are off until you pick a color for them; No stripes takes them off again. Every other icon stays as in your current icon theme. Apply to use them. | Ordners in jouw kleuren: de mapkleur volgt je accent. Racestrepen staan uit tot je er een kleur voor kiest; Geen strepen haalt ze weer weg. Alle andere pictogrammen blijven zoals in je huidige pictogramthema. Pas toe om ze te gebruiken. |
-| 270 ✂ | Wavy lines | Golflijnen |
-| 271 | Binders in your colors: the folder color follows your accent, and the wavy lines a darker shade of it. Choose either and both keep their colors from then on; Reset Icons follows the theme again. Every other icon stays as in your current icon theme. Apply to use them. | Ordners in jouw kleuren: de mapkleur volgt je accent, en de golflijnen een donkerdere tint ervan. Kies er een en beide houden vanaf dan hun kleuren; Pictogrammen herstellen volgt het thema weer. Alle andere pictogrammen blijven zoals in je huidige pictogramthema. Pas toe om ze te gebruiken. |
-| 272 | Your Qt apps now use your theme's colors.<br><br>Your previous Qt setup is saved: {saved}.<br><br>Turning off Integration → Qt apps puts it back. | Je Qt-apps gebruiken nu de kleuren van je thema.<br><br>Je vorige Qt-instelling is bewaard: {saved}.<br><br>Integratie → Qt-apps uitzetten zet die terug. |
-| 273 | The first time, log out and back in to see your colors in Qt apps; after that, reopening them is enough. If you had your own Qt setup, it's saved and comes back when this is off. | Log de eerste keer uit en weer in om je kleuren in Qt-apps te zien; daarna is ze opnieuw openen genoeg. Had je een eigen Qt-instelling, dan wordt die bewaard en komt die terug als dit uit staat. |
-| 274 | Needs qt5ct: sudo apt install qt5ct | Heeft qt5ct nodig: sudo apt install qt5ct |
-| 275 | give the theme a name (not “Custom”) | geef het thema een naam (niet ‘Aangepast’) |
-| 276 | a theme's name can be up to {count} characters ({given} given) | de naam van een thema mag tot {count} tekens lang zijn ({given} opgegeven) |
-| 277 | “{theme}” is a built-in theme: choose another name | ‘{theme}’ is een ingebouwd thema: kies een andere naam |
-| 278 | you already have a theme called “{theme}” | je hebt al een thema met de naam ‘{theme}’ |
-| 279 | there's already a theme called “{theme}” | er is al een thema met de naam ‘{theme}’ |
-| 280 | couldn't find a free name for the copy | geen vrije naam voor de kopie gevonden |
-| 281 | built-in themes can't be renamed: duplicate it instead | ingebouwde thema's kunnen niet hernoemd worden: dupliceer het in plaats daarvan |
-| 282 | built-in themes can't be deleted | ingebouwde thema's kunnen niet verwijderd worden |
-| 283 | {file} isn't a Theme Roller theme file | {file} is geen themabestand van Theme Roller |
-| 284 | This theme was made with a newer Theme Roller ({version}). Some of it may not show as intended; updating Theme Roller is recommended. | Dit thema is gemaakt met een nieuwere Theme Roller ({version}). Een deel ervan ziet er misschien niet uit zoals bedoeld; Theme Roller bijwerken wordt aangeraden. |
-| 285 | You already have a style folder “{folder}”: kept yours, so the theme uses your copy of that style. | Je hebt al een stijlmap ‘{folder}’: die van jou is behouden, dus het thema gebruikt jouw kopie van die stijl. |
-| 286 | the theme file contains an unsafe path | het themabestand bevat een onveilig pad |
-| 287 | The theme's name was longer than {count} characters: shortened to “{theme}”. | De naam van het thema was langer dan {count} tekens: ingekort tot ‘{theme}’. |
-| 288 | A theme called “{theme}” already exists: imported as “{copy}”. | Er bestaat al een thema met de naam ‘{theme}’: geïmporteerd als ‘{copy}’. |
-| 289 ✂ | Chevrons | Punthaken |
-| 290 ✂ | Regular | Normaal |
-| 291 ✂ | Thin | Dun |
-| 292 ✂ | Icon Theme | Pictogramthema |
-| 293 ✂ | Marks | Tekens |
-| 294 ✂ | This way, please | Deze kant op, alstublieft |
-| 295 ✂ | Bold | Vet |
-| 296 ✂ | Classic | Klassiek |
-| 297 ✂ | Dashed | Gestreept |
-| 298 ✂ | Dotted | Gestippeld |
-| 299 ✂ | Follow global | Algemeen volgen |
-| 300 ✂ | Light | Licht |
-| 301 ✂ | Overlay | Zwevend |
-| 302 ✂ | Separate colors | Eigen kleuren |
-| 303 ✂ | Solid | Doorgetrokken |
+| 183 | Only themes made with Theme Roller (.xltheme files) can be imported. Themes installed on your computer, in ~/.themes or /usr/share/themes, can't: they're finished style sheets, with no settings for Theme Roller to read. | Alleen thema's die met Theme Roller zijn gemaakt (.xltheme-bestanden) kunnen worden geïmporteerd. Thema's die op je computer zijn geïnstalleerd, in ~/.themes of /usr/share/themes, niet: dat zijn kant-en-klare stylesheets, zonder instellingen die Theme Roller kan lezen. |
+| 184 ✂ | Export the current theme… | Huidig thema exporteren… |
+| 185 ✂ | Import a theme… | Thema importeren… |
+| 186 ✂ | Preview | Voorbeeld |
+| 187 ✂ | Edit | Bewerken |
+| 188 ✂ | File | Bestand |
+| 189 ✂ | View | Beeld |
+| 190 ✂ | Open | Openen |
+| 191 ✂ | Quit | Afsluiten |
+| 192 ✂ | Button | Knop |
+| 193 ✂ | Suggested | Voorgesteld |
+| 194 ✂ | Toggled | Ingedrukt |
+| 195 ✂ | A tooltip on {button} | Een tooltip bij {button} |
+| 196 ✂ | Center | Midden |
+| 197 ✂ | Left | Links |
+| 198 ✂ | Right | Rechts |
+| 199 ✂ | Some text | Wat tekst |
+| 200 ✂ | Tooltip | Tooltip |
+| 201 ✂ | Radio | Keuze |
+| 202 ✂ | Advanced | Geavanceerd |
+| 203 ✂ | General | Algemeen |
+| 204 ✂ | Fifth row | Vijfde rij |
+| 205 ✂ | First row | Eerste rij |
+| 206 ✂ | Fourth row | Vierde rij |
+| 207 ✂ | Selected row | Gekozen rij |
+| 208 ✂ | Third row | Derde rij |
+| 209 ✂ | Eighth row | Achtste rij |
+| 210 ✂ | Seventh row | Zevende rij |
+| 211 ✂ | Sixth row | Zesde rij |
+| 212 ✂ | Desktop  Documents  Music | Bureaublad  Documenten  Muziek |
+| 213 ✂ | Accessories | Hulpmiddelen |
+| 214 ✂ | Favorites | Favorieten |
+| 215 ✂ | Graphics | Grafisch |
+| 216 ✂ | Calculator | Rekenmachine |
+| 217 ✂ | Files | Bestanden |
+| 218 | Panel and menu (drawn preview) | Paneel en menu (getekend voorbeeld) |
+| 219 ✂ | Menu | Menu |
+| 220 ✂ | Browser | Browser |
+| 221 ✂ | Can't preview: {problem} | Geen voorbeeld mogelijk: {problem} |
+| 222 | Preview CSS problem: {problem} | CSS-probleem in het voorbeeld: {problem} |
+| 223 ✂ | None | Geen |
+| 224 ✂ | Follow theme | Thema volgen |
+| 225 ✂ | Custom | Aangepast |
+| 226 ✂ | <b>{name}</b> folder style | Mapstijl <b>{name}</b> |
+| 227 | Put every tab back to {theme}. Your latest changes stay in Custom. | Alle tabbladen terugzetten naar {theme}. Je laatste wijzigingen blijven in Aangepast. |
+| 228 | Put Global back to {theme}. Other tabs keep what you set there, but colors on “Follow theme” and shapes that follow Global change with it. | Algemeen terugzetten naar {theme}. Andere tabbladen houden wat je daar instelde, maar kleuren op ‘Thema volgen’ en vormen die Algemeen volgen veranderen mee. |
+| 229 | Put {tab} back to {theme} (other tabs stay as they are) | {tab} terugzetten naar {theme} (andere tabbladen blijven zoals ze zijn) |
+| 230 ✂ | Theme: {theme} | Thema: {theme} |
+| 231 | Every tab reset to {theme}. Your latest changes are still in Custom. | Alle tabbladen teruggezet naar {theme}. Je laatste wijzigingen staan nog in Aangepast. |
+| 232 | {tab} reset to {theme}. | {tab} teruggezet naar {theme}. |
+| 233 ✂ | Save Theme | Thema opslaan |
+| 234 ✂ | Save | Opslaan |
+| 235 | Name your theme. It uses the style “{style}” and all your current settings. | Geef je thema een naam. Het gebruikt de stijl ‘{style}’ en al je huidige instellingen. |
+| 236 ✂ | {theme} copy | {theme} (kopie) |
+| 237 | Up to {count} characters. Built-in themes can't be replaced; your own can. | Tot {count} tekens. Ingebouwde thema's kunnen niet vervangen worden; je eigen thema's wel. |
+| 238 | Replace your theme “{theme}”? | Je thema ‘{theme}’ vervangen? |
+| 239 | Saved the theme “{theme}”. | Thema ‘{theme}’ opgeslagen. |
+| 240 ✂ | OK | OK |
+| 241 ✂ | Duplicate Theme | Thema dupliceren |
+| 242 | A copy of “{theme}”, as one of your themes: | Een kopie van ‘{theme}’, als een van je thema's: |
+| 243 | Duplicated “{theme}” as “{copy}”. | ‘{theme}’ gedupliceerd als ‘{copy}’. |
+| 244 ✂ | A new name for “{theme}”: | Een nieuwe naam voor ‘{theme}’: |
+| 245 ✂ | Rename Theme | Thema hernoemen |
+| 246 | Renamed “{old}” to “{new}”. | ‘{old}’ hernoemd naar ‘{new}’. |
+| 247 | Delete your theme “{theme}”? Its style stays installed. | Je thema ‘{theme}’ verwijderen? De stijl ervan blijft geïnstalleerd. |
+| 248 ✂ | My theme | Mijn thema |
+| 249 ✂ | Export theme | Thema exporteren |
+| 250 ✂ | Exported “{theme}” to {file} | ‘{theme}’ geëxporteerd naar {file} |
+| 251 ✂ | Export failed: {problem} | Exporteren mislukt: {problem} |
+| 252 ✂ | Import theme | Thema importeren |
+| 253 ✂ | Theme Roller themes | Theme Roller-thema's |
+| 254 | Imported “{theme}”. | ‘{theme}’ geïmporteerd. |
+| 255 ✂ | Import failed: {problem} | Importeren mislukt: {problem} |
+| 256 | Applying… the desktop flickers once while it reloads. | Bezig met toepassen… het bureaublad knippert één keer tijdens het herladen. |
+| 257 ✂ | Apply failed: {problem} | Toepassen mislukt: {problem} |
+| 258 | “{theme}” is on the desktop. Revert puts the previous theme back. | ‘{theme}’ staat op het bureaublad. Terugdraaien zet het vorige thema terug. |
+| 259 | Reopen Velocitty to see the changes. | Open Velocitty opnieuw om de wijzigingen te zien. |
+| 260 | Some older apps' title bars change at your next login. | Bij sommige oudere apps veranderen de titelbalken pas bij de volgende keer aanmelden. |
+| 261 | These title bars change at your next login: {apps} | Deze titelbalken veranderen pas bij de volgende keer aanmelden: {apps} |
+| 262 ✂ | Qt apps now match your theme | Qt-apps passen nu bij je thema |
+| 263 | Reverting… the desktop flickers once while it reloads. | Bezig met terugdraaien… het bureaublad knippert één keer tijdens het herladen. |
+| 264 ✂ | Revert failed: {problem} | Terugdraaien mislukt: {problem} |
+| 265 | The previous theme is back on the desktop. Your settings here are unchanged. | Het vorige thema staat weer op het bureaublad. Je instellingen hier zijn niet veranderd. |
+| 266 ✂ | GNOME runtime | GNOME-runtime |
+| 267 ✂ | KDE runtime | KDE-runtime |
+| 268 | Gives Xed, gedit and Meld a color scheme from your theme, mainly for syntax colors and highlights. Most editors' own schemes follow your theme too. Reopen them to see changes. | Geeft Xed, gedit en Meld een kleurenschema uit je thema, vooral voor syntaxiskleuren en markeringen. De eigen schema's van de meeste editors volgen je thema ook. Open ze opnieuw om de wijzigingen te zien. |
+| 269 ✂ | Racing stripes | Racestrepen |
+| 270 | Binders in your colors: the folder color follows your accent. Racing stripes are off until you pick a color for them; No stripes takes them off again. Every other icon stays as in your current icon theme. Apply to use them. | Ordners in jouw kleuren: de mapkleur volgt je accent. Racestrepen staan uit tot je er een kleur voor kiest; Geen strepen haalt ze weer weg. Alle andere pictogrammen blijven zoals in je huidige pictogramthema. Pas toe om ze te gebruiken. |
+| 271 ✂ | Wavy lines | Golflijnen |
+| 272 | Binders in your colors: the folder color follows your accent, and the wavy lines a darker shade of it. Choose either and both keep their colors from then on; Reset Icons follows the theme again. Every other icon stays as in your current icon theme. Apply to use them. | Ordners in jouw kleuren: de mapkleur volgt je accent, en de golflijnen een donkerdere tint ervan. Kies er een en beide houden vanaf dan hun kleuren; Pictogrammen herstellen volgt het thema weer. Alle andere pictogrammen blijven zoals in je huidige pictogramthema. Pas toe om ze te gebruiken. |
+| 273 | Your Qt apps now use your theme's colors.<br><br>Your previous Qt setup is saved: {saved}.<br><br>Turning off Integration → Qt apps puts it back. | Je Qt-apps gebruiken nu de kleuren van je thema.<br><br>Je vorige Qt-instelling is bewaard: {saved}.<br><br>Integratie → Qt-apps uitzetten zet die terug. |
+| 274 | The first time, log out and back in to see your colors in Qt apps; after that, reopening them is enough. If you had your own Qt setup, it's saved and comes back when this is off. | Log de eerste keer uit en weer in om je kleuren in Qt-apps te zien; daarna is ze opnieuw openen genoeg. Had je een eigen Qt-instelling, dan wordt die bewaard en komt die terug als dit uit staat. |
+| 275 | Needs qt5ct: sudo apt install qt5ct | Heeft qt5ct nodig: sudo apt install qt5ct |
+| 276 | give the theme a name (not “Custom”) | geef het thema een naam (niet ‘Aangepast’) |
+| 277 | a theme's name can be up to {count} characters ({given} given) | de naam van een thema mag tot {count} tekens lang zijn ({given} opgegeven) |
+| 278 | “{theme}” is a built-in theme: choose another name | ‘{theme}’ is een ingebouwd thema: kies een andere naam |
+| 279 | you already have a theme called “{theme}” | je hebt al een thema met de naam ‘{theme}’ |
+| 280 | there's already a theme called “{theme}” | er is al een thema met de naam ‘{theme}’ |
+| 281 | couldn't find a free name for the copy | geen vrije naam voor de kopie gevonden |
+| 282 | built-in themes can't be renamed: duplicate it instead | ingebouwde thema's kunnen niet hernoemd worden: dupliceer het in plaats daarvan |
+| 283 | built-in themes can't be deleted | ingebouwde thema's kunnen niet verwijderd worden |
+| 284 | {file} isn't a Theme Roller theme file | {file} is geen themabestand van Theme Roller |
+| 285 | This theme was made with a newer Theme Roller ({version}). Some of it may not show as intended; updating Theme Roller is recommended. | Dit thema is gemaakt met een nieuwere Theme Roller ({version}). Een deel ervan ziet er misschien niet uit zoals bedoeld; Theme Roller bijwerken wordt aangeraden. |
+| 286 | You already have a style folder “{folder}”: kept yours, so the theme uses your copy of that style. | Je hebt al een stijlmap ‘{folder}’: die van jou is behouden, dus het thema gebruikt jouw kopie van die stijl. |
+| 287 | the theme file contains an unsafe path | het themabestand bevat een onveilig pad |
+| 288 | The theme's name was longer than {count} characters: shortened to “{theme}”. | De naam van het thema was langer dan {count} tekens: ingekort tot ‘{theme}’. |
+| 289 | A theme called “{theme}” already exists: imported as “{copy}”. | Er bestaat al een thema met de naam ‘{theme}’: geïmporteerd als ‘{copy}’. |
+| 290 ✂ | Chevrons | Punthaken |
+| 291 ✂ | Regular | Normaal |
+| 292 ✂ | Thin | Dun |
+| 293 ✂ | Icon Theme | Pictogramthema |
+| 294 ✂ | Marks | Tekens |
+| 295 ✂ | This way, please | Deze kant op, alstublieft |
+| 296 ✂ | Bold | Vet |
+| 297 ✂ | Classic | Klassiek |
+| 298 ✂ | Dashed | Gestreept |
+| 299 ✂ | Dotted | Gestippeld |
+| 300 ✂ | Follow global | Algemeen volgen |
+| 301 ✂ | Light | Licht |
+| 302 ✂ | Overlay | Zwevend |
+| 303 ✂ | Separate colors | Eigen kleuren |
+| 304 ✂ | Solid | Doorgetrokken |
