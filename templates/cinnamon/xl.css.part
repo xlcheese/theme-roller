@@ -259,7 +259,6 @@
 .menu-category-button-selected .menu-category-button-label { color: {{menu.category_fg}}; }
 .menu-application-button-selected .menu-application-button-label,
 .menu-category-button:hover .menu-category-button-label { color: {{menu.main_hover_fg}}; }
-{{menu_hover_shape.css}}
 
 /* Cinnamon 6.4's main menu (appmenu-* classes): the same as above */
 .appmenu-category-button, .appmenu-category-button-selected, .appmenu-category-button-greyed,
@@ -281,7 +280,7 @@
   color: {{menu.side_hover_fg}};
   background-color: {{menu.side_hover}};
   background-gradient-direction: vertical;
-  background-gradient-start: {{menu.side_hover}};
+  background-gradient-start: {{menu.side_hover_top}};
   background-gradient-end: {{menu.side_hover_bottom}};
   box-shadow: {{menu.side_hover_ring}};
   transition-duration: {{hover_in_ms}}; }
@@ -294,6 +293,7 @@
   background-gradient-end: {{menu.category_bottom}};
   box-shadow: {{menu.category_ring}}; }
 .appmenu-category-button-selected .appmenu-category-button-label { color: {{menu.category_fg}}; }
+{{menu_hover_shape.css}}
 .appmenu-application-button-selected .appmenu-application-button-label,
 .appmenu-category-button:hover .appmenu-category-button-label { color: {{menu.main_hover_fg}}; }
 

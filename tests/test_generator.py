@@ -1116,6 +1116,12 @@ class RenderAndInstallTests(unittest.TestCase):
                          (plain["menu.main_hover_bottom"], plain["menu.main_hover_top"]))
         self.assertTrue(t["menu.main_hover_ring"].startswith("inset 0 "))
         self.assertIn("border-bottom-color", t["menu_hover_shape.css"])
+        # the selected category and the favorites (both layouts) too
+        for name in ("category", "fav_main_hover", "side_hover"):
+            self.assertEqual((t[f"menu.{name}_top"], t[f"menu.{name}_bottom"]),
+                             (plain[f"menu.{name}_bottom"], plain[f"menu.{name}_top"]), name)
+        for sel in (".menu-category-button-selected", ".menu-favorites-button:hover", ".appmenu-sidebar-button:hover"):
+            self.assertIn(sel, t["menu_hover_shape.css"])
         self.assertEqual(plain["menu_hover_shape.css"], "/* main menu hovers: smooth */")
         edged = tokens.build(defaults(), styles.Style(name="Fixture", path=None,
                              panel={"menu_hover_shape": "inverted", "menu_hover_edge": "focus"}))
