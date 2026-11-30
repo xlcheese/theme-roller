@@ -279,6 +279,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     t["panel.label_weight_focus"] = {"bold": "bold", "regular": "bold", "light": "normal"}[p["label_weight"]]
     t["panel.opacity"] = f"{p['panel_opacity'] / 100:g}"
     t["panel_marker.css"] = panelmarker.css(t)
+    t["panel_shape.css"] = _panel_shape_css(t, style.panel)
 
     # Cinnamon menus use the shell menu colors under the same names, so a
     # style's "menu_hover" means the right thing in GTK and in Cinnamon.
@@ -698,6 +699,33 @@ def _title_button_colors(t: dict[str, str], style: sty.Style, theme: dict[str, s
         t["tbtn.close_pressed"] = pal.darker(c, 0.12)
 
 
+def _panel_shape_css(t: dict[str, str], panel: dict) -> str:
+    """The panel bar in the style's [panel] gradient_shape. "inverted" can't be
+    four stops in Cinnamon (St draws two colours, and one shadow), so it's
+    approximated (xl_cheese picked it from simulations): a soft glow fading
+    down from the top edge (the shadow, as deep as inverted_edge, as bright as
+    inverted_glow), the two-colour gradient turned over, and a 1px line along
+    the bottom at half of inverted_shade. Top and bottom panels; side panels
+    keep the smooth gradient."""
+    if panel.get("gradient_shape", "smooth") != "inverted":
+        return "/* panel bar: smooth */"
+    edge, glow, shade = (float(panel.get(k, v)) for k, v in pal.INVERTED_DEFAULTS.items())
+    op = float(t["panel.opacity"])
+    top, bottom = t["panel.panel_top"], t["panel.panel_bottom"]
+    b = max(2, round(edge * int(t["panel.height"])))       # the glow's depth in px
+    lift = b + b // 2                                       # as panelmarker's glow, from the top
+    glow_c = pal.rgba(pal.lighter(top, glow), op)
+    line = pal.rgba(pal.darker(bottom, shade / 2), op)
+    return ("/* panel bar: inverted (a soft top glow, the gradient turned over, a 1px bottom line) */\n"
+            ".panel-top, .panel-bottom {\n"
+            f"  background-gradient-start: rgba({pal.rgb_triplet(bottom)}, {op:g});\n"
+            f"  background-gradient-end: rgba({pal.rgb_triplet(top)}, {op:g});\n"
+            f"  border-bottom: 1px solid {line};\n"
+            f"  box-shadow: inset 0 {lift}px {b}px -{b}px {glow_c}; }}\n"
+            # a bottom panel's dividing line toward the windows, which the shadow drew
+            f".panel-bottom {{ border-top: 1px solid {pal.rgba(t['panel.border'], 0.8)}; }}")
+
+
 def _title_gradient(t: dict[str, str], style: sty.Style) -> None:
     """The focused title bar's gradient in the style's [title_bar] shape (smooth
     by default), as CSS for header bars and draw ops for Muffin's title bars."""
@@ -705,6 +733,10 @@ def _title_gradient(t: dict[str, str], style: sty.Style) -> None:
     shape = (tb.get("gradient_shape", "smooth"), float(tb.get("split_step", 0.4)),
              float(tb.get("glass_return", 0.4)),
              *(float(tb.get(k, v)) for k, v in pal.INVERTED_DEFAULTS.items()))
+    if shape[0] == "inverted":
+        # no dark bottom edge on the title bar: it ends on the toolbar / menu
+        # bar colour, so a header bar blends into what's under it (xl_cheese)
+        shape = (*shape[:5], 0.0)
     top, bottom = t["wb.title_top"], t["wb.title_bottom"]
     t["wb.title_grad"] = pal.gradient_css(top, bottom, *shape)
     stops = pal.gradient_stops(top, bottom, *shape)

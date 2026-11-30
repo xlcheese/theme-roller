@@ -1071,6 +1071,29 @@ class RenderAndInstallTests(unittest.TestCase):
         errs, warns = styles.check({"name": "X", "inverted_glow": 0.5})
         self.assertTrue(any("only matters" in w for w in warns))
 
+    def test_inverted_panel_and_title_bar(self):
+        """[panel] inverted, approximated for Cinnamon: the gradient turned
+        over, a soft glow from the top edge, a 1px bottom line; side panels
+        stay smooth. [title_bar] inverted ends on the toolbar colour."""
+        d = Path(tempfile.mkdtemp())
+        (d / "style.toml").write_text('name = "Inv"\n[panel]\ngradient_shape = "inverted"\n'
+                                      'inverted_edge = 0.15\n[title_bar]\ngradient_shape = "inverted"\n')
+        self.assertEqual(styles.check({"name": "Inv", "panel": {"gradient_shape": "inverted"}}), ([], []))
+        s = defaults()
+        s["window_borders"]["title_gradient"] = 30
+        t = tokens.build(s, styles.load(d))
+        css = t["panel_shape.css"]
+        self.assertIn(f"background-gradient-start: rgba({palette.rgb_triplet(t['panel.panel_bottom'])}", css)
+        self.assertIn(f"background-gradient-end: rgba({palette.rgb_triplet(t['panel.panel_top'])}", css)
+        self.assertIn("border-bottom: 1px solid", css)
+        self.assertIn("box-shadow: inset 0 ", css)
+        self.assertNotIn("panel-left", css)
+        self.assertTrue(t["wb.title_grad"].endswith(f"{t['wb.title_bottom']})"))        # blends into the toolbar
+        plain = tokens.build(s, styles.Style(name="Fixture", path=None))
+        self.assertEqual(plain["panel_shape.css"], "/* panel bar: smooth */")
+        errs, _w = styles.check({"name": "X", "panel": {"gradient_shape": "glass"}})
+        self.assertTrue(errs)
+
     def test_cinnamon_scrollbar_override(self):
         """Cinnamon's Themes settings can force a scrollbar width in your own
         gtk.css, over any theme: the Details tab names it (xl_cheese)."""

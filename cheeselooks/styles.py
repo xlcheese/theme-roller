@@ -80,7 +80,13 @@ PANEL_KEYS = ("color",
               "menu_hover_edge", "menu_category_edge",
               # true: the main menu's hovers and selected category are as
               # see-through as the menu itself (Menu opacity)
-              "menu_see_through")
+              "menu_see_through",
+              # the panel bar's own shape: "smooth" (default) or "inverted", with
+              # inverted's settings (Cinnamon draws two colours, so it's
+              # approximated: a soft glow from the top edge, the gradient turned
+              # over, a 1px line along the bottom)
+              "gradient_shape", *pal.INVERTED_DEFAULTS)
+PANEL_SHAPES = ("smooth", "inverted")
 PANEL_EDGE_KEYS = ("menu_hover_edge", "menu_category_edge")
 # [palette]: the surfaces a style can work out in its own way, from your colors
 # (expressions such as "darker(bg, 0.26)"; a fixed #RRGGBB isn't allowed, it
@@ -297,6 +303,15 @@ def check(data: dict[str, Any]) -> tuple[list[str], list[str]]:
                     errors.append(f"panel.menu_see_through must be true or false (got {v!r})")
             elif k in PANEL_EDGE_KEYS:
                 pass                                   # checked with the edges, below
+            elif k == "gradient_shape":
+                if v not in PANEL_SHAPES:
+                    errors.append(f"panel.gradient_shape must be one of {', '.join(PANEL_SHAPES)} (got {v!r})")
+            elif k in pal.INVERTED_DEFAULTS:
+                hi = 0.5 if k == "inverted_edge" else 1
+                if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= hi:
+                    errors.append(f"panel.{k} must be a number from 0 to {hi:g}")
+                elif panel.get("gradient_shape", "smooth") != "inverted":
+                    warnings.append(f"panel.{k} only matters with panel.gradient_shape = \"inverted\"")
             elif not _is_color_ref(v, names):
                 errors.append(f"panel.{k} must be a palette color name or #RRGGBB (got {v!r})")
 

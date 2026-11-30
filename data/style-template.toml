@@ -197,6 +197,12 @@ menubar_item   = { hover_color = "menubar_hover" }
 # ---------------------------------------------------------------------------
 #[panel]                             # Cinnamon only
 #color         = "darker(bg, 0.14)"  # the panel's own color
+#gradient_shape = "smooth"           # the panel bar: smooth, or inverted (a soft glow from the top
+#                                    # edge, the gradient turned over, a 1px line along the bottom;
+#                                    # Cinnamon draws two colours, so it's drawn that way)
+#inverted_edge  = 0.10               # how far the top glow reaches down (0-0.5)
+#inverted_glow  = 0.6                # how bright it is
+#inverted_shade = 0.35               # how dark the bottom line is (drawn at half this)
 #menu_category = "accent"            # the main menu's selected category (default: a light grey)
 #menu_hover    = "lift(menu_bg, 0.7)"  # the main menu's hover: apps, categories, favorites (default: a step
                                       # toward the text, set by Hover strength)
