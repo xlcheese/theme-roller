@@ -146,6 +146,8 @@
 .window-list-item-box:focus StLabel {
   color: {{panel.w.panel_button.selected_fg}}; }
 
+{{panel_buttons_shape.css}}
+
 /* The style's active_marker on the focused window (written by
    cheeselooks/panelmarker.py) */
 {{panel_marker.css}}

@@ -278,8 +278,9 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     # the focused window's label: one step heavier, so it still stands out
     t["panel.label_weight_focus"] = {"bold": "bold", "regular": "bold", "light": "normal"}[p["label_weight"]]
     t["panel.opacity"] = f"{p['panel_opacity'] / 100:g}"
-    t["panel_marker.css"] = panelmarker.css(t)
     t["panel_shape.css"] = _panel_shape_css(t, style.panel)
+    t["panel_buttons_shape.css"] = _invert_panel_buttons(t, style.panel)
+    t["panel_marker.css"] = panelmarker.css(t)
 
     # Cinnamon menus use the shell menu colors under the same names, so a
     # style's "menu_hover" means the right thing in GTK and in Cinnamon.
@@ -724,6 +725,41 @@ def _panel_shape_css(t: dict[str, str], panel: dict) -> str:
             f"  box-shadow: inset 0 {lift}px {b}px -{b}px {glow_c}; }}\n"
             # a bottom panel's dividing line toward the windows, which the shadow drew
             f".panel-bottom {{ border-top: 1px solid {pal.rgba(t['panel.border'], 0.8)}; }}")
+
+
+def _invert_panel_buttons(t: dict[str, str], panel: dict) -> str:
+    """Panel buttons drawn as the inverted panel bar (xl_cheese: "exactly the
+    same as the panel"): each face's two colours turned over, a soft glow from
+    the top edge as its one shadow (in place of the style's edge layers: St
+    has room for one), and a 1px bottom border at half of inverted_shade. The
+    focused window's marker still takes the shadow when the style has one.
+    Changes the panel_button tokens; returns the bottom border rules."""
+    if panel.get("gradient_shape", "smooth") != "inverted":
+        return "/* panel buttons: as the style draws them */"
+    edge, glow, shade = (float(panel.get(k, v)) for k, v in pal.INVERTED_DEFAULTS.items())
+    w = "panel.w.panel_button."
+    b = max(2, round(edge * int(t["panel.height"])))
+    lift = b + b // 2
+    for state in ("color", "hover", "selected"):
+        top, bottom = t[f"{w}{state}_top"], t[f"{w}{state}_bottom"]
+        t[f"{w}{state}_top"], t[f"{w}{state}_bottom"] = bottom, top
+        glow_shadow = f"inset 0 {lift}px {b}px -{b}px {pal.lighter(top, glow)}"
+        if state == "color":
+            t[f"{w}st_shadow"] = t[f"{w}focus_st_shadow"] = glow_shadow
+        elif state == "hover":
+            t[f"{w}hover_st_shadow"] = glow_shadow
+    line = pal.darker(t[f"{w}color_top"], shade / 2)          # the face's darker colour, now on top
+    hover_line = pal.darker(t[f"{w}hover_top"], shade / 2)
+    raised = (".window-list-item-box, .window-list-item-box:running, .window-list-item-box:active,\n"
+              ".window-list-item-box:checked, .window-list-item-box:focus,\n"
+              ".grouped-window-list-item-box:active, .grouped-window-list-item-box:checked,\n"
+              ".grouped-window-list-item-box:focus")
+    hovered = (".window-list-item-box:hover, .window-list-item-box:groupFocus,\n"
+               ".grouped-window-list-item-box:hover, .applet-box:hover")
+    return ("/* panel buttons: inverted, as the panel bar (a soft top glow, the gradient\n"
+            "   turned over, a 1px bottom line) */\n"
+            f"{raised} {{ border-bottom-color: {line}; }}\n"
+            f"{hovered} {{ border-bottom-color: {hover_line}; }}")
 
 
 def _title_gradient(t: dict[str, str], style: sty.Style) -> None:

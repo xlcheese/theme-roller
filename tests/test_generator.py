@@ -1093,6 +1093,12 @@ class RenderAndInstallTests(unittest.TestCase):
         self.assertEqual(t["wb.ops.titlebar_focused"].count("<gradient"), 2)
         plain = tokens.build(s, styles.Style(name="Fixture", path=None))
         self.assertEqual(plain["panel_shape.css"], "/* panel bar: smooth */")
+        # panel buttons the same way: colours turned over, the glow as their shadow, a bottom line
+        w = "panel.w.panel_button."
+        self.assertEqual((t[w + "color_top"], t[w + "color_bottom"]), (plain[w + "color_bottom"], plain[w + "color_top"]))
+        self.assertTrue(t[w + "st_shadow"].startswith("inset 0 ") and "-" in t[w + "st_shadow"])
+        self.assertIn("border-bottom-color", t["panel_buttons_shape.css"])
+        self.assertNotIn("border-bottom-color", plain["panel_buttons_shape.css"])
         errs, _w = styles.check({"name": "X", "panel": {"gradient_shape": "glass"}})
         self.assertTrue(errs)
 

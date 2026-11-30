@@ -197,7 +197,7 @@ menubar_item   = { hover_color = "menubar_hover" }
 # ---------------------------------------------------------------------------
 #[panel]                             # Cinnamon only
 #color         = "darker(bg, 0.14)"  # the panel's own color
-#gradient_shape = "smooth"           # the panel bar: smooth, or inverted (a soft glow from the top
+#gradient_shape = "smooth"           # the panel bar and its buttons: smooth, or inverted (a soft glow from the top
 #                                    # edge, the gradient turned over, a 1px line along the bottom;
 #                                    # Cinnamon draws two colours, so it's drawn that way)
 #inverted_edge  = 0.10               # how far the top glow reaches down (0-0.5)
