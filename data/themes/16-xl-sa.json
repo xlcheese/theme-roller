@@ -15,10 +15,6 @@
       "name": "xl-Sa"
     },
     "panel": {
-      "separate_colors": true,
-      "accent": "#50BCBC",
-      "bg": "#F1E9E6",
-      "text": "#1B4661",
       "panel_opacity": 86,
       "notification_opacity": 92,
       "panel_height": 36,

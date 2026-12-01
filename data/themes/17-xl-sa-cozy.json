@@ -15,10 +15,6 @@
       "name": "xl-Sa-Cozy"
     },
     "panel": {
-      "separate_colors": true,
-      "accent": "#498588",
-      "bg": "#F1ECCC",
-      "text": "#1B4661",
       "panel_opacity": 86,
       "notification_opacity": 92,
       "panel_height": 44,
