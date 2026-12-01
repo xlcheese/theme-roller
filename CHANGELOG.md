@@ -1,6 +1,8 @@
 # Changelog
 
-## Next
+## 0.9.3: Lit from below, a second accent, and three new themes
+
+A new inverted gradient for buttons, title bars, the panel and its menu; spin() and saturate() for colours that follow your accent; three new themes; and Theme Roller reopens where you left off.
 
 - **A theme suggests its folder style** until you pick one yourself: choose xl-Sa and the Icons tab is waiting with Yaru folders in its colours; xl-Bottoms Up suggests Breeze. Flip the switch to use them, or pick any style, which then stays yours when you change themes. If you already have folder icons on, nothing changes.
 - **Three new built-in themes:** **xl-Bottoms Up** and **xl-Bottoms Up Dark** by Wesley Hayslip, after xl-Cakewalk Dark in the list: faces lit from below (the new inverted gradient) on buttons, the title bar, the panel and the main menu. **xl-Sa Cozy**, after xl-Sa: xl-Sa on a warm background, with a coral worked out from the accent for the menu's hovers and selected category.
