@@ -1,0 +1,1327 @@
+/* ==========================================================================
+   xl-Cheeselooks layer for GTK 3, drawn on top of base.css.
+   Style: xl-Cheeselooks. Edges, shape, gradients, timing and details all
+   come from your settings. See docs/design-spec.md.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Hover timing: hover appears at "Hover in", fades at "Hover out",
+   pressing is always instant.
+   -------------------------------------------------------------------------- */
+button, button.flat, button.sidebar-button, entry, spinbutton, combobox button,
+menuitem, menubar > menuitem, notebook > header > tabs > tab, row, treeview.view,
+iconview, flowboxchild, switch, switch slider, check, radio, scale slider, scrollbar slider,
+.primary-toolbar button, headerbar button, headerbar button.titlebutton, .titlebar button.titlebutton {
+  transition-duration: 100ms;
+  transition-timing-function: ease-out;
+  transition-delay: 0;
+  /* colours and gradients fade; shadows switch at once: GTK 3 garbles a
+     blurred shadow while animating between two blur sizes (blocks and
+     streaks round the widget when the hover shadow is bigger) */
+  transition-property: color, background-color, background-image, border-color, outline-color; }
+
+button:hover, button.flat:hover, button.sidebar-button:hover, entry:hover, spinbutton:hover,
+menuitem:hover, menubar > menuitem:hover, notebook > header > tabs > tab:hover, row:hover,
+treeview.view:hover, iconview:hover, flowboxchild:hover, switch:hover, check:hover, radio:hover,
+scale slider:hover, scrollbar slider:hover,
+.primary-toolbar button:hover, headerbar button:hover,
+headerbar button.titlebutton:hover, .titlebar button.titlebutton:hover {
+  transition-duration: 45ms; }
+
+button:active, button:checked, button.flat:active, button.flat:hover:active,
+button.sidebar-button:hover:active, .primary-toolbar button:active, headerbar button:active,
+menuitem:active, row:active, switch:active, check:active, radio:active, scale slider:active {
+  transition: none; }
+
+/* --------------------------------------------------------------------------
+   Buttons: style edges + gradient
+   -------------------------------------------------------------------------- */
+button {
+  min-height: 22px;
+  border-radius: 2px;
+  border-color: #BAB9B9;
+  background-color: #F6F4F4;
+  background-image: linear-gradient(to bottom, #F6F4F4, #F1EFEF);
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05); }
+button:hover {
+  border-color: #BAB9B9;
+  background-color: #FCFBFB;
+  background-image: linear-gradient(to bottom, #FCFBFB, #F7F6F6);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.09); }
+button:active, button:checked, button:hover:checked {
+  border-color: #B8B6B6;
+  background-color: #D9D7D7;
+  background-image: linear-gradient(to bottom, #D5D3D3, #D9D7D7);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 1px 1px 0 rgba(255, 255, 255, 0.35), -1px -1px 0 rgba(0, 0, 0, 0.08); }
+/* Unfocused windows: every button layer (highlight, shade, recess, drop
+   shadow) at the Unfocused depth (bd.* tokens: the alphas scaled) */
+button:backdrop {
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.035); }
+button:backdrop:hover {
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.063); }
+button:backdrop:active, button:backdrop:checked {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.035), 1px 1px 0 rgba(255, 255, 255, 0.245), -1px -1px 0 rgba(0, 0, 0, 0.056); }
+/* ...and flat buttons (toolbars, header bars) stay flat */
+button.flat:backdrop, button.sidebar-button:backdrop,
+.primary-toolbar button:backdrop, headerbar button:backdrop, toolbar button:backdrop {
+  box-shadow: none; }
+button.flat:backdrop:hover, button.sidebar-button:backdrop:hover,
+.primary-toolbar button:backdrop:hover, headerbar button:backdrop:hover, toolbar button:backdrop:hover {
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.035); }
+button.flat:backdrop:active, button.flat:backdrop:checked,
+.primary-toolbar button:backdrop:active, .primary-toolbar button:backdrop:checked,
+headerbar button:backdrop:active, headerbar button:backdrop:checked,
+toolbar button:backdrop:active, toolbar button:backdrop:checked {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.035), 1px 1px 0 rgba(255, 255, 255, 0.245), -1px -1px 0 rgba(0, 0, 0, 0.056); }
+button:disabled {
+  background-image: image(rgba(246, 244, 244, 0.55));
+  box-shadow: none; }
+button:disabled:checked, button:disabled:active {
+  background-image: image(rgba(217, 215, 215, 0.6)); }
+/* ...but flat ones (toolbars, header bars) stay flat: the dimmed face above
+   outranked "flat until hovered" in header bars, so a greyed-out button there
+   showed a faint box (GNOME Screenshot's Save and Copy; xl_cheese) */
+headerbar button:disabled:not(:checked):not(.suggested-action):not(.destructive-action),
+.primary-toolbar button:disabled:not(:checked):not(.suggested-action):not(.destructive-action),
+toolbar button:disabled:not(:checked) {
+  border-color: transparent;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none; }
+
+/* Flat buttons and toolbar / headerbar buttons: flat until hovered */
+button.flat, button.sidebar-button, button.flat:disabled,
+.primary-toolbar button, headerbar button, toolbar button {
+  border-color: transparent;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none; }
+button.flat:hover, button.sidebar-button:hover,
+.primary-toolbar button:hover, headerbar button:hover, toolbar button:hover {
+  border-color: #BAB9B9;
+  background-color: #F7F7F7;
+  background-image: linear-gradient(to bottom, #F7F7F7, #F2F2F2);
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05); }
+button.flat:active, button.flat:checked, button.sidebar-button:active,
+.primary-toolbar button:active, .primary-toolbar button:checked,
+headerbar button:active, headerbar button:checked,
+toolbar button:active, toolbar button:checked {
+  border-color: #B8B6B6;
+  background-color: #D9D7D7;
+  background-image: linear-gradient(to bottom, #D5D3D3, #D9D7D7);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 1px 1px 0 rgba(255, 255, 255, 0.35), -1px -1px 0 rgba(0, 0, 0, 0.08); }
+
+/* Joined groups: the layers outside a button (recess ring, drop shadow) go
+   round the whole group. Side by side, each button carries its share (see
+   below): a box round them drew the shadow away from the buttons wherever GTK
+   made the box taller than they are (header bars, toolbars). Vertical groups
+   keep it on the box. (Spin buttons are fields: they take them from the
+   entry's edge.) */
+.linked {
+  border-radius: 2px; }
+.linked.vertical {
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05); }
+
+/* Grouped (linked) buttons: inside edges only. Drop shadows would overlap the
+   neighbouring button and make one look bigger than the others. Grouped buttons
+   in toolbars (path bar, view switchers) stay raised as one group. */
+.linked > button, .linked > combobox > box > button.combo, spinbutton > button {
+  box-shadow: none; }
+.linked > button:hover, .linked > combobox > box > button.combo:hover, spinbutton > button:hover {
+  box-shadow: none; }
+.linked > button:active, .linked > button:checked, spinbutton > button:active {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05); }
+.primary-toolbar .linked > button, headerbar .linked > button, toolbar .linked > button,
+.path-bar button, .nemo-window .path-bar button {
+  border-color: #BAB9B9;
+  background-color: #F6F4F4;
+  background-image: linear-gradient(to bottom, #F6F4F4, #F1EFEF);
+  box-shadow: none; }
+.primary-toolbar .linked > button:hover, headerbar .linked > button:hover, toolbar .linked > button:hover,
+.path-bar button:hover {
+  border-color: #BAB9B9;
+  background-image: linear-gradient(to bottom, #FCFBFB, #F7F6F6);
+  box-shadow: none; }
+.primary-toolbar .linked > button:active, .primary-toolbar .linked > button:checked,
+headerbar .linked > button:active, headerbar .linked > button:checked,
+toolbar .linked > button:checked, .path-bar button:checked, .path-bar button:active {
+  border-color: #B8B6B6;
+  background-image: linear-gradient(to bottom, #D5D3D3, #D9D7D7);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05); }
+
+/* Joined buttons side by side: each carries its share of the group's
+   outer layers, by position (GTK boxes paint left to right, so each
+   piece leans right, under the next button). */
+.linked:not(.vertical) > button { box-shadow: 3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+.linked:not(.vertical) > button:first-child { box-shadow: 3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+.linked:not(.vertical) > button:last-child { box-shadow: 1.5px 4.5px 3px -1.5px rgba(0, 0, 0, 0.05); }
+.linked:not(.vertical) > button:first-child:last-child { box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05); }
+.linked:not(.vertical) > button:hover { box-shadow: 3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+.linked:not(.vertical) > button:first-child:hover { box-shadow: 3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+.linked:not(.vertical) > button:last-child:hover { box-shadow: 1.5px 4.5px 3px -1.5px rgba(0, 0, 0, 0.05); }
+.linked:not(.vertical) > button:first-child:last-child:hover { box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05); }
+.linked:not(.vertical) > button:active, .linked:not(.vertical) > button:checked { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+.linked:not(.vertical) > button:first-child:active, .linked:not(.vertical) > button:first-child:checked { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+.linked:not(.vertical) > button:last-child:active, .linked:not(.vertical) > button:last-child:checked { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 1.5px 4.5px 3px -1.5px rgba(0, 0, 0, 0.05); }
+.linked:not(.vertical) > button:first-child:last-child:active, .linked:not(.vertical) > button:first-child:last-child:checked { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 0 3px 3px rgba(0, 0, 0, 0.05); }
+
+.linked:not(.vertical) > button:backdrop { box-shadow: 3px 3px 3px 0 rgba(0, 0, 0, 0.035); }
+.linked:not(.vertical) > button:backdrop:checked, .linked:not(.vertical) > button:backdrop:active { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.035), 3px 3px 3px 0 rgba(0, 0, 0, 0.035); }
+.linked:not(.vertical) > button:first-child:backdrop { box-shadow: 3px 3px 3px 0 rgba(0, 0, 0, 0.035); }
+.linked:not(.vertical) > button:first-child:backdrop:checked, .linked:not(.vertical) > button:first-child:backdrop:active { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.035), 3px 3px 3px 0 rgba(0, 0, 0, 0.035); }
+.linked:not(.vertical) > button:last-child:backdrop { box-shadow: 1.5px 4.5px 3px -1.5px rgba(0, 0, 0, 0.035); }
+.linked:not(.vertical) > button:last-child:backdrop:checked, .linked:not(.vertical) > button:last-child:backdrop:active { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.035), 1.5px 4.5px 3px -1.5px rgba(0, 0, 0, 0.035); }
+.linked:not(.vertical) > button:first-child:last-child:backdrop { box-shadow: 0 3px 3px rgba(0, 0, 0, 0.035); }
+.linked:not(.vertical) > button:first-child:last-child:backdrop:checked, .linked:not(.vertical) > button:first-child:last-child:backdrop:active { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.035), 0 3px 3px rgba(0, 0, 0, 0.035); }
+
+/* their faces fade, their shadows switch at once: GTK 3 garbles a shadow
+   that animates between pieces of different shapes */
+.linked:not(.vertical) > button, .path-bar.linked > button {
+  transition-property: color, background-color, background-image, border-color; }
+
+/* Path bars (Nemo's, and GTK's own in file dialogs) draw nothing of their own, so the group's outer layers
+   (recess, drop shadow) go on its buttons by position, as on Linked title
+   buttons: the outer ends on the first and last, a share under each. Both
+   paint their folder buttons right to left, so their pieces lean left. */
+.nemo-window .path-bar { box-shadow: none; }
+.path-bar.linked > button { box-shadow: -3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+.path-bar.linked > button:first-child { box-shadow: -1.5px 4.5px 3px -1.5px rgba(0, 0, 0, 0.05); }
+.path-bar.linked > button:last-child { box-shadow: -3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+.path-bar.linked > button:first-child:last-child { box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05); }
+.path-bar.linked > button:hover { box-shadow: -3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+.path-bar.linked > button:first-child:hover { box-shadow: -1.5px 4.5px 3px -1.5px rgba(0, 0, 0, 0.05); }
+.path-bar.linked > button:last-child:hover { box-shadow: -3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+.path-bar.linked > button:first-child:last-child:hover { box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05); }
+.path-bar.linked > button:checked, .path-bar.linked > button:active {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), -3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+.path-bar.linked > button:first-child:checked, .path-bar.linked > button:first-child:active {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), -1.5px 4.5px 3px -1.5px rgba(0, 0, 0, 0.05); }
+.path-bar.linked > button:last-child:checked, .path-bar.linked > button:last-child:active {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), -3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+/* unfocused windows: the same pieces at the Unfocused depth */
+.path-bar.linked > button:backdrop { box-shadow: -3px 3px 3px 0 rgba(0, 0, 0, 0.035); }
+.path-bar.linked > button:backdrop:checked, .path-bar.linked > button:backdrop:active { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.035), -3px 3px 3px 0 rgba(0, 0, 0, 0.035); }
+.path-bar.linked > button:first-child:backdrop { box-shadow: -1.5px 4.5px 3px -1.5px rgba(0, 0, 0, 0.035); }
+.path-bar.linked > button:first-child:backdrop:checked, .path-bar.linked > button:first-child:backdrop:active { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.035), -1.5px 4.5px 3px -1.5px rgba(0, 0, 0, 0.035); }
+.path-bar.linked > button:last-child:backdrop { box-shadow: -3px 3px 3px 0 rgba(0, 0, 0, 0.035); }
+.path-bar.linked > button:last-child:backdrop:checked, .path-bar.linked > button:last-child:backdrop:active { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.035), -3px 3px 3px 0 rgba(0, 0, 0, 0.035); }
+.path-bar.linked > button:first-child:last-child:backdrop { box-shadow: 0 3px 3px rgba(0, 0, 0, 0.035); }
+.path-bar.linked > button:first-child:last-child:backdrop:checked, .path-bar.linked > button:first-child:last-child:backdrop:active { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.035), 0 3px 3px rgba(0, 0, 0, 0.035); }
+/* its ▶ scroll button is painted after everything else */
+.path-bar.linked > button.slider-button:last-child { box-shadow: 1.5px 4.5px 3px -1.5px rgba(0, 0, 0, 0.05); }
+.path-bar.linked > button.slider-button:last-child:hover { box-shadow: 1.5px 4.5px 3px -1.5px rgba(0, 0, 0, 0.05); }
+.path-bar.linked > button.slider-button:last-child:active { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 1.5px 4.5px 3px -1.5px rgba(0, 0, 0, 0.05); }
+.path-bar.linked > button.slider-button:last-child:backdrop { box-shadow: 1.5px 4.5px 3px -1.5px rgba(0, 0, 0, 0.035); }
+
+/* Joined buttons share the edge between them (Mint-Y drops each button's right
+   border; vertical groups drop the bottom one). When a button is hovered or
+   pressed, the next button colors the shared edge to match, so the hovered
+   button looks outlined on all four sides. */
+.linked:not(.vertical) > button:hover + button,
+.primary-toolbar .linked:not(.vertical) > button:hover + button,
+.primary-toolbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:hover + button,
+.primary-toolbar .linked:not(.vertical).path-bar > button:hover + button,
+headerbar .linked:not(.vertical) > button:hover + button,
+headerbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:hover + button,
+headerbar .linked:not(.vertical).path-bar > button:hover + button,
+.primary-toolbar toolbar .linked:not(.vertical) > button:hover + button,
+.primary-toolbar toolbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:hover + button,
+.primary-toolbar toolbar .linked:not(.vertical).path-bar > button:hover + button,
+.primary-toolbar .inline-toolbar .linked:not(.vertical) > button:hover + button,
+.primary-toolbar .inline-toolbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:hover + button,
+.primary-toolbar .inline-toolbar .linked:not(.vertical).path-bar > button:hover + button {
+  border-left-color: #BAB9B9; }
+.linked:not(.vertical) > button:checked + button,
+.primary-toolbar .linked:not(.vertical) > button:checked + button,
+.primary-toolbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:checked + button,
+.primary-toolbar .linked:not(.vertical).path-bar > button:checked + button,
+headerbar .linked:not(.vertical) > button:checked + button,
+headerbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:checked + button,
+headerbar .linked:not(.vertical).path-bar > button:checked + button,
+.primary-toolbar toolbar .linked:not(.vertical) > button:checked + button,
+.primary-toolbar toolbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:checked + button,
+.primary-toolbar toolbar .linked:not(.vertical).path-bar > button:checked + button,
+.primary-toolbar .inline-toolbar .linked:not(.vertical) > button:checked + button,
+.primary-toolbar .inline-toolbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:checked + button,
+.primary-toolbar .inline-toolbar .linked:not(.vertical).path-bar > button:checked + button,
+.linked:not(.vertical) > button:active + button,
+.primary-toolbar .linked:not(.vertical) > button:active + button,
+.primary-toolbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:active + button,
+.primary-toolbar .linked:not(.vertical).path-bar > button:active + button,
+headerbar .linked:not(.vertical) > button:active + button,
+headerbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:active + button,
+headerbar .linked:not(.vertical).path-bar > button:active + button,
+.primary-toolbar toolbar .linked:not(.vertical) > button:active + button,
+.primary-toolbar toolbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:active + button,
+.primary-toolbar toolbar .linked:not(.vertical).path-bar > button:active + button,
+.primary-toolbar .inline-toolbar .linked:not(.vertical) > button:active + button,
+.primary-toolbar .inline-toolbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:active + button,
+.primary-toolbar .inline-toolbar .linked:not(.vertical).path-bar > button:active + button {
+  border-left-color: #B8B6B6; }
+.linked.vertical > button:hover + button {
+  border-top-color: #BAB9B9; }
+.linked.vertical > button:checked + button, .linked.vertical > button:active + button {
+  border-top-color: #B8B6B6; }
+
+/* Header bar buttons on the title bar's colours */
+/* their text and symbolic icons in the title bar's text colour (dark icons
+   on a dark title bar otherwise), dimmed in unfocused windows */
+headerbar button, headerbar button:hover, headerbar button:active, headerbar button:checked {
+  color: #303030; }
+headerbar button:backdrop, headerbar button:backdrop:hover, headerbar button:backdrop:checked {
+  color: #787878; }
+/* joined groups (view switchers) in the title bar's button faces */
+headerbar .linked > button {
+  color: #303030;
+  border-color: #BAB9B9;
+  background-color: #F6F4F4;
+  background-image: linear-gradient(to bottom, #F6F4F4, #F1EFEF); }
+headerbar .linked > button:hover {
+  border-color: #BAB9B9;
+  background-color: #FCFBFB;
+  background-image: linear-gradient(to bottom, #FCFBFB, #F7F6F6); }
+headerbar .linked > button:active, headerbar .linked > button:checked {
+  border-color: #B8B6B6;
+  background-color: #D9D7D7;
+  background-image: linear-gradient(to bottom, #D5D3D3, #D9D7D7); }
+headerbar .linked > button:backdrop {
+  color: #787878;
+  background-image: image(#F6F4F4); }
+headerbar .linked > button:backdrop:checked {
+  background-image: image(#D9D7D7); }
+/* ...their shading and the group's shadow worked out on the title bar too
+   (the style's _dark alphas on a dark bar), and their text over Mint-Y's
+   view-switcher colours */
+headerbar .linked:not(.vertical) > button { box-shadow: 3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+headerbar .linked:not(.vertical) > button:first-child { box-shadow: 3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+headerbar .linked:not(.vertical) > button:last-child { box-shadow: 1.5px 4.5px 3px -1.5px rgba(0, 0, 0, 0.05); }
+headerbar .linked:not(.vertical) > button:first-child:last-child { box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05); }
+headerbar .linked:not(.vertical) > button:hover { box-shadow: 3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+headerbar .linked:not(.vertical) > button:first-child:hover { box-shadow: 3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+headerbar .linked:not(.vertical) > button:last-child:hover { box-shadow: 1.5px 4.5px 3px -1.5px rgba(0, 0, 0, 0.05); }
+headerbar .linked:not(.vertical) > button:first-child:last-child:hover { box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05); }
+headerbar .linked:not(.vertical) > button:active, headerbar .linked:not(.vertical) > button:checked { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+headerbar .linked:not(.vertical) > button:first-child:active, headerbar .linked:not(.vertical) > button:first-child:checked { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+headerbar .linked:not(.vertical) > button:last-child:active, headerbar .linked:not(.vertical) > button:last-child:checked { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 1.5px 4.5px 3px -1.5px rgba(0, 0, 0, 0.05); }
+headerbar .linked:not(.vertical) > button:first-child:last-child:active, headerbar .linked:not(.vertical) > button:first-child:last-child:checked { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 0 3px 3px rgba(0, 0, 0, 0.05); }
+headerbar .linked:not(.vertical) > button:backdrop { box-shadow: 3px 3px 3px 0 rgba(0, 0, 0, 0.035); }
+headerbar .linked:not(.vertical) > button:backdrop:checked, headerbar .linked:not(.vertical) > button:backdrop:active { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.035), 3px 3px 3px 0 rgba(0, 0, 0, 0.035); }
+headerbar .linked:not(.vertical) > button:first-child:backdrop { box-shadow: 3px 3px 3px 0 rgba(0, 0, 0, 0.035); }
+headerbar .linked:not(.vertical) > button:first-child:backdrop:checked, headerbar .linked:not(.vertical) > button:first-child:backdrop:active { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.035), 3px 3px 3px 0 rgba(0, 0, 0, 0.035); }
+headerbar .linked:not(.vertical) > button:last-child:backdrop { box-shadow: 1.5px 4.5px 3px -1.5px rgba(0, 0, 0, 0.035); }
+headerbar .linked:not(.vertical) > button:last-child:backdrop:checked, headerbar .linked:not(.vertical) > button:last-child:backdrop:active { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.035), 1.5px 4.5px 3px -1.5px rgba(0, 0, 0, 0.035); }
+headerbar .linked:not(.vertical) > button:first-child:last-child:backdrop { box-shadow: 0 3px 3px rgba(0, 0, 0, 0.035); }
+headerbar .linked:not(.vertical) > button:first-child:last-child:backdrop:checked, headerbar .linked:not(.vertical) > button:first-child:last-child:backdrop:active { box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.035), 0 3px 3px rgba(0, 0, 0, 0.035); }
+headerbar .linked:not(.vertical) > button, headerbar .linked:not(.vertical) > button:hover, headerbar .linked:not(.vertical) > button:active, headerbar .linked:not(.vertical) > button:checked,
+headerbar .linked:not(.vertical):not(.path-bar).stack-switcher > button, headerbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:hover, headerbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:active, headerbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:checked {
+  color: #303030;
+  outline-color: rgba(48, 48, 48, 0.3); }
+headerbar .linked:not(.vertical) > button:backdrop, headerbar .linked:not(.vertical) > button:backdrop:checked, headerbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:backdrop, headerbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:backdrop:checked {
+  color: #787878; }
+/* ...and their faces and borders, over Mint-Y's view-switcher rule (more
+   specific than the ones above) and the shared-edge rules below */
+headerbar .linked:not(.vertical) > button, headerbar .linked:not(.vertical):not(.path-bar).stack-switcher > button {
+  border-color: #BAB9B9;
+  background-color: #F6F4F4;
+  background-image: linear-gradient(to bottom, #F6F4F4, #F1EFEF); }
+headerbar .linked:not(.vertical) > button:hover, headerbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:hover {
+  border-color: #BAB9B9;
+  background-color: #FCFBFB;
+  background-image: linear-gradient(to bottom, #FCFBFB, #F7F6F6); }
+headerbar .linked:not(.vertical) > button:active, headerbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:active, headerbar .linked:not(.vertical) > button:checked, headerbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:checked {
+  border-color: #B8B6B6;
+  background-color: #D9D7D7;
+  background-image: linear-gradient(to bottom, #D5D3D3, #D9D7D7); }
+headerbar .linked:not(.vertical) > button:backdrop, headerbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:backdrop {
+  border-color: #BAB9B9;
+  background-image: image(#F6F4F4); }
+headerbar .linked:not(.vertical) > button:backdrop:checked, headerbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:backdrop:checked {
+  background-image: image(#D9D7D7); }
+headerbar .linked:not(.vertical) > button:hover + button, headerbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:hover + button {
+  border-left-color: #BAB9B9; }
+headerbar .linked:not(.vertical) > button:checked + button, headerbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:checked + button, headerbar .linked:not(.vertical) > button:active + button, headerbar .linked:not(.vertical):not(.path-bar).stack-switcher > button:active + button {
+  border-left-color: #B8B6B6; }
+
+/* Nemo draws its own path bar and never updates a button's style when its
+   neighbor is hovered, so the rules above can't reach the shared edge there.
+   Nemo paints its buttons right to left, so a 1px outer shadow on the
+   hovered or pressed button lands on top of the next button's left border. */
+.nemo-window .linked.path-bar > button:hover:not(:last-child) {
+  box-shadow: 1px 0 0 0 #BAB9B9, -3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+.nemo-window .linked.path-bar > button:checked:not(:last-child),
+.nemo-window .linked.path-bar > button:active:not(:last-child) {
+  box-shadow: 1px 0 0 0 #B8B6B6, inset 0 1px 2px rgba(0, 0, 0, 0.05), -3px 3px 3px 0 rgba(0, 0, 0, 0.05); }
+.nemo-window .linked.path-bar > button:backdrop:hover:not(:last-child) {
+  box-shadow: 1px 0 0 0 rgba(186, 185, 185, 0.7), -3px 3px 3px 0 rgba(0, 0, 0, 0.035); }
+.nemo-window .linked.path-bar > button:backdrop:checked:not(:last-child) {
+  box-shadow: 1px 0 0 0 rgba(184, 182, 182, 0.7), inset 0 1px 2px rgba(0, 0, 0, 0.035), -3px 3px 3px 0 rgba(0, 0, 0, 0.035); }
+
+/* Unfocused windows: accent and delete buttons at the Unfocused depth too */
+button.suggested-action:backdrop, headerbar button.suggested-action:backdrop,
+.primary-toolbar button.suggested-action:backdrop {
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.035); }
+button.destructive-action:backdrop, headerbar button.destructive-action:backdrop {
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.035); }
+
+/* Pictures framed inside buttons: Cinnamon settings' theme pickers frame each
+   theme's thumbnail (its icon and pointer pickers don't); no border, so the
+   thumbnail sits on the button like the others */
+button > box > frame > border { border: none; box-shadow: none; }
+
+/* List column headers are buttons, but flat strips: no drop shadow (each
+   header's fell on the next one) */
+treeview.view header button, treeview.view header button:hover,
+treeview.view header button:active, treeview.view header button:checked {
+  box-shadow: none; }
+
+/* Buttons on colored backgrounds (info bars, selected rows, selection mode):
+   keep the see-through look so their light text stays readable */
+infobar.info button, infobar.question button, infobar.warning button, infobar.error button,
+row:selected button, headerbar.selection-mode button, .selection-mode.primary-toolbar button {
+  background-image: none;
+  box-shadow: none; }
+
+/* Suggested (accent) and destructive buttons */
+button.suggested-action, headerbar button.suggested-action, .primary-toolbar button.suggested-action {
+  color: #FFFFFF;
+  border-color: #3CA9BF;
+  background-color: #46C4DE;
+  background-image: linear-gradient(to bottom, #48C5DE, #45C0DA);
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05); }
+button.suggested-action:hover, headerbar button.suggested-action:hover, .primary-toolbar button.suggested-action:hover {
+  color: #FFFFFF;
+  border-color: #3CA9BF;
+  background-color: #5CCBE2;
+  background-image: linear-gradient(to bottom, #5ECCE2, #5AC7DD);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.09); }
+button.suggested-action:active, button.suggested-action:checked,
+headerbar button.suggested-action:active, .primary-toolbar button.suggested-action:active {
+  color: #FFFFFF;
+  border-color: #3CA9BF;
+  background-color: #3CA9BF;
+  background-image: image(#3CA9BF);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 1px 1px 0 rgba(255, 255, 255, 0.35), -1px -1px 0 rgba(0, 0, 0, 0.08); }
+button.suggested-action:disabled {
+  color: rgba(255, 255, 255, 0.6);
+  background-image: image(rgba(70, 196, 222, 0.5));
+  box-shadow: none; }
+
+button.destructive-action, headerbar button.destructive-action, .primary-toolbar button.destructive-action {
+  color: #FFFFFF;
+  border-color: #CE4045;
+  background-color: #F04A50;
+  background-image: linear-gradient(to bottom, #F04C52, #EB494E);
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05); }
+button.destructive-action:hover, headerbar button.destructive-action:hover {
+  color: #FFFFFF;
+  border-color: #CE4045;
+  background-image: linear-gradient(to bottom, #F26167, #ED5F63);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.09); }
+button.destructive-action:active, headerbar button.destructive-action:active {
+  border-color: #CE4045;
+  background-image: image(#CE4045);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 1px 1px 0 rgba(255, 255, 255, 0.35), -1px -1px 0 rgba(0, 0, 0, 0.08); }
+
+/* Suggested and destructive buttons in a header bar sit on the title bar: their
+   border and edge layers (highlight, recess, shadow) come from the title bar's
+   palette, as the other title-bar buttons' do, so a pale-on-light edge tuned
+   for the window doesn't show up on a dark or coloured title bar */
+headerbar button.suggested-action {
+  border-color: #3CA9BF;
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05); }
+headerbar button.suggested-action:hover {
+  border-color: #3CA9BF;
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.09); }
+headerbar button.suggested-action:active {
+  border-color: #3CA9BF;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 1px 1px 0 rgba(255, 255, 255, 0.35), -1px -1px 0 rgba(0, 0, 0, 0.08); }
+headerbar button.suggested-action:backdrop {
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.035); }
+headerbar button.destructive-action {
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05); }
+headerbar button.destructive-action:hover {
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.09); }
+headerbar button.destructive-action:active {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 1px 1px 0 rgba(255, 255, 255, 0.35), -1px -1px 0 rgba(0, 0, 0, 0.08); }
+
+/* --------------------------------------------------------------------------
+   Title bars and headerbars
+   -------------------------------------------------------------------------- */
+headerbar, .titlebar:not(headerbar) {
+  min-height: 39px;
+  color: #303030;
+  border-color: #B8B6B6;      /* the line under the header bar: dividers, else the border */
+  background-color: #E5E3E3;
+  background-image: linear-gradient(to bottom, #EEEDED, #E5E3E3);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.15); }     /* top highlight: [title_bar] highlight in the style */
+/* ...also where Mint-Y's base sets it for windows that draw their own title
+   bar (a more specific rule than the one above) */
+.csd headerbar, .csd .titlebar:not(headerbar) {
+  border-color: #B8B6B6; }
+headerbar:backdrop, .titlebar:not(headerbar):backdrop {
+  color: #787878;
+  background-color: #E5E3E3;
+  background-image: image(#E5E3E3); }
+headerbar.default-decoration, .titlebar.default-decoration {
+  min-height: 30px; }
+/* ...but a title bar GTK draws itself (windows without a header bar, on Wayland:
+   the Mint 27 beta's default) is as tall as every other title bar (xl_cheese:
+   Title bar height didn't reach them) */
+.csd headerbar.default-decoration, .csd .titlebar.default-decoration {
+  min-height: 39px; }
+/* Window borders on windows Cinnamon decorates (Muffin 6, Mint 22: it no
+   longer reads metacity-1, it draws frames from these CSS nodes, muffin
+   src/ui/theme.c). The frame's width is decoration's border and padding,
+   drawn with gtk_render_frame; the title bar is drawn over the frame's top,
+   full width. So: the frame's sides and bottom are decoration's border; the
+   top and the title bar's sides are inset lines inside the title bar (a
+   border there would make it taller and move its buttons).
+   A shadow there isn't a border: Muffin draws it outside the frame, in the
+   resize area. The frame needs a background too: with compositing, Muffin
+   takes the frame's see-through parts from decoration's and the title bar's
+   backgrounds only (frames.c, meta_ui_frame_get_mask), so a border over a
+   transparent background is drawn and then masked away (xl_cheese saw a 4px
+   see-through gap). Maximized and tiled windows (Muffin's "maximized" and "tiled"
+   classes on the window) have none. */
+.ssd decoration {
+  border: 1px solid #B8B6B6;
+  border-top-width: 0;
+  background-color: #B8B6B6;
+  background-clip: border-box;      /* under the border too (Mint-Y's base clips to the padding) */
+  box-shadow: none; }
+.ssd decoration:backdrop {
+  border-color: #C6C4C4;
+  background-color: #C6C4C4;
+  box-shadow: none; }
+.ssd headerbar.titlebar.default-decoration {
+  box-shadow: inset 0 1px #B8B6B6, inset 1px 0 #B8B6B6, inset -1px 0 #B8B6B6, inset 0 2px rgba(255, 255, 255, 0.15); }
+.ssd headerbar.titlebar.default-decoration:backdrop {
+  box-shadow: inset 0 1px #C6C4C4, inset 1px 0 #C6C4C4, inset -1px 0 #C6C4C4, inset 0 2px rgba(255, 255, 255, 0.15); }
+.ssd.maximized decoration, .ssd.tiled decoration,
+.ssd.maximized decoration:backdrop, .ssd.tiled decoration:backdrop {
+  border-width: 0; }
+.ssd.maximized headerbar.titlebar.default-decoration, .ssd.tiled headerbar.titlebar.default-decoration,
+.ssd.maximized headerbar.titlebar.default-decoration:backdrop, .ssd.tiled headerbar.titlebar.default-decoration:backdrop {
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.15); }
+window.csd > .titlebar, window.csd > headerbar,
+window.csd > .titlebar:backdrop, window.csd > headerbar:backdrop {
+  border-radius: 3px 3px 0 0; }
+.maximized .titlebar, .tiled .titlebar, .fullscreen .titlebar,
+.maximized headerbar, .tiled headerbar, .fullscreen headerbar {
+  border-radius: 0; }
+
+decoration, window.csd decoration {
+  border-radius: 3px 3px 0 0;
+  box-shadow: 0 3px 9px 1px rgba(0, 0, 0, 0.35), 0 0 0 1px #B8B6B6; }
+decoration:backdrop, window.csd decoration:backdrop {
+  box-shadow: 0 3px 9px 1px transparent, 0 2px 6px 2px rgba(0, 0, 0, 0.2), 0 0 0 1px #B8B6B6; }
+.maximized decoration, .tiled decoration, .fullscreen decoration {
+  border-radius: 0;
+  box-shadow: none; }
+/* Round bottom corners (Window Borders): windows that draw their own title
+   bar only. Muffin's frames stay square at the bottom: the app's contents
+   inside them are square, and only the compositor could trim them. GTK 3
+   doesn't trim a window's contents either, so something drawn right at the
+   bottom edge can still show a square corner. */
+window.csd decoration {
+  border-radius: 3px 3px 0px 0px; }
+window.background.csd {
+  border-bottom-left-radius: 0px;
+  border-bottom-right-radius: 0px; }
+/* ...but popups (menus, combo box lists) are rounded like the menu inside
+   them: a square window background showed past the menu's rounded corners */
+window.background.csd.popup {
+  border-radius: 2px; }
+
+window.csd.maximized decoration, window.csd.tiled decoration, window.csd.fullscreen decoration,
+window.background.csd.maximized, window.background.csd.tiled, window.background.csd.fullscreen {
+  border-radius: 0; }
+
+/* Title buttons: xl-Cheeselooks Flat (cheeselooks/titlebuttons.py) */
+headerbar button.titlebutton, .titlebar button.titlebutton, .csd headerbar.default-decoration button.titlebutton, .csd .titlebar.default-decoration button.titlebutton {
+  min-width: 32px;
+  min-height: 28px;
+  padding: 0;
+  margin: 0 1px;
+  -gtk-icon-shadow: none; }
+headerbar button.titlebutton image, .titlebar button.titlebutton image, .csd headerbar.default-decoration button.titlebutton image, .csd .titlebar.default-decoration button.titlebutton image {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background-color: transparent;
+  background-image: none;
+  color: transparent;
+  transition: none; }
+headerbar button.titlebutton, .titlebar button.titlebutton, .csd headerbar.default-decoration button.titlebutton, .csd .titlebar.default-decoration button.titlebutton {
+  border-radius: 2px;
+  border: 1px solid rgba(186, 185, 185, 0);
+  box-shadow: none;
+  background-color: rgba(244, 244, 244, 0);
+  background-image: image(transparent), image(transparent);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat;
+  color: transparent;
+  transition-property: background-color, background-image, border-color; }
+headerbar button.titlebutton:hover, .titlebar button.titlebutton:hover, .csd headerbar.default-decoration button.titlebutton:hover, .csd .titlebar.default-decoration button.titlebutton:hover,
+headerbar button.titlebutton:hover:backdrop, .titlebar button.titlebutton:hover:backdrop, .csd headerbar.default-decoration button.titlebutton:hover:backdrop, .csd .titlebar.default-decoration button.titlebutton:hover:backdrop {
+  border-radius: 2px;
+  border: 1px solid #BAB9B9;
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05);
+  background-color: #F2F2F2;
+  background-image: image(transparent), linear-gradient(to bottom, #F7F7F7, #F2F2F2);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat;
+  color: transparent;
+  transition-property: background-color, background-image, border-color; }
+headerbar button.titlebutton:active, .titlebar button.titlebutton:active, .csd headerbar.default-decoration button.titlebutton:active, .csd .titlebar.default-decoration button.titlebutton:active,
+headerbar button.titlebutton:active:backdrop, .titlebar button.titlebutton:active:backdrop, .csd headerbar.default-decoration button.titlebutton:active:backdrop, .csd .titlebar.default-decoration button.titlebutton:active:backdrop,
+headerbar button.titlebutton:checked, .titlebar button.titlebutton:checked, .csd headerbar.default-decoration button.titlebutton:checked, .csd .titlebar.default-decoration button.titlebutton:checked {
+  border-radius: 2px;
+  border: 1px solid #B8B6B6;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 1px 1px 0 rgba(255, 255, 255, 0.35), -1px -1px 0 rgba(0, 0, 0, 0.08);
+  background-color: #D9D7D7;
+  background-image: image(transparent), image(transparent);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat;
+  color: transparent;
+  transition-property: background-color, background-image, border-color; }
+headerbar button.titlebutton:backdrop, .titlebar button.titlebutton:backdrop, .csd headerbar.default-decoration button.titlebutton:backdrop, .csd .titlebar.default-decoration button.titlebutton:backdrop {
+  border-radius: 2px;
+  border: 1px solid rgba(186, 185, 185, 0);
+  box-shadow: none;
+  background-color: rgba(244, 244, 244, 0);
+  background-image: image(transparent), image(transparent);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat;
+  color: transparent;
+  transition-property: background-color, background-image, border-color; }
+headerbar button.titlebutton.minimize, .titlebar button.titlebutton.minimize, .csd headerbar.default-decoration button.titlebutton.minimize, .csd .titlebar.default-decoration button.titlebutton.minimize {
+  border-radius: 2px;
+  border: 1px solid rgba(186, 185, 185, 0);
+  box-shadow: none;
+  background-color: rgba(244, 244, 244, 0);
+  background-image: url("assets/tb-mint-min-303030-16.svg"), image(transparent);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat;
+  color: transparent;
+  transition-property: background-color, background-image, border-color; }
+headerbar button.titlebutton.minimize:hover, .titlebar button.titlebutton.minimize:hover, .csd headerbar.default-decoration button.titlebutton.minimize:hover, .csd .titlebar.default-decoration button.titlebutton.minimize:hover,
+headerbar button.titlebutton.minimize:hover:backdrop, .titlebar button.titlebutton.minimize:hover:backdrop, .csd headerbar.default-decoration button.titlebutton.minimize:hover:backdrop, .csd .titlebar.default-decoration button.titlebutton.minimize:hover:backdrop {
+  border-radius: 2px;
+  border: 1px solid #BAB9B9;
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05);
+  background-color: #F2F2F2;
+  background-image: url("assets/tb-mint-min-303030-16.svg"), linear-gradient(to bottom, #F7F7F7, #F2F2F2);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat;
+  color: transparent;
+  transition-property: background-color, background-image, border-color; }
+headerbar button.titlebutton.minimize:active, .titlebar button.titlebutton.minimize:active, .csd headerbar.default-decoration button.titlebutton.minimize:active, .csd .titlebar.default-decoration button.titlebutton.minimize:active,
+headerbar button.titlebutton.minimize:active:backdrop, .titlebar button.titlebutton.minimize:active:backdrop, .csd headerbar.default-decoration button.titlebutton.minimize:active:backdrop, .csd .titlebar.default-decoration button.titlebutton.minimize:active:backdrop,
+headerbar button.titlebutton.minimize:checked, .titlebar button.titlebutton.minimize:checked, .csd headerbar.default-decoration button.titlebutton.minimize:checked, .csd .titlebar.default-decoration button.titlebutton.minimize:checked {
+  border-radius: 2px;
+  border: 1px solid #B8B6B6;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 1px 1px 0 rgba(255, 255, 255, 0.35), -1px -1px 0 rgba(0, 0, 0, 0.08);
+  background-color: #D9D7D7;
+  background-image: url("assets/tb-mint-min-303030-16.svg"), image(transparent);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat;
+  color: transparent;
+  transition-property: background-color, background-image, border-color; }
+headerbar button.titlebutton.minimize:backdrop, .titlebar button.titlebutton.minimize:backdrop, .csd headerbar.default-decoration button.titlebutton.minimize:backdrop, .csd .titlebar.default-decoration button.titlebutton.minimize:backdrop {
+  border-radius: 2px;
+  border: 1px solid rgba(186, 185, 185, 0);
+  box-shadow: none;
+  background-color: rgba(244, 244, 244, 0);
+  background-image: url("assets/tb-mint-min-787878-16.svg"), image(transparent);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat;
+  color: transparent;
+  transition-property: background-color, background-image, border-color; }
+headerbar button.titlebutton.maximize, .titlebar button.titlebutton.maximize, .csd headerbar.default-decoration button.titlebutton.maximize, .csd .titlebar.default-decoration button.titlebutton.maximize {
+  border-radius: 2px;
+  border: 1px solid rgba(186, 185, 185, 0);
+  box-shadow: none;
+  background-color: rgba(244, 244, 244, 0);
+  background-image: url("assets/tb-mint-max-303030-16.svg"), image(transparent);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat;
+  color: transparent;
+  transition-property: background-color, background-image, border-color; }
+headerbar button.titlebutton.maximize:hover, .titlebar button.titlebutton.maximize:hover, .csd headerbar.default-decoration button.titlebutton.maximize:hover, .csd .titlebar.default-decoration button.titlebutton.maximize:hover,
+headerbar button.titlebutton.maximize:hover:backdrop, .titlebar button.titlebutton.maximize:hover:backdrop, .csd headerbar.default-decoration button.titlebutton.maximize:hover:backdrop, .csd .titlebar.default-decoration button.titlebutton.maximize:hover:backdrop {
+  border-radius: 2px;
+  border: 1px solid #BAB9B9;
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05);
+  background-color: #F2F2F2;
+  background-image: url("assets/tb-mint-max-303030-16.svg"), linear-gradient(to bottom, #F7F7F7, #F2F2F2);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat;
+  color: transparent;
+  transition-property: background-color, background-image, border-color; }
+headerbar button.titlebutton.maximize:active, .titlebar button.titlebutton.maximize:active, .csd headerbar.default-decoration button.titlebutton.maximize:active, .csd .titlebar.default-decoration button.titlebutton.maximize:active,
+headerbar button.titlebutton.maximize:active:backdrop, .titlebar button.titlebutton.maximize:active:backdrop, .csd headerbar.default-decoration button.titlebutton.maximize:active:backdrop, .csd .titlebar.default-decoration button.titlebutton.maximize:active:backdrop,
+headerbar button.titlebutton.maximize:checked, .titlebar button.titlebutton.maximize:checked, .csd headerbar.default-decoration button.titlebutton.maximize:checked, .csd .titlebar.default-decoration button.titlebutton.maximize:checked {
+  border-radius: 2px;
+  border: 1px solid #B8B6B6;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 1px 1px 0 rgba(255, 255, 255, 0.35), -1px -1px 0 rgba(0, 0, 0, 0.08);
+  background-color: #D9D7D7;
+  background-image: url("assets/tb-mint-max-303030-16.svg"), image(transparent);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat;
+  color: transparent;
+  transition-property: background-color, background-image, border-color; }
+headerbar button.titlebutton.maximize:backdrop, .titlebar button.titlebutton.maximize:backdrop, .csd headerbar.default-decoration button.titlebutton.maximize:backdrop, .csd .titlebar.default-decoration button.titlebutton.maximize:backdrop {
+  border-radius: 2px;
+  border: 1px solid rgba(186, 185, 185, 0);
+  box-shadow: none;
+  background-color: rgba(244, 244, 244, 0);
+  background-image: url("assets/tb-mint-max-787878-16.svg"), image(transparent);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat;
+  color: transparent;
+  transition-property: background-color, background-image, border-color; }
+headerbar button.titlebutton.close, .titlebar button.titlebutton.close, .csd headerbar.default-decoration button.titlebutton.close, .csd .titlebar.default-decoration button.titlebutton.close {
+  border-radius: 2px;
+  border: 1px solid rgba(60, 169, 191, 0);
+  box-shadow: none;
+  background-color: rgba(70, 194, 220, 0);
+  background-image: url("assets/tb-mint-close-303030-16.svg"), image(transparent);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat;
+  color: transparent;
+  transition-property: background-color, background-image, border-color; }
+headerbar button.titlebutton.close:hover, .titlebar button.titlebutton.close:hover, .csd headerbar.default-decoration button.titlebutton.close:hover, .csd .titlebar.default-decoration button.titlebutton.close:hover,
+headerbar button.titlebutton.close:hover:backdrop, .titlebar button.titlebutton.close:hover:backdrop, .csd headerbar.default-decoration button.titlebutton.close:hover:backdrop, .csd .titlebar.default-decoration button.titlebutton.close:hover:backdrop {
+  border-radius: 2px;
+  border: 1px solid #3CA9BF;
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05);
+  background-color: #45C0DA;
+  background-image: url("assets/tb-mint-close-ffffff-16.svg"), linear-gradient(to bottom, #48C5DE, #45C0DA);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat;
+  color: transparent;
+  transition-property: background-color, background-image, border-color; }
+headerbar button.titlebutton.close:active, .titlebar button.titlebutton.close:active, .csd headerbar.default-decoration button.titlebutton.close:active, .csd .titlebar.default-decoration button.titlebutton.close:active,
+headerbar button.titlebutton.close:active:backdrop, .titlebar button.titlebutton.close:active:backdrop, .csd headerbar.default-decoration button.titlebutton.close:active:backdrop, .csd .titlebar.default-decoration button.titlebutton.close:active:backdrop,
+headerbar button.titlebutton.close:checked, .titlebar button.titlebutton.close:checked, .csd headerbar.default-decoration button.titlebutton.close:checked, .csd .titlebar.default-decoration button.titlebutton.close:checked {
+  border-radius: 2px;
+  border: 1px solid #3CA9BF;
+  box-shadow: none;
+  background-color: #3CA9BF;
+  background-image: url("assets/tb-mint-close-ffffff-16.svg"), image(transparent);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat;
+  color: transparent;
+  transition-property: background-color, background-image, border-color; }
+headerbar button.titlebutton.close:backdrop, .titlebar button.titlebutton.close:backdrop, .csd headerbar.default-decoration button.titlebutton.close:backdrop, .csd .titlebar.default-decoration button.titlebutton.close:backdrop {
+  border-radius: 2px;
+  border: 1px solid rgba(60, 169, 191, 0);
+  box-shadow: none;
+  background-color: rgba(70, 194, 220, 0);
+  background-image: url("assets/tb-mint-close-787878-16.svg"), image(transparent);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat;
+  color: transparent;
+  transition-property: background-color, background-image, border-color; }
+headerbar button.titlebutton + button.titlebutton,
+.titlebar button.titlebutton + button.titlebutton,
+.csd headerbar.default-decoration button.titlebutton + button.titlebutton,
+.csd .titlebar.default-decoration button.titlebutton + button.titlebutton { margin-left: 1px; }
+.maximized headerbar button.titlebutton.maximize,
+.maximized .titlebar button.titlebutton.maximize,
+.maximized .csd headerbar.default-decoration button.titlebutton.maximize,
+.maximized .csd .titlebar.default-decoration button.titlebutton.maximize {
+  background-image: url("assets/tb-mint-restore-303030-16.svg"), image(transparent);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat; }
+.maximized headerbar button.titlebutton.maximize:hover,
+.maximized headerbar button.titlebutton.maximize:hover:backdrop,
+.maximized .titlebar button.titlebutton.maximize:hover,
+.maximized .titlebar button.titlebutton.maximize:hover:backdrop,
+.maximized .csd headerbar.default-decoration button.titlebutton.maximize:hover,
+.maximized .csd headerbar.default-decoration button.titlebutton.maximize:hover:backdrop,
+.maximized .csd .titlebar.default-decoration button.titlebutton.maximize:hover,
+.maximized .csd .titlebar.default-decoration button.titlebutton.maximize:hover:backdrop {
+  background-image: url("assets/tb-mint-restore-303030-16.svg"), linear-gradient(to bottom, #F7F7F7, #F2F2F2);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat; }
+.maximized headerbar button.titlebutton.maximize:active,
+.maximized headerbar button.titlebutton.maximize:active:backdrop,
+.maximized headerbar button.titlebutton.maximize:checked,
+.maximized .titlebar button.titlebutton.maximize:active,
+.maximized .titlebar button.titlebutton.maximize:active:backdrop,
+.maximized .titlebar button.titlebutton.maximize:checked,
+.maximized .csd headerbar.default-decoration button.titlebutton.maximize:active,
+.maximized .csd headerbar.default-decoration button.titlebutton.maximize:active:backdrop,
+.maximized .csd headerbar.default-decoration button.titlebutton.maximize:checked,
+.maximized .csd .titlebar.default-decoration button.titlebutton.maximize:active,
+.maximized .csd .titlebar.default-decoration button.titlebutton.maximize:active:backdrop,
+.maximized .csd .titlebar.default-decoration button.titlebutton.maximize:checked {
+  background-image: url("assets/tb-mint-restore-303030-16.svg"), image(transparent);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat; }
+.maximized headerbar button.titlebutton.maximize:backdrop,
+.maximized .titlebar button.titlebutton.maximize:backdrop,
+.maximized .csd headerbar.default-decoration button.titlebutton.maximize:backdrop,
+.maximized .csd .titlebar.default-decoration button.titlebutton.maximize:backdrop {
+  background-image: url("assets/tb-mint-restore-787878-16.svg"), image(transparent);
+  background-size: 16px 16px, 100% 100%;
+  background-position: 8px 6px, 0 0;
+  background-repeat: no-repeat; }
+/* window borders (Muffin) */
+.ssd headerbar.default-decoration {
+  min-height: 39px;
+  padding: 0 6px;
+  border-width: 0; }
+.ssd headerbar.default-decoration label.title { margin-top: -12px; margin-bottom: -12px; }
+.ssd headerbar.default-decoration button.titlebutton,
+.ssd headerbar.default-decoration button.titlebutton:backdrop,
+.ssd headerbar.default-decoration button.titlebutton:hover,
+.ssd headerbar.default-decoration button.titlebutton:hover:backdrop,
+.ssd headerbar.default-decoration button.titlebutton:active,
+.ssd headerbar.default-decoration button.titlebutton:active:backdrop,
+.ssd headerbar.default-decoration button.titlebutton:checked {
+  min-width: 32px;
+  min-height: 28px;
+  padding: 0;
+  margin: 0 0 0 2px; }
+.ssd headerbar.default-decoration button.titlebutton image {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none; }
+
+/* Other headerbar buttons: on the title bar, so their hover and pressed faces
+   come from the title bar's palette too (the same as toolbar buttons when the
+   title bar follows the theme) */
+headerbar button:hover {
+  border-color: #BAB9B9;
+  background-color: #F7F7F7;
+  background-image: linear-gradient(to bottom, #F7F7F7, #F2F2F2);
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05); }
+headerbar button:active, headerbar button:checked {
+  border-color: #B8B6B6;
+  background-color: #D9D7D7;
+  background-image: linear-gradient(to bottom, #D5D3D3, #D9D7D7);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 1px 1px 0 rgba(255, 255, 255, 0.35), -1px -1px 0 rgba(0, 0, 0, 0.08); }
+
+/* Menubar and toolbar: flat, same color as the bottom of the title bar */
+menubar, .menubar, .primary-toolbar, toolbar.primary-toolbar,
+.primary-toolbar:not(.libreoffice-toolbar), .primary-toolbar toolbar, .primary-toolbar .inline-toolbar {
+  background-color: #E5E3E3;
+  background-image: none; }
+
+/* --------------------------------------------------------------------------
+   Menus
+   -------------------------------------------------------------------------- */
+menu, .menu, .context-menu, popover.menu {
+  background-color: #FCFBFB; }
+menu menuitem, .menu menuitem {
+  padding: 5px;
+  border-radius: 2px; }
+menu menuitem:hover, .menu menuitem:hover, .context-menu menuitem:hover {
+  color: #303030;
+  background-color: #ECEBEB;
+  background-image: linear-gradient(to bottom, #ECEBEB, #E7E6E6);
+  box-shadow: none; }
+popover modelbutton.flat:hover, popover modelbutton.flat:selected,
+menuitem.button.flat:hover, menuitem.button.flat:selected {
+  color: #303030;
+  background-color: #ECEBEB;
+  background-image: linear-gradient(to bottom, #ECEBEB, #E7E6E6);
+  box-shadow: none; }
+menubar > menuitem:hover, .menubar > menuitem:hover {
+  color: #303030;
+  box-shadow: none;
+  border-radius: 2px;
+  background-color: #D8D6D6;
+  background-image: linear-gradient(to bottom, #D8D6D6, #D4D2D2); }
+menubar > menuitem:hover label, .menubar > menuitem:hover label {
+  color: inherit; }
+
+/* --------------------------------------------------------------------------
+   Selection: rows, icons, sidebars
+   -------------------------------------------------------------------------- */
+.view:selected, .view:selected:focus, iconview:selected, iconview:selected:focus,
+treeview.view:selected, treeview.view:selected:focus,
+row:selected, row:selected:focus, flowbox flowboxchild:selected {
+  color: #FFFFFF;
+  background-color: #3DADC4;
+  background-image: linear-gradient(to bottom, #3FAEC5, #3CAAC0); }
+selection, *:selected selection, entry selection, textview text selection, label selection {
+  color: #FFFFFF;
+  background-color: #3DADC4; }
+
+.sidebar, placessidebar, placessidebar > viewport, placessidebar list,
+.nemo-window .sidebar, .nemo-places-sidebar {
+  background-color: #EBE9E9; }
+.sidebar row, placessidebar row {
+  border-radius: 2px; }
+/* Tree-view sidebars (Nemo) draw each cell separately; rounded corners would
+   leave little dots between the icon and the name, so their rows stay square. */
+.sidebar .view, .nemo-window .sidebar .view, .sidebar treeview.view {
+  border-radius: 0; }
+placessidebar row, .sidebar row { min-height: 30px; }
+row.activatable:hover:not(:selected), row.activatable.has-open-popup:not(:selected) {
+  background-color: rgba(48, 48, 48, 0.06); }
+.sidebar row:hover:not(:selected), placessidebar row:hover:not(:selected),
+.sidebar .view:hover:not(:selected), .nemo-window .sidebar .view:hover:not(:selected) {
+  color: #303030;
+  background-color: #DBD9D9;
+  background-image: linear-gradient(to bottom, #DBD9D9, #D7D5D5);
+  box-shadow: none; }
+/* tree-view sidebars (Nemo) draw each cell on its own: a line along the top
+   and bottom only, or sides would show between the icon and the name */
+.sidebar .view:hover:not(:selected), .nemo-window .sidebar .view:hover:not(:selected) {
+  box-shadow: none; }
+.sidebar row:selected, placessidebar row:selected, .sidebar .view:selected,
+.nemo-window .sidebar .view:selected, .sidebar treeview.view:selected,
+.sidebar treeview.view:selected:focus {
+  color: #FFFFFF;
+  background-color: #3DADC4;
+  background-image: linear-gradient(to bottom, #3FAEC5, #3CAAC0);
+  box-shadow: none; }
+.sidebar .view:selected, .nemo-window .sidebar .view:selected, .sidebar treeview.view:selected,
+.sidebar treeview.view:selected:focus {
+  box-shadow: none; }
+placessidebar row:selected image, placessidebar row:selected label,
+.sidebar row:selected label, .sidebar row:selected image { color: #FFFFFF; }
+
+/* Stack sidebars (a settings window's page list, e.g. this theme's own app):
+   the sidebar colour, no divider lines (they'd stick out past rounded
+   selections), and rows inset a little so the selection floats in the list */
+stacksidebar.sidebar list, stacksidebar list {
+  background-color: #EBE9E9; }
+stacksidebar list separator, stacksidebar list > separator {
+  min-height: 0;
+  margin: 0;
+  background: none;
+  border: none; }
+stacksidebar row {
+  margin: 2px 6px;
+  border-radius: 2px; }
+
+/* --------------------------------------------------------------------------
+   Entries
+   -------------------------------------------------------------------------- */
+entry, spinbutton:not(.vertical), spinbutton.vertical > entry {
+  min-height: 20px;
+  border-radius: 2px;
+  border-color: #B8B6B6;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.049), 1px 1px 0 rgba(255, 255, 255, 0.35), -1px -1px 0 rgba(0, 0, 0, 0.08); }
+entry:focus, spinbutton:focus:not(.vertical), spinbutton.vertical > entry:focus {
+  border-color: #46C4DE;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.099), inset 0 0 0 1px rgba(70, 196, 222, 0.5); }
+/* No hover: GTK 3 never marks a text field as hovered (only GTK 4 does), so
+   entry:hover can't match here */
+spinbutton:not(.vertical) > entry, spinbutton:not(.vertical) > entry:focus,
+spinbutton:not(.vertical) > button, combobox entry {
+  box-shadow: none; }
+/* Spin buttons apart from their field, if the style asks (spin_gap; cheeselooks/spin.py) */
+/* spin buttons: the field and the − + apart (the style's spin_gap: 5px) */
+spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h), spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h):hover, spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h):focus, spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h):disabled {
+  padding: 0;
+  border-color: transparent;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none; }
+spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h) > entry, spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h):dir(ltr) > entry, spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h):dir(rtl) > entry {
+  margin-right: 5px;
+  border: 1px solid #B8B6B6;
+  border-radius: 2px;
+  background-color: #FCFBFB;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.049), 1px 1px 0 rgba(255, 255, 255, 0.35), -1px -1px 0 rgba(0, 0, 0, 0.08); }
+spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h):focus > entry {
+  border-color: #46C4DE;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.099), inset 0 0 0 1px rgba(70, 196, 222, 0.5); }
+spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h):disabled > entry {
+  border-color: #D2D0D0;
+  background-color: #F8F6F6;
+  box-shadow: none; }
+spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h) > button, spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h) > entry + button, spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h) > entry:focus + button {
+  border: 1px solid #BAB9B9;
+  background-color: #F6F4F4;
+  background-image: linear-gradient(to bottom, #F6F4F4, #F1EFEF);
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05); }
+spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h) > button + button {
+  border-left-style: none;
+  box-shadow: inset 1px 0 #BAB9B9, 0 3px 3px rgba(0, 0, 0, 0.05); }
+spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h) > button:hover, spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h) > entry + button:hover {
+  border-color: #BAB9B9;
+  background-color: #FCFBFB;
+  background-image: linear-gradient(to bottom, #FCFBFB, #F7F6F6);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.09); }
+spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h) > button + button:hover {
+  box-shadow: inset 1px 0 #BAB9B9, 0 3px 4px rgba(0, 0, 0, 0.09); }
+spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h) > button:active, spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h) > button + button:active {
+  border-color: #B8B6B6;
+  background-color: #D9D7D7;
+  background-image: linear-gradient(to bottom, #D5D3D3, #D9D7D7);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 1px 1px 0 rgba(255, 255, 255, 0.35), -1px -1px 0 rgba(0, 0, 0, 0.08); }
+spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h) > button:disabled, spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h) > entry + button:disabled {
+  border-color: #BAB9B9;
+  background-color: #F4F2F2;
+  background-image: none;
+  box-shadow: none; }
+spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h) > button + button:disabled {
+  box-shadow: inset 1px 0 #BAB9B9; }
+spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h) > button.down, spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h):dir(ltr) > button.down {
+  border-radius: 2px 0 0 2px; }
+spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h) > button.up, spinbutton:not(.vertical):not(.xl-a):not(.xl-b):not(.xl-c):not(.xl-d):not(.xl-e):not(.xl-f):not(.xl-g):not(.xl-h):dir(ltr) > button.up {
+  border-radius: 0 2px 2px 0; }
+
+
+/* --------------------------------------------------------------------------
+   Notebook tabs
+   -------------------------------------------------------------------------- */
+/* Shape and selected-tab marker come from the style's tab line (tab_kind,
+   active_marker); written by cheeselooks/tabs.py. */
+/* tabs: boxed, selected marker: none */
+notebook > header.top {
+  padding-top: 0;
+  background-color: #DAD8D8; }
+notebook > header.top > tabs > tab {
+  padding-top: 4px; }
+notebook > header.bottom {
+  padding-bottom: 0;
+  background-color: #DAD8D8; }
+notebook > header.bottom > tabs > tab {
+  padding-bottom: 4px; }
+notebook > header.left {
+  padding-left: 0;
+  background-color: #DAD8D8; }
+notebook > header.left > tabs > tab {
+  padding-left: 4px; }
+notebook > header.right {
+  padding-right: 0;
+  background-color: #DAD8D8; }
+notebook > header.right > tabs > tab {
+  padding-right: 4px; }
+.nemo-window notebook > header.top > tabs > tab,
+.primary-toolbar + notebook > header.top > tabs > tab,
+.primary-toolbar ~ paned > notebook > header.top > tabs > tab,
+.primary-toolbar ~ paned > paned > notebook > header.top > tabs > tab,
+.primary-toolbar ~ paned > box > notebook > header.top > tabs > tab,
+.primary-toolbar ~ paned > paned > box > notebook > header.top > tabs > tab {
+  border-top-width: 0;
+  padding-top: 5px; }
+notebook > header.top > tabs > tab, notebook > header > tabs > tab {
+  border-radius: 2px 2px 0 0; }
+notebook > header.bottom > tabs > tab {
+  border-radius: 0 0 2px 2px; }
+notebook > header.left > tabs > tab {
+  border-radius: 2px 0 0 2px; }
+notebook > header.right > tabs > tab {
+  border-radius: 0 2px 2px 0; }
+notebook > header > tabs > tab:not(:checked),
+notebook > header.top > tabs > tab:not(:checked),
+notebook > header.bottom > tabs > tab:not(:checked),
+notebook > header.left > tabs > tab:not(:checked),
+notebook > header.right > tabs > tab:not(:checked) {
+  color: #7A7979;
+  border-color: #BAB9B9;
+  background-color: #E5E3E3;
+  background-image: none;
+  box-shadow: none; }
+notebook > header.top > tabs > tab:not(:checked),
+notebook > header > tabs > tab:not(:checked) {
+  border-bottom-style: solid;
+  border-bottom-width: 1px;
+  border-bottom-color: #C5C3C3; }
+notebook > header.bottom > tabs > tab:not(:checked) {
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #C5C3C3; }
+notebook > header.left > tabs > tab:not(:checked) {
+  border-right-style: solid;
+  border-right-width: 1px;
+  border-right-color: #C5C3C3; }
+notebook > header.right > tabs > tab:not(:checked) {
+  border-left-style: solid;
+  border-left-width: 1px;
+  border-left-color: #C5C3C3; }
+notebook > header > tabs > tab:hover:not(:checked),
+notebook > header.top > tabs > tab:hover:not(:checked),
+notebook > header.bottom > tabs > tab:hover:not(:checked),
+notebook > header.left > tabs > tab:hover:not(:checked),
+notebook > header.right > tabs > tab:hover:not(:checked) {
+  color: #303030;
+  border-color: #BAB9B9;
+  background-color: #F5F4F4;
+  background-image: linear-gradient(to bottom, #F5F4F4, #F0EFEF);
+  box-shadow: none; }
+notebook > header.top > tabs > tab:hover:not(:checked),
+notebook > header > tabs > tab:hover:not(:checked) {
+  border-bottom-color: #C5C3C3; }
+notebook > header.bottom > tabs > tab:hover:not(:checked) {
+  border-top-color: #C5C3C3; }
+notebook > header.left > tabs > tab:hover:not(:checked) {
+  border-right-color: #C5C3C3; }
+notebook > header.right > tabs > tab:hover:not(:checked) {
+  border-left-color: #C5C3C3; }
+notebook > header.top > tabs > tab:not(:checked),
+notebook > header > tabs > tab:not(:checked) {
+  box-shadow: none; }
+notebook > header.top > tabs > tab:hover:not(:checked),
+notebook > header > tabs > tab:hover:not(:checked) {
+  box-shadow: none; }
+notebook > header.bottom > tabs > tab:not(:checked) {
+  box-shadow: none; }
+notebook > header.bottom > tabs > tab:hover:not(:checked) {
+  box-shadow: none; }
+notebook > header.left > tabs > tab:not(:checked) {
+  box-shadow: none; }
+notebook > header.left > tabs > tab:hover:not(:checked) {
+  box-shadow: none; }
+notebook > header.right > tabs > tab:not(:checked) {
+  box-shadow: none; }
+notebook > header.right > tabs > tab:hover:not(:checked) {
+  box-shadow: none; }
+notebook > header.top > tabs > tab:checked,
+notebook > header > tabs > tab:checked {
+  color: #303030;
+  border-color: #C5C3C3;
+  background-color: #FCFBFB;
+  background-image: none;
+  box-shadow: none; }
+notebook > header.bottom > tabs > tab:checked {
+  color: #303030;
+  border-color: #C5C3C3;
+  background-color: #FCFBFB;
+  background-image: none;
+  box-shadow: none; }
+notebook > header.left > tabs > tab:checked {
+  color: #303030;
+  border-color: #C5C3C3;
+  background-color: #FCFBFB;
+  background-image: none;
+  box-shadow: none; }
+notebook > header.right > tabs > tab:checked {
+  color: #303030;
+  border-color: #C5C3C3;
+  background-color: #FCFBFB;
+  background-image: none;
+  box-shadow: none; }
+
+
+/* --------------------------------------------------------------------------
+   Check boxes and radios (drawn in CSS; glyphs recolored from symbolic SVGs)
+   -------------------------------------------------------------------------- */
+check, radio, treeview.check, treeview.radio {
+  min-width: 14px;
+  min-height: 14px;
+  border: 1px solid #B8B6B6;
+  border-radius: 2px;
+  color: transparent;
+  background-color: #FCFBFB;
+  background-image: none;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.049), 1px 1px 0 rgba(255, 255, 255, 0.35), -1px -1px 0 rgba(0, 0, 0, 0.08);
+  -gtk-icon-source: none; }
+radio, treeview.radio { border-radius: 50%; }
+check:hover, radio:hover { border-color: #46C4DE; }
+/* checked and hovered: brighter, as an accent button's hover (xl_cheese, 24 Nov) */
+check:checked:hover, radio:checked:hover, check:indeterminate:hover, radio:indeterminate:hover,
+treeview.check:checked:hover, treeview.radio:checked:hover {
+  background-color: #5CCBE2;
+  background-image: linear-gradient(to bottom, #5ECCE2, #5AC7DD); }
+check:checked, radio:checked, check:indeterminate, radio:indeterminate,
+treeview.check:checked, treeview.radio:checked {
+  color: #FFFFFF;
+  border-color: #3CA9BF;
+  background-color: #46C4DE;
+  background-image: linear-gradient(to bottom, #48C5DE, #45C0DA); }
+check:checked, treeview.check:checked { -gtk-icon-source: -gtk-recolor(url("assets/check-symbolic.svg")); }
+check:indeterminate, radio:indeterminate { -gtk-icon-source: -gtk-recolor(url("assets/dash-symbolic.svg")); }
+radio:checked, treeview.radio:checked { -gtk-icon-source: -gtk-recolor(url("assets/bullet-symbolic.svg")); }
+check:disabled, radio:disabled { opacity: 0.5; }
+/* Check and radio items in popover menus are drawn by GTK only as an image
+   (no CSS background or border), so they use small generated images. */
+modelbutton.flat check, menuitem.button.flat check,
+modelbutton.flat radio, menuitem.button.flat radio {
+  min-width: 16px;
+  min-height: 16px;
+  border: none;
+  background: none;
+  box-shadow: none;
+  -gtk-icon-source: url("assets/check-off.svg"); }
+modelbutton.flat check:checked, menuitem.button.flat check:checked { -gtk-icon-source: url("assets/check-on.svg"); }
+modelbutton.flat check:indeterminate, menuitem.button.flat check:indeterminate { -gtk-icon-source: url("assets/check-mixed.svg"); }
+modelbutton.flat radio, menuitem.button.flat radio { -gtk-icon-source: url("assets/radio-off.svg"); }
+modelbutton.flat radio:checked, menuitem.button.flat radio:checked { -gtk-icon-source: url("assets/radio-on.svg"); }
+modelbutton.flat radio:indeterminate, menuitem.button.flat radio:indeterminate { -gtk-icon-source: url("assets/radio-mixed.svg"); }
+
+menu menuitem check, menu menuitem radio, .menu menuitem check, .menu menuitem radio {
+  margin: 0 4px 0 0; }
+row:selected check, row:selected radio, .view:selected check, .view:selected radio {
+  border-color: #FFFFFF; }
+
+/* --------------------------------------------------------------------------
+   Switches
+   -------------------------------------------------------------------------- */
+switch {
+  font-size: inherit;
+  min-width: 40px;
+  min-height: 20px;
+  padding: 0;
+  border: 1px solid #B8B6B6;
+  border-radius: 9px;
+  color: transparent;
+  background-color: #DBD9D9;
+  background-image: none;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05), 1px 1px 0 rgba(255, 255, 255, 0.35), -1px -1px 0 rgba(0, 0, 0, 0.08); }
+switch:checked {
+  border-color: #3CA9BF;
+  background-color: #46C4DE;
+  background-image: linear-gradient(to bottom, #48C5DE, #45C0DA); }
+/* hovered, on or off: the track brightens as a button does */
+switch:hover:not(:checked):not(:disabled) {
+  background-color: #E8E7E7; }
+switch:checked:hover:not(:disabled) {
+  background-color: #5CCBE2;
+  background-image: linear-gradient(to bottom, #5ECCE2, #5AC7DD); }
+switch:disabled { opacity: 0.5; }
+switch slider {
+  min-width: 18px;
+  min-height: 18px;
+  margin: 1px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 7px;
+  background-color: #FFFFFF;
+  background-image: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+switch:hover slider { background-color: #FFFFFF; }
+
+/* --------------------------------------------------------------------------
+   Sliders and progress bars
+   -------------------------------------------------------------------------- */
+scale trough, scale fill, scale highlight, progressbar trough, progressbar progress {
+  border-radius: 2px; }
+scale highlight, progressbar progress, levelbar block.filled {
+  background-color: #46C4DE;
+  background-image: linear-gradient(to bottom, #48C5DE, #45C0DA);
+  border-color: #3CA9BF; }
+scale slider {
+  min-width: 16px;
+  min-height: 16px;
+  border: 1px solid #BAB9B9;
+  border-radius: 6px;
+  background-color: #F6F4F4;
+  background-image: linear-gradient(to bottom, #F6F4F4, #F1EFEF);
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.05); }
+scale slider:hover {
+  background-image: linear-gradient(to bottom, #FCFBFB, #F7F6F6);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.09); }
+
+/* --------------------------------------------------------------------------
+   Scrollbars, panes, tooltips, focus, terminal
+   -------------------------------------------------------------------------- */
+scrollbar slider {
+  min-width: 6px;
+  min-height: 6px;
+  border-radius: 6px; }
+scrollbar.overlay-indicator:not(.dragging):not(.hovering) slider {
+  border-radius: 3px; }
+
+paned > separator, paned.horizontal > separator, paned.vertical > separator {
+  min-width: 1px;
+  min-height: 1px;
+  background-image: image(#C5C3C3);
+  background-size: 1px 1px; }
+
+tooltip, tooltip.background, .tooltip.background, tooltip.csd.background {
+  color: #303030;
+  background-color: #FAEEEB;
+  background-image: none;
+  border: 1px solid #D2C8C6;
+  border-radius: 3px; }
+tooltip label, tooltip.background label { color: #303030; }
+
+*:focus, button:focus, button:hover:focus, entry:focus, check:focus, radio:focus, switch:focus,
+notebook > header > tabs > tab:focus, row:focus, .view:focus {
+  outline-color: rgba(243, 243, 243, 1);
+  outline-style: dashed;
+  outline-width: 1px;
+  -gtk-outline-radius: 2px; }
+row:selected:focus, .view:selected:focus, treeview.view:selected:focus, iconview:selected:focus,
+flowboxchild:selected:focus {
+  outline-color: #7DC6D4; }
+
+vte-terminal, vte-terminal.terminal-screen, terminal-window vte-terminal {
+  color: #E4E4E4;
+  background-color: #2B2B2B;
+  caret-color: #46C4DE; }
+
+/* --------------------------------------------------------------------------
+   Named colors that apps and window border themes read from the GTK theme.
+   Muffin's title bars (Mint-Y's window borders, and ours) take their colors
+   from the wm_* names, so they match the headerbars and toolbars.
+   -------------------------------------------------------------------------- */
+@define-color theme_base_color #FCFBFB;
+@define-color base_color #FCFBFB;
+@define-color content_view_bg #FCFBFB;
+@define-color insensitive_base_color #FCFBFB;
+@define-color theme_unfocused_base_color #FCFBFB;
+@define-color insensitive_fg_color rgba(48, 48, 48, 0.5);
+@define-color wm_title #303030;
+@define-color wm_title_unfocused #787878;
+@define-color wm_bg #E5E3E3;
+@define-color wm_bg_unfocused #E5E3E3;
+@define-color wm_highlight #EEEDED;
+@define-color wm_border #B8B6B6;
+@define-color wm_border_unfocused #B8B6B6;
+@define-color wm_button_close_bg #46C4DE;
+@define-color wm_button_close_hover_bg #5CCBE2;
+@define-color wm_button_close_active_bg #3CA9BF;
+@define-color wm_icon_close_bg #FFFFFF;
+@define-color wm_button_hover_bg #EFEEEE;
+@define-color wm_button_active_bg #D9D7D7;
+@define-color wm_icon_bg #303030;
+@define-color wm_icon_unfocused_bg #787878;
+@define-color wm_icon_hover_bg #303030;
+@define-color wm_icon_active_bg #303030;
+
+/* --------------------------------------------------------------------------
+   Extra CSS from the style (extra.css), if any
+   -------------------------------------------------------------------------- */
+
+
+/* list text color: set here, or another theme's (e.g. black from a light
+   system theme in the settings app's preview) shows through */
+list { color: #303030; }
+
+/* Menu items and sidebar rows: square below Roundness 31 (tokens._lists_css) */
+menu menuitem, .menu menuitem { margin: 0; border-radius: 0; }
+stacksidebar.sidebar row, stacksidebar.sidebar row:hover, stacksidebar.sidebar row:selected,
+stacksidebar row, stacksidebar row:hover, stacksidebar row:selected {
+  margin: 0; border-radius: 0; box-shadow: inset 0 -1px #C5C3C3; }
+filechooser placessidebar.sidebar list row.sidebar-row,
+.nautilus-window placessidebar.sidebar list row.sidebar-row,
+placessidebar.sidebar list row.sidebar-row, placessidebar row { margin: 0; border-radius: 0; }
+stacksidebar.sidebar row:hover:not(:selected), stacksidebar row:hover:not(:selected) { box-shadow: inset 0 -1px #C5C3C3; }
+stacksidebar.sidebar row:selected, stacksidebar row:selected { box-shadow: inset 0 -1px #C5C3C3; }
+
