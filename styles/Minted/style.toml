@@ -51,7 +51,13 @@ combo          = { like = "button" }
 tab            = { tab_kind = "open", active_marker = "none", hover_color = "lift(header, 0.5)" }
 menu_item      = { hover_color = "menu_hover" }
 menubar_item   = { hover_color = "menubar_hover" }
+panel_button   = { edge = "raised", hover_edge = "raised_hover", color = "darker(button, 0.05)", hover_color = "darker(button, 0.12)", selected_color = "darker(button, 0.15)", selected_border = "bg", active_marker = "line"}
 
 [title_bar]
 highlight      = 0
 highlight_dark = 0
+
+[panel]
+menu_hover         = "darker(menu_bg, 0.15)"
+menu_see_through   = true
+menu_category = "darker(menu_bg, 0.2)"   # the main menu's selected category

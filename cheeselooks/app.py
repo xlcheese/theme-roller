@@ -143,7 +143,7 @@ SECTION_NOTES = {
     "terminal": _("Left on “Follow theme”, the terminal uses the theme's content colors."),
 }
 GATES = {"separate_colors": True, "custom": True, "follow_global": False}  # value set when a sibling changes
-HIDDEN = set(GATES) | ({"round_bottom"} if not tokens.ROUND_BOTTOM_READY else set())
+HIDDEN = set(GATES) | {"style_chosen"} | ({"round_bottom"} if not tokens.ROUND_BOTTOM_READY else set())
 def _integration_note(text: str) -> Gtk.Label:
     """The explanation under an Integration switch: indented under its title and
     as wide as the tab, so it takes a few lines rather than many."""
@@ -262,6 +262,41 @@ def _same(a: dict, b: dict) -> bool:
     return strip(a) == strip(settings.keep_per_user(b, a))
 
 
+def cinnamon_scrollbar_width() -> int | None:
+    """The scrollbar width Cinnamon's Themes settings force on every GTK 3 app
+    ("Override the current theme's scrollbar width"), or None when it's off.
+    It's a rule it writes in your own gtk.css, which outranks any theme."""
+    import re
+    f = Path(GLib.get_user_config_dir()) / "gtk-3.0" / "gtk.css"
+    try:
+        text = f.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    m = re.search(r"(?:^|[}\s])scrollbar\s+slider\s*\{([^}]*)\}", text)
+    if not m:
+        return None
+    w = re.search(r"min-width\s*:\s*(\d+)px", m.group(1))
+    return int(w.group(1)) if w else None
+
+
+def _unapplied_custom(applied: dict) -> dict | None:
+    """Custom's changes, if they were made after the last Apply and differ from
+    what's on the desktop: the app was closed before applying them."""
+    custom, last_apply = themes.custom_file(), paths.settings_file()
+    if not custom.exists():
+        return None
+    try:
+        if last_apply.exists() and custom.stat().st_mtime <= last_apply.stat().st_mtime:
+            return None
+        data = themes.load_custom()
+    except (OSError, ValueError, settings.SettingsError, themes.ThemeError):
+        return None
+    if data is None or _same(data, applied):
+        return None
+    return data
+
+
 def _needs_apply(data: dict, applied: dict) -> bool:
     """Anything to Apply: another theme, a changed setting, or one of your
     per-user settings (Integration, the Icons switch and folder style: they
@@ -296,6 +331,14 @@ class SettingsWindow(Gtk.ApplicationWindow):
             self.base = themes.based_on() or settings.DEFAULTS["theme"]
         else:
             self.base = self.data["theme"]
+        # closed with changes not yet applied: open where you left off, on
+        # Custom with those changes (xl_cheese); the desktop keeps what was applied
+        self.resumed = False
+        unapplied = _unapplied_custom(self.applied)
+        if unapplied is not None:
+            self.data = settings.keep_per_user(unapplied, self.data)
+            self.base = themes.based_on() or self.base
+            self.resumed = True
         self.base_cache: dict[str, dict] = {}
         self.controls: dict[tuple[str, ...], tuple[Any, str]] = {}
         self.reset_btns: dict[str, Gtk.Button] = {}
@@ -377,6 +420,9 @@ class SettingsWindow(Gtk.ApplicationWindow):
         self.update_preview()
         self.update_buttons()
         self.show_all()
+        if self.resumed:
+            self.say(_("Back where you left off: your changes in Custom, not applied yet. "
+                       "Apply puts them on the desktop."), "attention")
         self._styles_seen = self._style_files()
         self.connect("focus-in-event", self._on_focus_in)
 
@@ -402,7 +448,25 @@ class SettingsWindow(Gtk.ApplicationWindow):
             self.fill_style_list()
             self.update_preview()
         self.update_buttons()          # another theme picked in Mint's settings meanwhile: Apply
+        self._scrollbar_override_note()   # Cinnamon's override switched meanwhile
         return False
+
+    def _scrollbar_override_note(self) -> None:
+        """Under Scrollbar width: say so when Cinnamon's Themes settings
+        override it (xl_cheese's slider seemed to do nothing)."""
+        note = getattr(self, "sb_override_note", None)
+        if note is None:
+            return
+        px = cinnamon_scrollbar_width()
+        if px is None:
+            note.hide()
+            return
+        # the switch as Cinnamon's settings show it, in your language (its own translations)
+        import gettext
+        switch = gettext.dgettext("cinnamon", "Override the current theme's scrollbar width")
+        note.set_text(_("Cinnamon's Themes settings set the scrollbar width ({px}px), which overrides this. "
+                        "Turn off “{switch}” there to use this slider.").format(px=px, switch=switch))
+        note.show()
 
     # ------------------------------------------------------------------ tabs
     def _page(self, grid: Gtk.Grid) -> Gtk.Widget:
@@ -471,6 +535,13 @@ class SettingsWindow(Gtk.ApplicationWindow):
             ctl = self._control(path, kind, extra)
             grid.attach(ctl, 1, row, 1, 1)
             row += 1
+            if path == ("details", "scrollbars", "width"):
+                # Cinnamon's own scrollbar width wins over every theme's
+                self.sb_override_note = Gtk.Label(xalign=0, wrap=True, max_width_chars=60, no_show_all=True)
+                self.sb_override_note.get_style_context().add_class("dim-label")
+                grid.attach(self.sb_override_note, 0, row, 2, 1)
+                row += 1
+                self._scrollbar_override_note()
             if path[0] == "integration":
                 tip = INTEGRATION_TIPS.get(path[-1], "")
                 label.set_tooltip_text(tip() if callable(tip) else tip)
@@ -605,6 +676,8 @@ class SettingsWindow(Gtk.ApplicationWindow):
 
             def toggled(btn: Gtk.ToggleButton, s=sid) -> None:
                 if btn.get_active():
+                    if not self.syncing:
+                        self.data["icons"]["style_chosen"] = True    # yours from now on
                     self.changed(path, s)
                 elif not self.syncing and icons.style_of(self.data["icons"]) == s:
                     btn.set_active(True)            # the chosen one stays chosen
@@ -1176,12 +1249,20 @@ class SettingsWindow(Gtk.ApplicationWindow):
                         "the version of Theme Roller it was made with, and your style when the theme "
                         "uses one of your own, so the person importing it gets exactly your look."))
         grid.attach(text, 0, 0, 2, 1)
+        # "Import" read as "any theme" (a French reviewer looked for WhiteSur
+        # from ~/.themes): say which files it takes
+        only = Gtk.Label(xalign=0, wrap=True, max_width_chars=60)
+        only.set_text(_("Only themes made with Theme Roller (.xltheme files) can be imported. Themes "
+                        "installed on your computer, in ~/.themes or /usr/share/themes, can't: they're "
+                        "finished style sheets, with no settings for Theme Roller to read."))
+        only.get_style_context().add_class("dim-label")
+        grid.attach(only, 0, 1, 2, 1)
         export = Gtk.Button(label=_("Export the current theme…"), halign=Gtk.Align.START)
         export.connect("clicked", self.on_export)
         imp = Gtk.Button(label=_("Import a theme…"), halign=Gtk.Align.START)
         imp.connect("clicked", self.on_import)
-        grid.attach(export, 0, 1, 2, 1)
-        grid.attach(imp, 0, 2, 2, 1)
+        grid.attach(export, 0, 2, 2, 1)
+        grid.attach(imp, 0, 3, 2, 1)
         return grid
 
     # --------------------------------------------------------------- preview
@@ -1363,9 +1444,11 @@ class SettingsWindow(Gtk.ApplicationWindow):
 .xl-status.error label {{ color: {t['text']}; }}
 .xl-status.error image {{ color: {t['destructive']}; }}
 .xl-prev-panel {{ background-color: rgba({t['panel.panel_rgb']}, {t['panel.opacity']});
-  background-image: linear-gradient(to bottom, rgba({t['panel.panel_top_rgb']}, {t['panel.opacity']}),
-  rgba({t['panel.panel_bottom_rgb']}, {t['panel.opacity']}));
-  border-top: 1px solid {t['panel.border']}; padding: 3px 4px; color: {t['panel.text']}; }}
+  background-image: linear-gradient(to bottom, {pal.rgba(t['panel.bar_top'], float(t['panel.opacity']))},
+  {pal.rgba(t['panel.bar_bottom'], float(t['panel.opacity']))});
+  box-shadow: {t['panel.bar_shadow']};
+  border-top: 1px solid {t['panel.border']}; border-bottom: 1px solid {t['panel.bar_line']};
+  padding: 3px 4px; color: {t['panel.text']}; }}
 .xl-prev-panel label {{ color: {t['panel.text']}; font-weight: {t['panel.label_weight']}; }}
 .xl-prev-menu {{ color: {t['menu.text']}; background-color: rgba({t['menu.menu_bg_rgb']}, {t['menu.opacity']});
   border: 1px solid {pal.rgba(t['menu.border'], 0.9)}; border-radius: {t['menu.r2']}px {t['menu.r2']}px 0 0;
@@ -1373,22 +1456,24 @@ class SettingsWindow(Gtk.ApplicationWindow):
 .xl-prev-menu label {{ color: {t['menu.text']}; }}
 .xl-prev-favs {{ background-color: {t['menu.fav_bg']}; border-radius: {t['menu.r2']}px; padding: 4px; }}
 .xl-prev-fav {{ min-width: 22px; min-height: 22px; color: {pal.rgba(t['menu.text'], 0.55)}; }}
-.xl-prev-mitem {{ padding: 4px 10px; min-width: 96px; border-radius: {t['menu.item_r']}px; }}
+.xl-prev-mitem {{ padding: 4px 10px; min-width: 96px; border-radius: {t['menu.item_r']}px;
+  border: 1px solid transparent; }}
 .xl-prev-mitem.hover {{ background-color: {t['menu.main_hover']};
   background-image: linear-gradient(to bottom, {t['menu.main_hover_top']}, {t['menu.main_hover_bottom']});
-  box-shadow: {t['menu.main_hover_ring']}; }}
+  box-shadow: {t['menu.main_hover_ring']}; border-bottom-color: {t['menu.main_hover_line']}; }}
 .xl-prev-mitem.hover label, label.xl-prev-mitem.hover {{ color: {t['menu.main_hover_fg']}; }}
 .xl-prev-mitem.selected {{ color: {t['menu.category_fg']}; background-color: {t['menu.category']};
   background-image: linear-gradient(to bottom, {t['menu.category_top']}, {t['menu.category_bottom']});
-  box-shadow: {t['menu.category_ring']}; }}
+  box-shadow: {t['menu.category_ring']}; border-bottom-color: {t['menu.category_line']}; }}
 .xl-prev-mitem.selected label, label.xl-prev-mitem.selected {{ color: {t['menu.category_fg']}; }}
 button.xl-prev-pb {{ min-height: {max(14, int(t['panel.height']) - 14)}px; padding: 0 {t[pb + 'padding']}px; margin-right: {t[pb + 'spacing']}px;
   border: 1px solid {t[pb + 'border']}; border-radius: {t['panel.r']}px;
   background-color: {t[pb + 'color']};
   background-image: linear-gradient(to bottom, {t[pb + 'color_top']}, {t[pb + 'color_bottom']});
-  box-shadow: none; }}
+  border-bottom-color: {t['panel.pb_line']}; box-shadow: {t['panel.pb_glow']}; }}
 button.xl-prev-pb:hover {{ border-color: {t[pb + 'hover_border']}; background-color: {t[pb + 'hover_color']};
-  background-image: linear-gradient(to bottom, {t[pb + 'hover_top']}, {t[pb + 'hover_bottom']}); }}
+  background-image: linear-gradient(to bottom, {t[pb + 'hover_top']}, {t[pb + 'hover_bottom']});
+  border-bottom-color: {t['panel.pb_hover_line']}; box-shadow: {t['panel.pb_hover_glow']}; }}
 button.xl-prev-pb.focused {{ border-color: {t[pb + 'selected_border']}; background-color: {t[pb + 'selected_color']};
   background-image: linear-gradient(to bottom, {t[pb + 'selected_top']}, {t[pb + 'selected_bottom']});
   box-shadow: {marker}; }}

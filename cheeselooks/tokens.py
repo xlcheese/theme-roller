@@ -104,8 +104,7 @@ def _add_widgets(tokens: dict[str, str], prefix: str, style: sty.Style,
                 # on the accent itself, the theme's text-on-accent; otherwise
                 # whichever of text / text-on-accent reads better on this face
                 wt[base + out + "fg"] = (palette["accent_fg"] if v == palette["accent"] else
-                                         max((palette["text"], palette["accent_fg"]),
-                                             key=lambda c: pal.contrast(c, v)))
+                                         pal.text_on(v, palette["text"], palette["accent_fg"]))
     for k, v in wt.items():
         tokens[prefix + k] = v
 
@@ -120,9 +119,15 @@ def _add_face_gradients(t: dict[str, str], style: sty.Style) -> None:
         # Gargantuan buttons crashed the preview: "not a hex color: '1'", xl_cheese)
         if (base + "_bottom" in t and not key.endswith("_rgb")
                 and str(t[key]).startswith("#") and str(t[base + "_bottom"]).startswith("#")):
+            if style.gradient_shape == "inverted" and base.startswith("w.tab."):
+                # a tab sits on its page: no dark bottom edge (xl_cheese), as the title bar
+                t[base + "_grad"] = pal.stops_css(pal.inverted_run(t[key], t[base + "_bottom"],
+                                                                   style.inverted_edge, style.inverted_glow))
+                continue
             t[base + "_grad"] = pal.gradient_css(t[key], t[base + "_bottom"],
                                                  style.gradient_shape, style.split_step,
-                                                 style.glass_return)
+                                                 style.glass_return, style.inverted_edge,
+                                                 style.inverted_glow, style.inverted_shade)
 
 
 def _sidebar_colors(style: sty.Style, theme: dict[str, str]) -> tuple[dict[str, str], tuple[str, str]]:
@@ -140,7 +145,7 @@ def _sidebar_colors(style: sty.Style, theme: dict[str, str]) -> tuple[dict[str, 
         if spec.get(fg_key):
             fgs.append(sty._resolve_color(spec[fg_key], theme))
         elif spec.get(face_key) and theme[token] != theme["accent"]:
-            fgs.append(max((theme["text"], theme["accent_fg"]), key=lambda c: pal.contrast(c, theme[token])))
+            fgs.append(pal.text_on(theme[token], theme["text"], theme["accent_fg"]))
         else:
             fgs.append(default_fg)
     return theme, (fgs[0], fgs[1])
@@ -193,6 +198,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
 
     # --- meta
     t["theme_name"] = THEME_NAME
+    t["theme_comment"] = f"A Linux Mint theme you style yourself (style: {style.name})"
     t["style_name"] = style.name
     t["is_dark"] = "true" if pal.is_dark(theme) else "false"
 
@@ -276,11 +282,20 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     # the focused window's label: one step heavier, so it still stands out
     t["panel.label_weight_focus"] = {"bold": "bold", "regular": "bold", "light": "normal"}[p["label_weight"]]
     t["panel.opacity"] = f"{p['panel_opacity'] / 100:g}"
+    t["panel_shape.css"] = _panel_shape_css(t, style.panel)
+    t["panel_buttons_shape.css"] = _invert_panel_buttons(t, style.panel)
     t["panel_marker.css"] = panelmarker.css(t)
 
     # Cinnamon menus use the shell menu colors under the same names, so a
     # style's "menu_hover" means the right thing in GTK and in Cinnamon.
     mcolors = dict(pcolors, menu_bg=pcolors["shell_menu_bg"], menu_hover=pcolors["shell_menu_hover"])
+    if style.panel.get("menu_bg"):
+        # [panel] menu_bg: the Cinnamon menus' background; what's worked out
+        # from it (hover, favorites column) keeps its step from it
+        old, new = mcolors["menu_bg"], sty._resolve_color(style.panel["menu_bg"], mcolors)
+        for k in ("menu_hover", "fav_bg", "fav_hover"):
+            mcolors[k] = _shift(mcolors[k], old, new)
+        mcolors["menu_bg"] = mcolors["shell_menu_bg"] = new
     _add_colors(t, "menu.", mcolors)
     _add_gradients(t, "menu.", mcolors, m_grad / 100)
     _add_widgets(t, "menu.", style, mcolors, depth, m_grad / 100)
@@ -292,7 +307,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     t["menu.category"] = cat
     t["menu.category_top"], t["menu.category_bottom"] = pal.gradient(cat, m_grad / 100)
     t["menu.category_fg"] = (mcolors["accent_fg"] if cat == mcolors["accent"] else
-                             max((mcolors["text"], mcolors["accent_fg"]), key=lambda c: pal.contrast(c, cat)))
+                             pal.text_on(cat, mcolors["text"], mcolors["accent_fg"]))
     # the main menu's hover: [panel] menu_hover / menu_hover_fg, else a step
     # toward the text (the favorites column steps from its own background)
     if style.panel.get("menu_hover"):
@@ -307,7 +322,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
         mh_fg = sty._resolve_color(style.panel["menu_hover_fg"], mcolors)
     elif style.panel.get("menu_hover"):
         mh_fg = (mcolors["accent_fg"] if mh == mcolors["accent"] else
-                 max((mcolors["text"], mcolors["accent_fg"]), key=lambda c: pal.contrast(c, mh)))
+                 pal.text_on(mh, mcolors["text"], mcolors["accent_fg"]))
     else:
         mh_fg = mcolors["text"]
     t["menu.main_hover"], t["menu.main_hover_fg"], t["menu.fav_main_hover"] = mh, mh_fg, fav_h
@@ -318,9 +333,10 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     side_bg = pal.mix(mcolors["menu_bg"], mcolors["text"], 0.123)
     side_h = (fav_h if style.panel.get("menu_fav_hover") else _shift(mh, mcolors["menu_bg"], side_bg))
     t["menu.sidebar_bg"], t["menu.side_hover"] = side_bg, side_h
+    t["menu.side_hover_top"] = side_h
     t["menu.side_hover_bottom"] = pal.gradient(side_h, m_grad / 100)[1]
     t["menu.side_hover_fg"] = (mh_fg if not style.panel.get("menu_fav_hover") else
-                               max((mcolors["text"], mcolors["accent_fg"]), key=lambda c: pal.contrast(c, side_h)))
+                               pal.text_on(side_h, mcolors["text"], mcolors["accent_fg"]))
     # the favorites' hover only shades downward: on their short square buttons a
     # lightened top washed out (xl-Classic Dark), so the top is the hover itself
     t["menu.fav_main_hover_top"] = fav_h
@@ -332,6 +348,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
         css = sty.edge_css(edges[ename], mcolors, depth, None, surface, style.adapt_strength)
         t[f"menu.{name}_ring"] = sty.ring_css(css)[2]
     t["menu.fav_hover_ring"] = t["menu.side_hover_ring"] = t["menu.main_hover_ring"]
+    t["menu_hover_shape.css"] = _invert_menu_hovers(t, style.panel, ctl)
     # [panel] menu_see_through: the main menu's hovers and selected category as
     # see-through as the menu (Menu opacity), so the desktop shows through them too
     # (each as the most see-through tint that looks the same on the menu)
@@ -438,6 +455,9 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     t["style.gradient_shape"] = style.gradient_shape
     t["style.split_step"] = str(style.split_step)
     t["style.glass_return"] = str(style.glass_return)
+    t["style.inverted_edge"] = str(style.inverted_edge)
+    t["style.inverted_glow"] = str(style.inverted_glow)
+    t["style.inverted_shade"] = str(style.inverted_shade)
     t.update(titlebuttons.tokens(t))
 
     # --- Terminal
@@ -693,23 +713,148 @@ def _title_button_colors(t: dict[str, str], style: sty.Style, theme: dict[str, s
         t["tbtn.close_pressed"] = pal.darker(c, 0.12)
 
 
+def _panel_shape_css(t: dict[str, str], panel: dict) -> str:
+    """The panel bar in the style's [panel] gradient_shape. "inverted" can't be
+    four stops in Cinnamon (St draws two colours, and one shadow), so it's
+    approximated (xl_cheese picked it from simulations): a soft glow fading
+    down from the top edge (the shadow, as deep as inverted_edge, as bright as
+    inverted_glow), the two-colour gradient turned over, and a 1px line along
+    the bottom at half of inverted_shade. Top and bottom panels; side panels
+    keep the smooth gradient."""
+    # what the settings app's drawn panel uses, the same either way
+    t["panel.bar_top"], t["panel.bar_bottom"] = t["panel.panel_top"], t["panel.panel_bottom"]
+    t["panel.bar_shadow"], t["panel.bar_line"] = "none", "transparent"
+    if panel.get("gradient_shape", "smooth") != "inverted":
+        return "/* panel bar: smooth */"
+    edge, glow, shade = (float(panel.get(k, v)) for k, v in pal.INVERTED_DEFAULTS.items())
+    op = float(t["panel.opacity"])
+    top, bottom = t["panel.panel_top"], t["panel.panel_bottom"]
+    b = max(2, round(edge * int(t["panel.height"])))       # the glow's depth in px
+    lift = b + b // 2                                       # as panelmarker's glow, from the top
+    glow_c = pal.rgba(pal.lighter(top, glow), op)
+    line = pal.rgba(pal.darker(bottom, shade / 2), op)
+    t["panel.bar_top"], t["panel.bar_bottom"] = bottom, top
+    t["panel.bar_shadow"] = f"inset 0 {lift}px {b}px -{b}px {glow_c}"
+    t["panel.bar_line"] = line
+    return ("/* panel bar: inverted (a soft top glow, the gradient turned over, a 1px bottom line) */\n"
+            ".panel-top, .panel-bottom {\n"
+            f"  background-gradient-start: rgba({pal.rgb_triplet(bottom)}, {op:g});\n"
+            f"  background-gradient-end: rgba({pal.rgb_triplet(top)}, {op:g});\n"
+            f"  border-bottom: 1px solid {line};\n"
+            f"  box-shadow: inset 0 {lift}px {b}px -{b}px {glow_c}; }}\n"
+            # a bottom panel's dividing line toward the windows, which the shadow drew
+            f".panel-bottom {{ border-top: 1px solid {pal.rgba(t['panel.border'], 0.8)}; }}")
+
+
+def _invert_panel_buttons(t: dict[str, str], panel: dict) -> str:
+    """Panel buttons drawn as the inverted panel bar (xl_cheese: "exactly the
+    same as the panel"): each face's two colours turned over, a soft glow from
+    the top edge as its one shadow (in place of the style's edge layers: St
+    has room for one), and a 1px bottom border at half of inverted_shade. The
+    focused window's marker still takes the shadow when the style has one.
+    Changes the panel_button tokens; returns the bottom border rules."""
+    w = "panel.w.panel_button."
+    t["panel.pb_glow"] = t["panel.pb_hover_glow"] = "none"           # the settings app's drawn panel
+    t["panel.pb_line"], t["panel.pb_hover_line"] = t[w + "border"], t[w + "hover_border"]
+    if panel.get("gradient_shape", "smooth") != "inverted":
+        return "/* panel buttons: as the style draws them */"
+    edge, glow, shade = (float(panel.get(k, v)) for k, v in pal.INVERTED_DEFAULTS.items())
+    w = "panel.w.panel_button."
+    b = max(2, round(edge * int(t["panel.height"])))
+    lift = b + b // 2
+    for state in ("color", "hover", "selected"):
+        top, bottom = t[f"{w}{state}_top"], t[f"{w}{state}_bottom"]
+        t[f"{w}{state}_top"], t[f"{w}{state}_bottom"] = bottom, top
+        glow_shadow = f"inset 0 {lift}px {b}px -{b}px {pal.lighter(top, glow)}"
+        if state == "color":
+            t[f"{w}st_shadow"] = t[f"{w}focus_st_shadow"] = glow_shadow
+        elif state == "hover":
+            t[f"{w}hover_st_shadow"] = glow_shadow
+    line = pal.darker(t[f"{w}color_top"], shade / 2)          # the face's darker colour, now on top
+    hover_line = pal.darker(t[f"{w}hover_top"], shade / 2)
+    t["panel.pb_glow"], t["panel.pb_hover_glow"] = t[w + "st_shadow"], t[w + "hover_st_shadow"]
+    t["panel.pb_line"], t["panel.pb_hover_line"] = line, hover_line
+    raised = (".window-list-item-box, .window-list-item-box:running, .window-list-item-box:active,\n"
+              ".window-list-item-box:checked, .window-list-item-box:focus,\n"
+              ".grouped-window-list-item-box:active, .grouped-window-list-item-box:checked,\n"
+              ".grouped-window-list-item-box:focus")
+    hovered = (".window-list-item-box:hover, .window-list-item-box:groupFocus,\n"
+               ".grouped-window-list-item-box:hover, .applet-box:hover")
+    return ("/* panel buttons: inverted, as the panel bar (a soft top glow, the gradient\n"
+            "   turned over, a 1px bottom line) */\n"
+            f"{raised} {{ border-bottom-color: {line}; }}\n"
+            f"{hovered} {{ border-bottom-color: {hover_line}; }}")
+
+
+def _invert_menu_hovers(t: dict[str, str], panel: dict, item_h: int) -> str:
+    """[panel] menu_hover_shape = "inverted": the main menu's hovered items
+    (apps, categories, favorites) as the inverted panel bar (xl_cheese): the
+    hover's two colours turned over, a soft glow from the top edge as the
+    item's shadow (unless menu_hover_edge already draws a line there: St has
+    room for one), and a 1px bottom border at half of inverted_shade (the
+    items have a clear 1px border already, so nothing moves). Changes the menu
+    hover tokens; returns the bottom border rule."""
+    t["menu.main_hover_line"] = t["menu.category_line"] = "transparent"   # the settings app's drawn menu
+    if panel.get("menu_hover_shape", "smooth") != "inverted":
+        return "/* main menu hovers: smooth */"
+    edge, glow, shade = (float(panel.get(k, v)) for k, v in pal.INVERTED_DEFAULTS.items())
+    b = max(2, round(edge * item_h))
+    lift = b + b // 2
+    lines = {}
+    # each face: its colours turned over, its glow (unless its edge line is set), its bottom line
+    for name, ring, edge_key in (("main_hover", "main_hover_ring", "menu_hover_edge"),
+                                 ("fav_main_hover", "fav_hover_ring", "menu_hover_edge"),
+                                 ("side_hover", "side_hover_ring", "menu_hover_edge"),
+                                 ("category", "category_ring", "menu_category_edge")):
+        top, bottom = t[f"menu.{name}_top"], t[f"menu.{name}_bottom"]
+        t[f"menu.{name}_top"], t[f"menu.{name}_bottom"] = bottom, top
+        lightest, darkest = max(top, bottom, key=pal.luminance), min(top, bottom, key=pal.luminance)
+        if panel.get(edge_key, "flat") == "flat":
+            t[f"menu.{ring}"] = f"inset 0 {lift}px {b}px -{b}px {pal.lighter(lightest, glow)}"
+        lines[name] = pal.darker(darkest, shade / 2)
+    t["menu.main_hover_line"], t["menu.category_line"] = lines["main_hover"], lines["category"]
+    return ("/* main menu hovers and the selected category: inverted, as the panel bar */\n"
+            ".menu-application-button-selected, .menu-category-button:hover,\n"
+            ".appmenu-category-button:hover, .appmenu-application-button-selected "
+            f"{{ border-bottom-color: {lines['main_hover']}; }}\n"
+            f".menu-favorites-button:hover {{ border-bottom-color: {lines['fav_main_hover']}; }}\n"
+            f".appmenu-sidebar-button:hover {{ border-bottom-color: {lines['side_hover']}; }}\n"
+            ".menu-category-button-selected, .menu-category-button-selected:hover,\n"
+            ".appmenu-category-button-selected, .appmenu-category-button-selected:hover "
+            f"{{ border-bottom-color: {lines['category']}; }}")
+
+
 def _title_gradient(t: dict[str, str], style: sty.Style) -> None:
     """The focused title bar's gradient in the style's [title_bar] shape (smooth
     by default), as CSS for header bars and draw ops for Muffin's title bars."""
     tb = style.title_bar
     shape = (tb.get("gradient_shape", "smooth"), float(tb.get("split_step", 0.4)),
-             float(tb.get("glass_return", 0.4)))
+             float(tb.get("glass_return", 0.4)),
+             *(float(tb.get(k, v)) for k, v in pal.INVERTED_DEFAULTS.items()))
     top, bottom = t["wb.title_top"], t["wb.title_bottom"]
-    t["wb.title_grad"] = pal.gradient_css(top, bottom, *shape)
-    stops = pal.gradient_stops(top, bottom, *shape)
+    if shape[0] == "inverted" and top != bottom:
+        # one run, as the panel (xl_cheese): the bright top edge fades into a
+        # dip, and the dip climbs all the way to the toolbar / menu bar colour,
+        # so a header bar blends into what's under it. The dip is as far below
+        # that colour as the title bar's top colour is above it (Title bar
+        # gradient sets the strength); no dark bottom edge.
+        stops = pal.inverted_run(top, bottom, shape[3], shape[4])
+        t["wb.title_grad"] = pal.stops_css(stops)
+    else:
+        t["wb.title_grad"] = pal.gradient_css(top, bottom, *shape)
+        stops = pal.gradient_stops(top, bottom, *shape)
 
     def grad(y: str, h: str, a: str, b: str) -> str:
         return (f'<gradient type="vertical" x="0" y="{y}" width="width" height="{h}">'
                 f'<color value="{a}"/><color value="{b}"/></gradient>')
-    if len(stops) == 4:
-        # metacity gradients have evenly spaced colours, so a step is two gradients
-        t["wb.ops.titlebar_focused"] = (grad("0", "height/2", stops[0][1], stops[1][1]) + "\n\t"
-                                        + grad("height/2", "height-height/2", stops[2][1], stops[3][1]))
+    if len(stops) > 2:
+        # metacity gradients have evenly spaced colours, so each stretch between
+        # two stops is a gradient of its own (a step: two stops at one place)
+        def at(o: float) -> str:
+            return "0" if o == 0 else "height" if o == 1 else f"height*{round(o * 100)}/100"
+        parts = [grad(at(a), f"{at(b)}-{at(a)}" if a else at(b), ca, cb)
+                 for (a, ca), (b, cb) in zip(stops, stops[1:]) if b > a]
+        t["wb.ops.titlebar_focused"] = "\n\t".join(parts)
     else:
         t["wb.ops.titlebar_focused"] = grad("0", "height", top, bottom)
 

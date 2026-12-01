@@ -15,15 +15,11 @@
       "name": "xl-Sa"
     },
     "panel": {
-      "separate_colors": true,
-      "accent": "#FF7969",
-      "bg": "#F1E9E6",
-      "text": "#1B4661",
       "panel_opacity": 86,
       "notification_opacity": 92,
       "panel_height": 36,
       "panel_shape": {
-        "roundness": 47
+        "roundness": 27
       },
       "menu_shape": {
         "follow_global": false,

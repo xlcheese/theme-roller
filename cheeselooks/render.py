@@ -56,6 +56,10 @@ FUNCTIONS = {
     "mix": lambda a, b, t: pal.mix(_color(a), _color(b), _number(t)),
     "lighter": lambda c, t: pal.lighter(_color(c), _number(t)),
     "darker": lambda c, t: pal.darker(_color(c), _number(t)),
+    # spin(color, degrees): the hue turned, lightness kept (a second accent)
+    "spin": lambda c, d: pal.spin(_color(c), _number(d)),
+    # saturate(color, amount): more vivid (0-1 toward the most vivid), or toward grey (negative)
+    "saturate": lambda c, t: pal.saturate(_color(c), _number(t)),
     "lift": None,   # needs the palette: see _lift
 }
 # lift() on dark palettes moves toward the text colour this much of the way,

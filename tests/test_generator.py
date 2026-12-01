@@ -1045,6 +1045,206 @@ class RenderAndInstallTests(unittest.TestCase):
         self.assertIn("corner-close-g123", tok["wb.ops.close_prelight"])
         self.assertNotIn("-g1", tok["wb.ops.close_focused"])
 
+    def test_inverted_gradient(self):
+        """inverted (xl_cheese's panel bar, lit from below): a bright top edge,
+        a dip to the bottom colour, a climb back to the top colour and a dark
+        bottom edge; inverted_edge sets the depth, glow and shade the edges."""
+        stops = palette.gradient_stops("#EEEEEE", "#BBBBBB", "inverted", edge=0.15, glow=0.6, shade=0.35)
+        self.assertEqual([o for o, _c in stops], [0.0, 0.15, 0.85, 1.0])
+        self.assertEqual(stops[1][1], "#BBBBBB")
+        self.assertEqual(stops[2][1], "#EEEEEE")
+        self.assertGreater(palette.luminance(stops[0][1]), palette.luminance("#EEEEEE"))
+        self.assertLess(palette.luminance(stops[3][1]), palette.luminance("#BBBBBB"))
+        # in a style sheet, buttons and the title bar
+        d = Path(tempfile.mkdtemp())
+        (d / "style.toml").write_text('name = "Inv"\ngradient_shape = "inverted"\ninverted_edge = 0.15\n'
+                                      '[title_bar]\ngradient_shape = "inverted"\n')
+        st = styles.load(d)
+        self.assertEqual(st.inverted_edge, 0.15)
+        t = tokens.build(defaults(), st)
+        self.assertIn(" 15%", t["button_grad"])
+        # tabs sit on their page: no dark bottom edge, the climb ends on the tab's own colour
+        self.assertTrue(t["w.tab.hover_grad"].endswith(f"{t['w.tab.hover_bottom']})"))
+        self.assertEqual(t["w.tab.hover_grad"].count("%"), 1)
+        self.assertIn("height*10/100", t["wb.ops.titlebar_focused"])      # the glow ends at 10%, then one climb
+        self.assertEqual(t["wb.ops.titlebar_focused"].count("<gradient"), 2)
+        # checked like glass's settings
+        errs, warns = styles.check({"name": "X", "inverted_edge": 0.8})
+        self.assertTrue(any("inverted_edge" in e for e in errs))
+        errs, warns = styles.check({"name": "X", "inverted_glow": 0.5})
+        self.assertTrue(any("only matters" in w for w in warns))
+
+    def test_inverted_panel_and_title_bar(self):
+        """[panel] inverted, approximated for Cinnamon: the gradient turned
+        over, a soft glow from the top edge, a 1px bottom line; side panels
+        stay smooth. [title_bar] inverted ends on the toolbar colour."""
+        d = Path(tempfile.mkdtemp())
+        (d / "style.toml").write_text('name = "Inv"\n[panel]\ngradient_shape = "inverted"\n'
+                                      'inverted_edge = 0.15\n[title_bar]\ngradient_shape = "inverted"\n')
+        self.assertEqual(styles.check({"name": "Inv", "panel": {"gradient_shape": "inverted"}}), ([], []))
+        s = defaults()
+        s["window_borders"]["title_gradient"] = 30
+        t = tokens.build(s, styles.load(d))
+        css = t["panel_shape.css"]
+        self.assertIn(f"background-gradient-start: rgba({palette.rgb_triplet(t['panel.panel_bottom'])}", css)
+        self.assertIn(f"background-gradient-end: rgba({palette.rgb_triplet(t['panel.panel_top'])}", css)
+        self.assertIn("border-bottom: 1px solid", css)
+        self.assertIn("box-shadow: inset 0 ", css)
+        self.assertNotIn("panel-left", css)
+        # the settings app's drawn panel gets the same pieces
+        self.assertEqual((t["panel.bar_top"], t["panel.bar_bottom"]), (t["panel.panel_bottom"], t["panel.panel_top"]))
+        self.assertTrue(t["panel.bar_shadow"].startswith("inset 0 "))
+        self.assertTrue(t["panel.pb_glow"].startswith("inset 0 "))
+        self.assertTrue(t["wb.title_grad"].endswith(f"{t['wb.title_bottom']})"))        # blends into the toolbar
+        self.assertEqual(t["wb.title_grad"].count("%"), 1)                  # glow, dip, climb: one run
+        self.assertEqual(t["wb.ops.titlebar_focused"].count("<gradient"), 2)
+        plain = tokens.build(s, styles.Style(name="Fixture", path=None))
+        self.assertEqual(plain["panel_shape.css"], "/* panel bar: smooth */")
+        # panel buttons the same way: colours turned over, the glow as their shadow, a bottom line
+        w = "panel.w.panel_button."
+        self.assertEqual((t[w + "color_top"], t[w + "color_bottom"]), (plain[w + "color_bottom"], plain[w + "color_top"]))
+        self.assertTrue(t[w + "st_shadow"].startswith("inset 0 ") and "-" in t[w + "st_shadow"])
+        self.assertIn("border-bottom-color", t["panel_buttons_shape.css"])
+        self.assertNotIn("border-bottom-color", plain["panel_buttons_shape.css"])
+        errs, _w = styles.check({"name": "X", "panel": {"gradient_shape": "glass"}})
+        self.assertTrue(errs)
+
+    def test_inverted_main_menu_hovers(self):
+        """[panel] menu_hover_shape = "inverted": the main menu's hovered items
+        as the panel bar (turned over, a top glow, a bottom line); a hover
+        edge keeps its line instead of the glow."""
+        st = styles.Style(name="Fixture", path=None, panel={"menu_hover_shape": "inverted"})
+        plain = tokens.build(defaults(), styles.Style(name="Fixture", path=None))
+        t = tokens.build(defaults(), st)
+        self.assertEqual((t["menu.main_hover_top"], t["menu.main_hover_bottom"]),
+                         (plain["menu.main_hover_bottom"], plain["menu.main_hover_top"]))
+        self.assertTrue(t["menu.main_hover_ring"].startswith("inset 0 "))
+        self.assertIn("border-bottom-color", t["menu_hover_shape.css"])
+        # the selected category and the favorites (both layouts) too
+        for name in ("category", "fav_main_hover", "side_hover"):
+            self.assertEqual((t[f"menu.{name}_top"], t[f"menu.{name}_bottom"]),
+                             (plain[f"menu.{name}_bottom"], plain[f"menu.{name}_top"]), name)
+        for sel in (".menu-category-button-selected", ".menu-favorites-button:hover", ".appmenu-sidebar-button:hover"):
+            self.assertIn(sel, t["menu_hover_shape.css"])
+        self.assertEqual(plain["menu_hover_shape.css"], "/* main menu hovers: smooth */")
+        edged = tokens.build(defaults(), styles.Style(name="Fixture", path=None,
+                             panel={"menu_hover_shape": "inverted", "menu_hover_edge": "focus"}))
+        self.assertIn("1px", edged["menu.main_hover_ring"])                   # the line, not the glow
+        self.assertEqual(styles.check({"name": "X", "panel": {"menu_hover_shape": "inverted"}}), ([], []))
+
+    def test_spin(self):
+        """spin(color, degrees): the hue turned, how light it looks kept (OKLCH),
+        a full turn back where it started; usable in any style expression."""
+        from cheeselooks.palette import _oklab
+        acc = "#FA8562"
+        self.assertEqual(palette.spin(acc, 0), acc)
+        self.assertEqual(palette.spin(acc, 360), acc)
+        self.assertEqual(palette.spin(acc, -90), palette.spin(acc, 270))
+        opposite = palette.spin(acc, 180)
+        self.assertNotEqual(opposite, acc)
+        self.assertAlmostEqual(_oklab(opposite)[0], _oklab(acc)[0], places=2)
+        for c in ("#3366CC", "#B0DA88", "#1F9EDE", "#FFFF00"):             # every hue, in gamut
+            for d in range(0, 360, 15):
+                self.assertTrue(palette.is_hex(palette.spin(c, d)))
+        self.assertTrue(palette.is_hex(render.evaluate("mix(bg, spin(accent, 180), 0.2)",
+                                                       palette.derive(acc, "#F5F5F5", "#303030"))))
+        errs, _w = styles.check({"name": "X", "panel": {"menu_category": "spin(accent, 120)"}})
+        self.assertEqual(errs, [])
+
+    def test_saturate(self):
+        """saturate(color, amount): toward the most vivid at the same hue and
+        lightness (0-1), toward grey when negative; with spin and lighter,
+        xl_cheese's teal #498588 becomes their coral #FF7969."""
+        import math
+        from cheeselooks.palette import _oklab
+        teal = "#498588"
+        chroma = lambda c: math.hypot(*_oklab(c)[1:])                      # noqa: E731
+        self.assertEqual(palette.saturate(teal, 0), teal)
+        self.assertGreater(chroma(palette.saturate(teal, 0.5)), chroma(teal))
+        self.assertLess(chroma(palette.saturate(teal, -0.5)), chroma(teal))
+        self.assertLess(chroma(palette.saturate(teal, -1)), 0.002)             # grey
+        self.assertAlmostEqual(_oklab(palette.saturate(teal, 1))[0], _oklab(teal)[0], places=2)
+        self.assertEqual(palette.saturate("#808080", 1), "#808080")            # no hue to strengthen
+        coral = render.evaluate("saturate(lighter(spin(accent, 189), 0.35), 0.98)",
+                                palette.derive(teal, "#F5F5F5", "#303030"))
+        self.assertLess(math.dist(_oklab(coral), _oklab("#FF7969")), 0.01)
+        errs, _w = styles.check({"name": "X", "panel": {"menu_category": "saturate(accent, 0.4)"}})
+        self.assertEqual(errs, [])
+
+    def test_text_on_worked_out_faces(self):
+        """Text on a face a style works out: light on a vivid face that still
+        reads (xl_cheese's coral from spin/saturate got dark text), the better
+        contrast on greys and pale faces (white on a light grey doesn't read)."""
+        self.assertEqual(palette.text_on("#FF7969", "#303030", "#FFFFFF"), "#FFFFFF")
+        self.assertEqual(palette.text_on("#3366CC", "#303030", "#FFFFFF"), "#FFFFFF")
+        self.assertEqual(palette.text_on("#C0BDBA", "#303030", "#FFFFFF"), "#303030")   # a light grey
+        self.assertEqual(palette.text_on("#FFE9A8", "#303030", "#FFFFFF"), "#303030")   # pale
+        st = styles.Style(name="Fixture", path=None,
+                          panel={"menu_category": "saturate(lighter(spin(accent, 189), 0.35), 0.98)"})
+        s = defaults()
+        s["global"]["accent"] = "#498588"
+        self.assertEqual(tokens.build(s, st)["menu.category_fg"], "#FFFFFF")
+
+    def test_menu_backgrounds(self):
+        """[panel] menu_bg for Cinnamon's menus (the favorites column and hover
+        keep their step from it) and [palette] menu for apps' menus."""
+        plain = tokens.build(defaults(), styles.Style(name="Fixture", path=None))
+        st = styles.Style(name="Fixture", path=None, panel={"menu_bg": "#203040"}, palette={"menu": "#405060"})
+        t = tokens.build(defaults(), st)
+        self.assertEqual(t["menu.menu_bg"], "#203040")                       # Cinnamon menus
+        self.assertEqual(t["menu_bg"], "#405060")                            # apps' menus
+        step = [b - a for a, b in zip(palette.to_rgb(plain["menu.menu_bg"]), palette.to_rgb(plain["menu.fav_bg"]))]
+        self.assertEqual([b - a for a, b in zip(palette.to_rgb(t["menu.menu_bg"]), palette.to_rgb(t["menu.fav_bg"]))], step)
+        self.assertEqual(plain["menu_bg"], plain["base"])                    # default: as Mint-Y
+        errs, _w = styles.check({"name": "X", "panel": {"menu_bg": "darker(bg, 0.05)"},
+                                 "palette": {"menu": "lighter(base, 0.3)"}})
+        self.assertEqual(errs, [])
+
+    def test_cinnamon_scrollbar_override(self):
+        """Cinnamon's Themes settings can force a scrollbar width in your own
+        gtk.css, over any theme: the Details tab names it (xl_cheese)."""
+        from unittest import mock
+        from cheeselooks import app
+        d = Path(tempfile.mkdtemp())
+        with mock.patch.object(app.GLib, "get_user_config_dir", return_value=str(d)):
+            self.assertIsNone(app.cinnamon_scrollbar_width())                  # no file
+            (d / "gtk-3.0").mkdir()
+            css = d / "gtk-3.0" / "gtk.css"
+            css.write_text("window { color: red; }\n")
+            self.assertIsNone(app.cinnamon_scrollbar_width())                  # no override
+            css.write_text("window { color: red; }\n"
+                           "/***** scrollbar slider - cinnamon-settings-generated - do not edit *****/\n"
+                           "scrollbar slider {\n  min-width: 10px;\n  min-height: 10px;\n}\n")
+            self.assertEqual(app.cinnamon_scrollbar_width(), 10)
+            css.write_text("/* scrollbar slider { min-width: 12px; } */\n")
+            self.assertIsNone(app.cinnamon_scrollbar_width())                  # commented out
+
+    def test_reopens_on_unapplied_custom(self):
+        """Closed with Custom changes made after the last Apply: the app opens
+        on them (xl_cheese); applied since, or the same as the desktop: not."""
+        import os
+        from unittest import mock
+        from cheeselooks import app
+        d = Path(tempfile.mkdtemp())
+        applied_f, custom_f = d / "settings.json", d / "custom.json"
+        applied = defaults()
+        with mock.patch.object(paths, "settings_file", return_value=applied_f), \
+                mock.patch.object(themes, "custom_file", return_value=custom_f):
+            self.assertIsNone(app._unapplied_custom(applied))                 # no Custom yet
+            applied_f.write_text(json.dumps(applied))
+            changed = copy.deepcopy(applied)
+            changed["global"]["accent"] = "#123456"
+            themes.save_custom(changed, "xl-Cheeselooks")
+            os.utime(applied_f, (1, 1))                                       # applied long before
+            got = app._unapplied_custom(applied)
+            self.assertEqual(got["global"]["accent"], "#123456")
+            self.assertEqual(got["theme"], themes.CUSTOM)
+            os.utime(applied_f, None); os.utime(custom_f, (1, 1))              # applied after
+            self.assertIsNone(app._unapplied_custom(applied))
+            themes.save_custom(applied, "xl-Cheeselooks")                     # nothing new
+            os.utime(applied_f, (1, 1))
+            self.assertIsNone(app._unapplied_custom(applied))
+
     def test_old_button_style_names(self):
         s = defaults()
         s["window_borders"]["button_style"] = "theme"
@@ -1162,7 +1362,8 @@ class RenderAndInstallTests(unittest.TestCase):
         names = [n for n, _f, _b in themes.list_themes()]
         self.assertEqual(names, ["xl-Cheeselooks", "xl-Cheeselooks Dark", "xl-Classic", "xl-Classic Dark",   # xl_cheese's order
                                  "xl-Gummy", "xl-Gummy Dark", "Claude", "Claude Dark", "xl-Pigeon",
-                                 "xl-Cakewalk", "xl-Cakewalk Dark", "Minted", "Minted Dark", "xl-Sa",
+                                 "xl-Cakewalk", "xl-Cakewalk Dark", "xl-Bottoms Up", "xl-Bottoms Up Dark",
+                                 "Minted", "Minted Dark", "xl-Sa", "xl-Sa Cozy",
                                  "xl-Vintage", "xl-Organ Harvest"])
         claude = themes.load("Claude")
         self.assertEqual((claude["theme"], claude["style"]["name"], claude["global"]["accent"]),
@@ -2291,12 +2492,30 @@ class RenderAndInstallTests(unittest.TestCase):
             data = settings.from_dict({"icons": {"enabled": True, "style": old}})
             self.assertEqual(data["icons"]["style"], new)
 
+    def test_theme_suggests_its_folder_style(self):
+        """Until you pick a folder style, a theme suggests its own (xl_cheese: a
+        new user picking xl-Sa finds Yaru, in xl-Sa's colours, on the Icons
+        tab); once you pick one it's yours. The switch is always yours. Folder
+        icons already on from before: treated as chosen, nothing changes."""
+        new = settings.from_dict({})
+        self.assertFalse(new["icons"]["style_chosen"])
+        sa = settings.keep_per_user(themes.load("xl-Sa"), new)
+        self.assertEqual((sa["icons"]["enabled"], sa["icons"]["style"], sa["icons"]["folder_color"]),
+                         (False, "yaru", "#FF7969"))
+        self.assertEqual(settings.keep_per_user(themes.load("xl-Bottoms Up"), sa)["icons"]["style"], "breeze")
+        self.assertEqual(settings.keep_per_user(themes.load("Claude"), sa)["icons"]["style"],
+                         themes.load("Claude")["icons"]["style"])          # a theme without one: the default
+        sa["icons"].update(style="mint-y", style_chosen=True)
+        self.assertEqual(settings.keep_per_user(themes.load("xl-Bottoms Up"), sa)["icons"]["style"], "mint-y")
+        before = settings.from_dict({"icons": {"enabled": True, "style": "breeze"}})
+        self.assertTrue(before["icons"]["style_chosen"])
+
     def test_icons_survive_a_theme_pick_and_apply(self):
         """xl_cheese, 20 Nov: Icons on, pick Claude Dark, Apply: the switch and
         folder style stay; flipping either afterwards needs an Apply."""
         from cheeselooks import app
         mine = defaults()
-        mine["icons"].update(enabled=True, style="breeze")
+        mine["icons"].update(enabled=True, style="breeze", style_chosen=True)  # picked on the Icons tab
         picked = settings.keep_per_user(themes.load("Claude Dark"), mine)      # as the theme list does
         self.assertEqual((picked["icons"]["enabled"], picked["icons"]["style"]), (True, "breeze"))
         self.assertTrue(app._needs_apply(picked, mine))

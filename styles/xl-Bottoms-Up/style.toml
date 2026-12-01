@@ -1,0 +1,92 @@
+# xl-Bottoms Up: faces lit from below (the inverted gradient) on buttons, the
+# title bar, the panel and its menu; boxed tabs, an accent scrollbar.
+#
+# Alpha values are written for Depth 50. alpha_dark is used on dark themes.
+
+name = "xl-Bottoms-Up"
+author = "Wesley Hayslip"
+description = "Faces lit from below: a bright top edge, a dip and a long climb, on buttons, the title bar and the panel."
+
+spin_gap = 5
+adapt_strength = 0.6
+
+gradient_shape = "inverted"
+inverted_edge  = 0.12   # how far each edge reaches in (0-0.5): 0.10 shallow, 0.15 deep
+inverted_glow  = 0.3    # how bright the top edge is (0 = the top color, 1 = white)
+inverted_shade = 0.03   # how dark the bottom edge is (0 = the bottom color, 1 = black)
+
+[defaults]
+roundness = 40
+gradient = 30
+depth = 50
+
+[edges.raised]
+border    = "border_strong"
+left      = { x = 1, blur = 2, color = "white", alpha = 0.7, alpha_dark = 0.07 }
+right     = { x = 1, blur = 2, color = "white", alpha = 0.7, alpha_dark = 0.07 }
+recess = { color = "black", alpha = 0.08, light = "white", light_alpha = 0.35, light_alpha_dark = 0.1 }
+
+[edges.raised_hover]
+border    = "border_hover"
+left      = { x = 1, blur = 2, color = "white", alpha = 0.07, alpha_dark = 0.07 }
+right     = { x = 1, blur = 2, color = "white", alpha = 0.07, alpha_dark = 0.07 }
+recess = { color = "black", alpha = 0.10, light = "white", light_alpha = 0.35, light_alpha_dark = 0.1 }
+
+[edges.linked_hover]
+border    = "darker(border_hover, 0.04)"
+left      = { x = 1, blur = 3, color = "white", alpha = 0.50, alpha_dark = 0.17 }
+right     = { x = 1, blur = 3, color = "black", alpha = 0.03 }
+
+[edges.sunken]
+border = "border_strong"
+inner  = { y = 1, blur = 2, color = "black", alpha = 0.10, alpha_dark = 0.30 }
+recess = { color = "black", alpha = 0.08, light = "white", light_alpha = 0.35, light_alpha_dark = 0.1 }
+
+[edges.focus]
+border = "accent"
+ring   = { width = 1, color = "accent", alpha = 0.5 }
+inner  = { y = 1, blur = 2, color = "black", alpha = 0.10, alpha_dark = 0.30 }
+
+[edges.flat]
+border = "none"
+
+[edges.accent_line]
+border = "darker(bg, 0.15)"
+
+[edges.panel_accent_line]
+border = "darker(bg, 0.23)"
+
+[widgets]
+button         = { edge = "raised", hover_edge = "raised_hover", pressed_edge = "sunken", color = "darker(button, 0.02)", hover_color = "lift(button, 0.85)" }
+linked         = { like = "button", hover_edge = "linked_hover", hover_color = "lift(button_hover, 0.7)" }
+suggested      = { like = "button", border = "accent_press", hover_color = "accent_hover" }
+toolbar_button = { edge = "flat", hover_edge = "raised", pressed_edge = "sunken", hover_color = "lift(header, 0.7)" }
+title_button   = { like = "toolbar_button" }
+close_button   = { like = "title_button", hover_color = "accent" }
+entry          = { edge = "sunken", focus_edge = "focus" }
+combo          = { like = "button" }
+tab            = { tab_kind = "boxed", active_marker = "none", hover_color = "bg" }
+menu_item      = { hover_edge = "accent_line" }
+menubar_item   = { hover_edge = "flat"}
+panel_button   = { edge = "raised", hover_edge = "raised_hover", color = "darker(button, 0.09)", hover_color = "lift(button,0.05)", selected_color = "button", selected_border = "border_hover", active_marker = "none"}
+scrollbar      = { color = "accent", hover_color = "accent_hover", pressed_color = "accent_press", border = "accent_press" }
+sidebar_row    = { hover_edge = "accent_line", selected_border = "darker(accent, 0.08)" }
+
+[title_bar]
+gradient_shape = "inverted"
+inverted_edge  = 0.12   # how far the bright top edge reaches down (and how soon the climb ends)
+inverted_glow  = 0.2    # how bright the top edge is (0 = the title bar's top colour, 1 = white)
+
+[panel]
+color = "darker(bg, 0.03)"
+gradient_shape = "inverted"
+inverted_edge  = 0.12   # how far the top glow reaches down
+inverted_glow  = 0.3    # how bright it is
+inverted_shade = 0.35   # how dark the bottom line is (drawn at half this)
+menu_hover_shape = "inverted"
+menu_hover_edge    = "panel_accent_line"
+menu_category_edge = "panel_accent_line"
+menu_see_through   = true
+[notification]
+kind = "bordered"        # "line" (today's look), "flat" or "bordered"
+color = "accent"     # optional: the line or border colour

@@ -25,6 +25,7 @@
 .panel-bottom { box-shadow: 0 -1px {{alpha(panel.border, 0.8)}}; }
 .panel-left { box-shadow: 1px 0 {{alpha(panel.border, 0.8)}}; }
 .panel-right { box-shadow: -1px 0 {{alpha(panel.border, 0.8)}}; }
+{{panel_shape.css}}
 
 .panel-button { color: {{panel.text}}; }
 .applet-label { font-weight: {{panel.label_weight}}; color: {{panel.text}}; }
@@ -144,6 +145,8 @@
 .grouped-window-list-item-box:focus .grouped-window-list-item-label,
 .window-list-item-box:focus StLabel {
   color: {{panel.w.panel_button.selected_fg}}; }
+
+{{panel_buttons_shape.css}}
 
 /* The style's active_marker on the focused window (written by
    cheeselooks/panelmarker.py) */
@@ -277,7 +280,7 @@
   color: {{menu.side_hover_fg}};
   background-color: {{menu.side_hover}};
   background-gradient-direction: vertical;
-  background-gradient-start: {{menu.side_hover}};
+  background-gradient-start: {{menu.side_hover_top}};
   background-gradient-end: {{menu.side_hover_bottom}};
   box-shadow: {{menu.side_hover_ring}};
   transition-duration: {{hover_in_ms}}; }
@@ -290,6 +293,7 @@
   background-gradient-end: {{menu.category_bottom}};
   box-shadow: {{menu.category_ring}}; }
 .appmenu-category-button-selected .appmenu-category-button-label { color: {{menu.category_fg}}; }
+{{menu_hover_shape.css}}
 .appmenu-application-button-selected .appmenu-application-button-label,
 .appmenu-category-button:hover .appmenu-category-button-label { color: {{menu.main_hover_fg}}; }
 

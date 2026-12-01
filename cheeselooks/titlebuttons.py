@@ -505,10 +505,12 @@ def icon_theme_glyph(fn: str, color: str) -> str | None:
     return None
 
 
-def _shape(t: dict[str, str]) -> tuple[str, float, float]:
-    """The style's face gradient: (shape, split_step, glass_return)."""
+def _shape(t: dict[str, str]) -> tuple:
+    """The style's face gradient: (shape, split_step, glass_return, inverted_edge,
+    inverted_glow, inverted_shade)."""
     return (t.get("style.gradient_shape", "smooth"), float(t.get("style.split_step", 0.4)),
-            float(t.get("style.glass_return", 0.4)))
+            float(t.get("style.glass_return", 0.4)),
+            *(float(t.get(f"style.{k}", v)) for k, v in pal.INVERTED_DEFAULTS.items()))
 
 
 def _shadow_layers(shadow: str) -> list[tuple[bool, float, float, float, float, str]]:

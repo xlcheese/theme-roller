@@ -58,7 +58,7 @@ def built_labels() -> dict[str, list[str]]:
     from cheeselooks.app import CHOICE_LABELS, LABELS          # noqa: WPS433 (needs GTK)
     out: dict[str, list[str]] = {}
     for path, kind, extra in settings._RULES:
-        if path[-1] not in LABELS:
+        if path[-1] not in LABELS and path[-1] != "style_chosen":   # a flag, never shown
             out.setdefault(path[-1].replace("_", " ").capitalize(), []).append("settings._RULES")
         # as app._control shows them: up to three as buttons, labels built from
         # the choice; more in a list, by CHOICE_LABELS' names where it has them

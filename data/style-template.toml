@@ -19,7 +19,15 @@
 #   an expression      "darker(bg, 0.25)", "lighter(button, 0.1)",
 #                      "mix(border_strong, accent, 0.3)", "alpha(text, 0.5)",
 #                      "lift(header, 0.7)"  (a hover that also works on dark
-#                      surfaces: lighter on light ones, toward the text on dark)
+#                      surfaces: lighter on light ones, toward the text on dark),
+#                      "spin(accent, 180)"  (the hue turned by degrees, as light
+#                      as before: a second accent that follows yours; 180 the
+#                      opposite colour, 120 / 240 triadic, 30 / -30 neighbours),
+#                      "saturate(accent, 0.5)"  (more vivid: 0-1 of the way to the
+#                      most vivid the screen shows, hue and lightness kept;
+#                      negative toward grey). Together, a muted teal #498588
+#                      becomes coral #FF7969:
+#                      "saturate(lighter(spin(accent, 189), 0.35), 0.98)"
 #
 # Alpha values are written for Depth 50 (the Depth slider scales them).
 # alpha_dark, where given, is used on dark surfaces (dark themes, dark title bars).
@@ -45,10 +53,15 @@ description = "My own style."
 #spin_gap = 5
 
 # Button faces: "smooth" (top to bottom), "split" (glossy, a step at the
-# middle, as Clearlooks Gummy) or "glass" (light reflected from below).
+# middle, as Clearlooks Gummy), "glass" (light reflected from below) or
+# "inverted" (lit from below: a bright top edge, a dip, a long climb back and a
+# dark bottom edge; shallow with inverted_edge 0.10, deep with 0.15).
 #gradient_shape = "smooth"
 #split_step     = 0.4    # split / glass: how much of the fade is the middle step (0-1)
 #glass_return   = 0.4    # glass: how far the bottom climbs back toward the top (0-1)
+#inverted_edge  = 0.10   # inverted: how far each edge reaches in (0-0.5)
+#inverted_glow  = 0.6    # inverted: how bright the top edge is (0 = the top color, 1 = white)
+#inverted_shade = 0.35   # inverted: how dark the bottom edge is (0 = the bottom color, 1 = black)
 
 # ---------------------------------------------------------------------------
 # Suggested settings, applied when the style is picked (users can change them)
@@ -192,6 +205,16 @@ menubar_item   = { hover_color = "menubar_hover" }
 # ---------------------------------------------------------------------------
 #[panel]                             # Cinnamon only
 #color         = "darker(bg, 0.14)"  # the panel's own color
+#gradient_shape = "smooth"           # the panel bar and its buttons: smooth, or inverted (a soft glow from the top
+#                                    # edge, the gradient turned over, a 1px line along the bottom;
+#                                    # Cinnamon draws two colours, so it's drawn that way)
+#inverted_edge  = 0.10               # how far the top glow reaches down (0-0.5)
+#inverted_glow  = 0.6                # how bright it is
+#inverted_shade = 0.35               # how dark the bottom line is (drawn at half this)
+#menu_hover_shape = "smooth"         # the main menu's hovered items: smooth, or inverted as the panel
+#                                    # (the same inverted settings)
+#menu_bg       = "darker(bg, 0.05)"  # the Cinnamon menus' background: the main menu, applet and right-click
+#                                    # menus (default: a step toward the text). Apps' menus: [palette] menu
 #menu_category = "accent"            # the main menu's selected category (default: a light grey)
 #menu_hover    = "lift(menu_bg, 0.7)"  # the main menu's hover: apps, categories, favorites (default: a step
                                       # toward the text, set by Hover strength)
@@ -211,6 +234,7 @@ menubar_item   = { hover_color = "menubar_hover" }
 #header  = "darker(bg, 0.26)"         # toolbars one dark band with the title bar (Mint-Y Dark)
 #base    = "bg"                       # file views and pages in the window color
 #sidebar = "darker(bg, 0.04)"
+#menu    = "lighter(base, 0.3)"       # apps' menus and popovers: File, Edit, View, right-click (default: base)
 
 #[notification]
 #kind  = "line"                      # "line" (an accent line on top), "flat" or "bordered"
@@ -219,9 +243,12 @@ menubar_item   = { hover_color = "menubar_hover" }
 #[title_bar]
 #highlight      = 0.15               # the light line along the top of header bars (0 = none)
 #highlight_dark = 0.08               # the same on dark title bars
-#gradient_shape = "smooth"           # the title bar's own gradient: smooth, split or glass
+#gradient_shape = "smooth"           # the title bar's own gradient: smooth, split, glass or inverted
 #split_step     = 0.4
 #glass_return   = 0.4
+#inverted_edge  = 0.10
+#inverted_glow  = 0.6
+#inverted_shade = 0.35
 
 # The window buttons' own colors (xl-Cheeselooks, Linked and Classic buttons);
 # close_hover works with every button style.

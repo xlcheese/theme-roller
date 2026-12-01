@@ -1,0 +1,78 @@
+{
+  "format": 1,
+  "name": "xl-Sa Cozy",
+  "settings": {
+    "global": {
+      "accent": "#498588",
+      "bg": "#F8F5DD",
+      "text": "#0C383B",
+      "roundness": 51,
+      "hover_in_ms": 45,
+      "hover_out_ms": 100
+    },
+    "style": {
+      "depth": 31,
+      "name": "xl-Sa-Cozy"
+    },
+    "panel": {
+      "panel_opacity": 86,
+      "notification_opacity": 92,
+      "panel_height": 44,
+      "menu_shape": {
+        "follow_global": false,
+        "roundness": 83,
+        "item_roundness": 47
+      }
+    },
+    "window_borders": {
+      "separate_colors": true,
+      "title_bar": "#E8E9D2",
+      "title_text": "#00060A",
+      "border": "#BBB8A0",
+      "title_bar_height": 36,
+      "title_gradient": 0,
+      "window_roundness": 98,
+      "button_style": "unpretentious-flat",
+      "button_glyphs": "corners"
+    },
+    "terminal": {
+      "separate_colors": true,
+      "bg": "#2B2B2B",
+      "text": "#E4E4E4"
+    },
+    "details": {
+      "tooltips": {
+        "custom": true,
+        "bg": "#D4E0E6",
+        "text": "#000000"
+      },
+      "scrollbars": {
+        "custom": true,
+        "roundness": 90,
+        "width": 10
+      },
+      "sliders": {
+        "custom": true,
+        "roundness": 76
+      },
+      "switches": {
+        "custom": true,
+        "roundness": 95
+      },
+      "focus_ring": {
+        "custom": true,
+        "color": "#077A9C",
+        "style": "dotted"
+      }
+    },
+    "icons": {
+      "enabled": true,
+      "style": "breeze",
+      "folder_color": "#FF7969",
+      "second_color": "#EB5A49"
+    },
+    "integration": {
+      "libadwaita": "full"
+    }
+  }
+}

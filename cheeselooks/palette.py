@@ -57,6 +57,117 @@ def darker(color: str, t: float) -> str:
     return mix(color, BLACK, t)
 
 
+def _oklab(color: str) -> tuple[float, float, float]:
+    """sRGB to OKLab (Björn Ottosson's perceptual space, as CSS's oklch())."""
+    def lin(v: int) -> float:
+        c = v / 255
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (lin(v) for v in to_rgb(color))
+    l_ = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
+    m_ = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
+    s_ = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
+    return (0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
+            1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
+            0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_)
+
+
+def _from_oklab(L: float, a: float, b: float) -> tuple[float, float, float] | None:
+    """OKLab to sRGB (0-255 floats), or None if the colour is outside sRGB."""
+    l_ = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    m_ = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    s_ = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3
+    lin = (4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
+           -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
+           -0.0041960863 * l_ - 0.7034186147 * m_ + 1.7076147010 * s_)
+    if any(v < -1e-4 or v > 1 + 1e-4 for v in lin):
+        return None
+    def enc(v: float) -> float:
+        v = min(1.0, max(0.0, v))
+        return 255 * (12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055)
+    return tuple(enc(v) for v in lin)
+
+
+def _max_chroma(L: float, hue: float) -> float:
+    """The most chroma sRGB can show at this OKLab lightness and hue (radians)."""
+    import math
+    lo, hi = 0.0, 0.5
+    for _ in range(26):
+        mid = (lo + hi) / 2
+        if _from_oklab(L, mid * math.cos(hue), mid * math.sin(hue)) is None:
+            hi = mid
+        else:
+            lo = mid
+    return lo
+
+
+def saturate(color: str, amount: float) -> str:
+    """The colour more vivid, keeping its hue and how light it looks (OKLCH):
+    `amount` (0-1) is how far toward the most vivid the screen can show at that
+    hue and lightness (1 = fully vivid); negative toward grey (-1 = grey). So it
+    never goes past what a screen shows, whatever the colour (xl_cheese: a
+    muted teal turned into a vivid coral with spin and lighter)."""
+    import math
+    L, a, b = _oklab(color)
+    chroma, hue = math.hypot(a, b), math.atan2(b, a)
+    amount = max(-1.0, min(1.0, amount))
+    if chroma < 1e-6:                    # a grey has no hue to strengthen
+        return normalize(color)
+    if amount >= 0:
+        chroma += (_max_chroma(L, hue) - chroma) * amount
+    else:
+        chroma *= 1 + amount
+    rgb = _from_oklab(L, chroma * math.cos(hue), chroma * math.sin(hue)) or to_rgb(color)
+    return from_rgb(*rgb)
+
+
+def spin(color: str, degrees: float) -> str:
+    """The colour with its hue turned by `degrees` (360 = all the way round;
+    180 = the opposite colour, 120 / 240 triadic, ±30 neighbours), keeping how
+    light it looks: turned in OKLCH, as CSS's oklch(), so a spun accent is as
+    strong as the accent and text that reads on one reads on the other. A hue
+    the screen can't show at that lightness and strength loses strength
+    (chroma), never lightness (xl_cheese: a second accent that follows the
+    first)."""
+    import math
+    L, a, b = _oklab(color)
+    chroma, hue = math.hypot(a, b), math.atan2(b, a) + math.radians(degrees)
+    lo, hi = 0.0, chroma
+    rgb = _from_oklab(L, chroma * math.cos(hue), chroma * math.sin(hue))
+    if rgb is None:                     # out of gamut: the most chroma that fits
+        for _ in range(24):
+            mid = (lo + hi) / 2
+            if _from_oklab(L, mid * math.cos(hue), mid * math.sin(hue)) is None:
+                hi = mid
+            else:
+                lo = mid
+        rgb = _from_oklab(L, lo * math.cos(hue), lo * math.sin(hue)) or to_rgb(color)
+    return from_rgb(*rgb)
+
+
+# the accent's own text: light on accents at or below this luminance
+LIGHT_TEXT_BELOW = 0.55
+# text on a face a style works out (spin(), saturate(), a hover...): a vivid
+# face (OKLCH chroma at least VIVID) takes light text whenever it still reads
+# at LIGHT_TEXT_CONTRAST, as accents do (xl_cheese's coral #FF7969 got dark
+# text from a plain contrast count, white as an accent); greys and pale faces
+# take whichever text reads best (white on a light grey didn't)
+VIVID = 0.08
+LIGHT_TEXT_CONTRAST = 2.5
+
+
+def text_on(face: str, text: str, accent_fg: str) -> str:
+    """Which text goes on a face a style chose: light text on a vivid face if
+    it reads well enough, else whichever of text / text-on-accent reads best."""
+    import math
+    light = max((text, accent_fg), key=luminance)
+    if luminance(light) <= 0.5:
+        light = WHITE
+    _L, a, b = _oklab(face)
+    if math.hypot(a, b) >= VIVID and contrast(face, light) >= LIGHT_TEXT_CONTRAST:
+        return light
+    return max((text, accent_fg), key=lambda c: contrast(c, face))
+
+
 def luminance(color: str) -> float:
     """WCAG relative luminance."""
 
@@ -126,11 +237,14 @@ def gradient(color: str, amount: float) -> tuple[str, str]:
     return lighter(color, 0.10 * amount), darker(color, 0.20 * amount)
 
 
-GRADIENT_SHAPES = ("smooth", "split", "glass")
+GRADIENT_SHAPES = ("smooth", "split", "glass", "inverted")
+# inverted: its settings and defaults (xl_cheese's "shallow" panel bar)
+INVERTED_DEFAULTS = {"inverted_edge": 0.10, "inverted_glow": 0.6, "inverted_shade": 0.35}
 
 
 def gradient_stops(top: str, bottom: str, shape: str = "smooth", step: float = 0.4,
-                   glass_return: float = 0.4) -> list[tuple[float, str]]:
+                   glass_return: float = 0.4, edge: float = 0.10, glow: float = 0.6,
+                   shade: float = 0.35) -> list[tuple[float, str]]:
     """A top-to-bottom face as (offset 0-1, colour) stops.
 
     smooth  top fading to bottom
@@ -144,6 +258,12 @@ def gradient_stops(top: str, bottom: str, shape: str = "smooth", step: float = 0
             the darkest at the middle, then the bottom half fades back *lighter*.
             `step` as for split (0 = no step, a smooth dip); `glass_return` (0-1)
             is how far the bottom half climbs back toward the top colour.
+    inverted lit from below (xl_cheese's panel bar): a bright line along the top
+            edge, a quick dip to the bottom colour, a long climb back to the top
+            colour, then a dark line along the bottom edge. `edge` (0-0.5) is
+            how far each edge reaches in (0.10 shallow, 0.15 deep); `glow` (0-1)
+            how bright the top edge is (0 = the top colour, 1 = white); `shade`
+            (0-1) how dark the bottom edge is (0 = the bottom colour, 1 = black).
     """
     if top == bottom:
         return [(0.0, top), (1.0, bottom)]
@@ -151,6 +271,9 @@ def gradient_stops(top: str, bottom: str, shape: str = "smooth", step: float = 0
         upper = mix(top, bottom, 0.5 * (1 - step))   # where the top half ends
         middle = mix(top, bottom, 0.5)               # where the bottom half starts
         return [(0.0, top), (0.5, upper), (0.5, middle), (1.0, bottom)]
+    if shape == "inverted":
+        e = max(0.0, min(0.5, edge))
+        return [(0.0, lighter(top, glow)), (e, bottom), (1 - e, top), (1.0, darker(bottom, shade))]
     if shape == "glass":
         upper = mix(top, bottom, 1 - 0.5 * step)     # the top half ends just above the darkest
         end = mix(bottom, top, glass_return)          # the bottom edge, lighter again
@@ -158,10 +281,28 @@ def gradient_stops(top: str, bottom: str, shape: str = "smooth", step: float = 0
     return [(0.0, top), (1.0, bottom)]
 
 
+def inverted_run(top: str, bottom: str, edge: float = 0.10, glow: float = 0.6) -> list[tuple[float, str]]:
+    """inverted for a surface that sits on another, with no dark bottom edge
+    (xl_cheese: the title bar, tabs): the bright top edge fades into a dip, and
+    the dip climbs all the way to the bottom colour, so it joins what's under
+    it. The dip is as far below the bottom colour as the top colour is above."""
+    if top == bottom:
+        return [(0.0, lighter(top, glow)), (max(0.0, min(0.5, edge)), top), (1.0, bottom)]
+    dip = from_rgb(*(2 * b - a for a, b in zip(to_rgb(top), to_rgb(bottom))))
+    return [(0.0, lighter(top, glow)), (max(0.0, min(0.5, edge)), dip), (1.0, bottom)]
+
+
+def stops_css(stops: list[tuple[float, str]]) -> str:
+    """Gradient stops as a top-to-bottom CSS gradient."""
+    parts = [stops[0][1]] + [f"{c} {o * 100:g}%" for o, c in stops[1:-1]] + [stops[-1][1]]
+    return f"linear-gradient(to bottom, {', '.join(parts)})"
+
+
 def gradient_css(top: str, bottom: str, shape: str = "smooth", step: float = 0.4,
-                 glass_return: float = 0.4) -> str:
+                 glass_return: float = 0.4, edge: float = 0.10, glow: float = 0.6,
+                 shade: float = 0.35) -> str:
     """The face as a CSS gradient (see gradient_stops)."""
-    stops = gradient_stops(top, bottom, shape, step, glass_return)
+    stops = gradient_stops(top, bottom, shape, step, glass_return, edge, glow, shade)
     parts = [stops[0][1]] + [f"{c} {o * 100:g}%" for o, c in stops[1:-1]] + [stops[-1][1]]
     return f"linear-gradient(to bottom, {', '.join(parts)})"
 
@@ -225,7 +366,7 @@ def derive(accent: str, bg: str, text: str, hover: float = 1.0,
             return mix(surface, text, 0.05 * hover)
         return mix(surface, WHITE, min(1.0, amount * hover))
 
-    if luminance(accent) > 0.55:
+    if luminance(accent) > LIGHT_TEXT_BELOW:
         accent_fg = darker(bg, 0.2) if dark else mix(text, BLACK, 0.3)
     else:
         accent_fg = WHITE
@@ -252,7 +393,7 @@ def derive(accent: str, bg: str, text: str, hover: float = 1.0,
     if button_face:      # a style's button color: the face, and the hover worked out from it
         button = normalize(button_face)
     border_strong = pick(mix(bg, text, 0.30), mix(bg, text, 0.26))
-    menu_bg = base                                             # GTK menus: content color, as Mint-Y
+    menu_bg = surfaces.get("menu", base)                       # GTK menus: content color, as Mint-Y
     shell_menu_bg = pick(mix(bg, text, 0.03), mix(bg, text, 0.04))  # Cinnamon menus and popups
     fav_bg = pick(mix(bg, text, 0.075), mix(bg, text, 0.09))
 
