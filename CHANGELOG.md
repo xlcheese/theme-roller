@@ -2,6 +2,7 @@
 
 ## Next
 
+- **A theme suggests its folder style** until you pick one yourself: choose xl-Sa and the Icons tab is waiting with Yaru folders in its colours; xl-Bottoms Up suggests Breeze. Flip the switch to use them, or pick any style, which then stays yours when you change themes. If you already have folder icons on, nothing changes.
 - **Three new built-in themes:** **xl-Bottoms Up** and **xl-Bottoms Up Dark** by Wesley Hayslip, after xl-Cakewalk Dark in the list: faces lit from below (the new inverted gradient) on buttons, the title bar, the panel and the main menu. **xl-Sa Cozy**, after xl-Sa: xl-Sa on a warm background, with a coral worked out from the accent for the menu's hovers and selected category.
 - **xl-Sa** now has a teal panel accent, and its main menu's hovers and selected category are a coral worked out from it (`saturate(spin(accent, 193), 1)`); a less rounded panel.
 - **Minted and Minted Dark** get their own panel buttons with a line under the focused window, the main menu's hovers and selected category in Mint-Y's greys, a square panel, and Minted Dark a darker panel and button faces closer to Mint-Y Dark.

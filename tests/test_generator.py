@@ -2492,12 +2492,30 @@ class RenderAndInstallTests(unittest.TestCase):
             data = settings.from_dict({"icons": {"enabled": True, "style": old}})
             self.assertEqual(data["icons"]["style"], new)
 
+    def test_theme_suggests_its_folder_style(self):
+        """Until you pick a folder style, a theme suggests its own (xl_cheese: a
+        new user picking xl-Sa finds Yaru, in xl-Sa's colours, on the Icons
+        tab); once you pick one it's yours. The switch is always yours. Folder
+        icons already on from before: treated as chosen, nothing changes."""
+        new = settings.from_dict({})
+        self.assertFalse(new["icons"]["style_chosen"])
+        sa = settings.keep_per_user(themes.load("xl-Sa"), new)
+        self.assertEqual((sa["icons"]["enabled"], sa["icons"]["style"], sa["icons"]["folder_color"]),
+                         (False, "yaru", "#FF7969"))
+        self.assertEqual(settings.keep_per_user(themes.load("xl-Bottoms Up"), sa)["icons"]["style"], "breeze")
+        self.assertEqual(settings.keep_per_user(themes.load("Claude"), sa)["icons"]["style"],
+                         themes.load("Claude")["icons"]["style"])          # a theme without one: the default
+        sa["icons"].update(style="mint-y", style_chosen=True)
+        self.assertEqual(settings.keep_per_user(themes.load("xl-Bottoms Up"), sa)["icons"]["style"], "mint-y")
+        before = settings.from_dict({"icons": {"enabled": True, "style": "breeze"}})
+        self.assertTrue(before["icons"]["style_chosen"])
+
     def test_icons_survive_a_theme_pick_and_apply(self):
         """xl_cheese, 20 Nov: Icons on, pick Claude Dark, Apply: the switch and
         folder style stay; flipping either afterwards needs an Apply."""
         from cheeselooks import app
         mine = defaults()
-        mine["icons"].update(enabled=True, style="breeze")
+        mine["icons"].update(enabled=True, style="breeze", style_chosen=True)  # picked on the Icons tab
         picked = settings.keep_per_user(themes.load("Claude Dark"), mine)      # as the theme list does
         self.assertEqual((picked["icons"]["enabled"], picked["icons"]["style"]), (True, "breeze"))
         self.assertTrue(app._needs_apply(picked, mine))

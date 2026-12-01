@@ -55,7 +55,10 @@ DEFAULTS: dict[str, Any] = {
     },
     # Icons tab: folders in your colors (icons.py). Off by default: a first look
     # at the Tool shouldn't change icons people chose in Mint's settings
-    "icons": {"enabled": False, "style": "mint-y", "folder_color": None, "second_color": None},
+    "icons": {"enabled": False, "style": "mint-y", "folder_color": None, "second_color": None,
+              # you picked a folder style yourself (Icons tab): it stays when you
+              # change themes; until then each theme suggests its own
+              "style_chosen": False},
     # (the theme watcher is always on since 22 Nov: no setting; watch.py)
     "integration": {"libadwaita": "colors",  # GNOME-style apps: off, colors (and GNOME's accent), or full:
                                              # our whole GTK 4 layer for apps that ignore the theme (gtk4.py)
@@ -120,6 +123,7 @@ _RULES: list[tuple[tuple[str, ...], str, Any]] = [
     (("details", "scrollbars", "width"), "int?", (6, 16)),
     (("icons", "enabled"), "bool", None),
     (("icons", "style"), "choice", FOLDER_STYLES),
+    (("icons", "style_chosen"), "bool", None),
     (("icons", "folder_color"), "color?", None),
     (("icons", "second_color"), "color?", None),
     (("details", "sliders", "custom"), "bool", None),
@@ -250,6 +254,11 @@ def from_dict(data: dict) -> dict:
         ic["style"] = OLD_FOLDER_STYLES.get(ic["style"], ic["style"])
         if ic["style"] not in FOLDER_STYLES:
             ic["style"] = DEFAULTS["icons"]["style"]
+    raw_icons = (data or {}).get("icons")
+    if isinstance(ic, dict) and not (isinstance(raw_icons, dict) and "style_chosen" in raw_icons):
+        # settings from before style_chosen: folder icons already on means a
+        # style was chosen, so an update doesn't change anyone's folders
+        ic["style_chosen"] = bool(ic.get("enabled"))
     merged["version"] = SETTINGS_VERSION
     problems = validate(merged)
     if problems:
@@ -260,11 +269,14 @@ def from_dict(data: dict) -> dict:
 # Sections that belong to your desktop, not to a look: picking a theme (or
 # resetting to one) keeps yours. A theme file's own copy, if any, is ignored.
 # (Paths: a whole section, or one setting in it.)
-PER_USER = (("integration",), ("icons", "enabled"), ("icons", "style"))
+PER_USER = (("integration",), ("icons", "enabled"), ("icons", "style"), ("icons", "style_chosen"))
 
 
 def keep_per_user(new: dict, current: dict) -> dict:
-    """`new` (a theme's settings) with `current`'s per-user sections and settings."""
+    """`new` (a theme's settings) with `current`'s per-user sections and settings.
+    The folder style is yours once you've picked one (style_chosen); until then
+    the theme's own is suggested (xl_cheese: a new user picking xl-Sa should
+    find its Yaru folders waiting on the Icons tab, in its colours)."""
     out = copy.deepcopy(new)
     for path in PER_USER:
         src, dst = current, out
@@ -272,6 +284,8 @@ def keep_per_user(new: dict, current: dict) -> dict:
             src, dst = src.get(k, {}), dst.setdefault(k, {})
         if path[-1] in src:
             dst[path[-1]] = copy.deepcopy(src[path[-1]])
+    if not current.get("icons", {}).get("style_chosen"):
+        out.setdefault("icons", {})["style"] = new.get("icons", {}).get("style") or DEFAULTS["icons"]["style"]
     return out
 
 

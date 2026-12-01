@@ -143,7 +143,7 @@ SECTION_NOTES = {
     "terminal": _("Left on “Follow theme”, the terminal uses the theme's content colors."),
 }
 GATES = {"separate_colors": True, "custom": True, "follow_global": False}  # value set when a sibling changes
-HIDDEN = set(GATES) | ({"round_bottom"} if not tokens.ROUND_BOTTOM_READY else set())
+HIDDEN = set(GATES) | {"style_chosen"} | ({"round_bottom"} if not tokens.ROUND_BOTTOM_READY else set())
 def _integration_note(text: str) -> Gtk.Label:
     """The explanation under an Integration switch: indented under its title and
     as wide as the tab, so it takes a few lines rather than many."""
@@ -676,6 +676,8 @@ class SettingsWindow(Gtk.ApplicationWindow):
 
             def toggled(btn: Gtk.ToggleButton, s=sid) -> None:
                 if btn.get_active():
+                    if not self.syncing:
+                        self.data["icons"]["style_chosen"] = True    # yours from now on
                     self.changed(path, s)
                 elif not self.syncing and icons.style_of(self.data["icons"]) == s:
                     btn.set_active(True)            # the chosen one stays chosen
