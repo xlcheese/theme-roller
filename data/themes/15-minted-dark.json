@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "name": "Minted Dark",
+  "settings": {
+    "global": {
+      "accent": "#1F9EDE",
+      "bg": "#2E2E33",
+      "text": "#DADADA",
+      "hover_in_ms": 74,
+      "hover_out_ms": 154
+    },
+    "panel": {
+      "panel_shape": {
+        "follow_global": false,
+        "roundness": 0
+      }
+    },
+    "window_borders": {
+      "title_gradient": 0,
+      "button_style": "unpretentious-flat",
+      "button_roundness": 100,
+      "button_spacing": 0,
+      "button_glyphs": "regular"
+    },
+    "icons": {
+      "enabled": true,
+      "style": "breeze",
+      "folder_color": "#F9C470",
+      "second_color": "#E0A84F"
+    },
+    "integration": {
+      "libadwaita": "full"
+    },
+    "style": {
+      "name": "Minted-Dark"
+    }
+  }
+}

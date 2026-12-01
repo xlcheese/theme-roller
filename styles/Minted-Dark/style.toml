@@ -52,7 +52,7 @@ border = "accent"
 border = "none"
 
 [widgets]
-button         = { edge = "raised", hover_edge = "raised_hover", pressed_edge = "sunken", hover_color = "base" }
+button         = { edge = "raised", hover_edge = "raised_hover", pressed_edge = "sunken", color = "darker(button, 0.16)", hover_color = "lighter(button_hover, 0.01)" }
 linked         = { like = "button" }
 suggested      = { like = "button", border = "accent", hover_color = "accent_hover" }
 toolbar_button = { edge = "flat", hover_edge = "raised", pressed_edge = "sunken", hover_color = "base" }
@@ -64,7 +64,11 @@ combo          = { like = "button" }
 tab            = { tab_kind = "open", active_marker = "none", hover_color = "lift(header, 0.5)" }
 menu_item      = { hover_color = "menu_hover" }
 menubar_item   = { hover_color = "menubar_hover" }
+panel_button   = { edge = "raised", hover_edge = "raised_hover", color = "darker(bg, 0.09)", hover_color = "lighter(bg, 0.08)", selected_color = "lighter(bg, 0.15)", selected_border = "bg", active_marker = "line"}
 
 [title_bar]
 highlight      = 0
 highlight_dark = 0
+
+[panel]
+color = "darker(bg, 0.5)"
