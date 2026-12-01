@@ -40,10 +40,36 @@ Change one color and the whole desktop follows: the panel, the menu, selections,
 
 And some of the themes that come with it, light and dark:
 
-<p align="center">
-  <img src="docs/images/desktops.png" alt="The same desktop in nine built-in themes: xl-Cheeselooks, xl-Cheeselooks Dark, xl-Classic, xl-Classic Dark, xl-Gummy, xl-Gummy Dark, Claude, Claude Dark and xl-Pigeon">
-  <br><i>Click any picture for full size. Full-size screenshots are in <a href="docs/screenshots">docs/screenshots</a>.</i>
-</p>
+<div align="center">
+<table>
+  <tr>
+    <td align="center"><a href="docs/screenshots/xl-Cheeselooks.png"><img src="docs/images/themes/xl-Cheeselooks.png" width="280" alt="A Linux Mint desktop in xl-Cheeselooks"></a><br>xl-Cheeselooks</td>
+    <td align="center"><a href="docs/screenshots/xl-CheeselooksDark.png"><img src="docs/images/themes/xl-CheeselooksDark.png" width="280" alt="A Linux Mint desktop in xl-Cheeselooks Dark"></a><br>xl-Cheeselooks Dark</td>
+    <td align="center"><a href="docs/screenshots/xl-Classic.png"><img src="docs/images/themes/xl-Classic.png" width="280" alt="A Linux Mint desktop in xl-Classic"></a><br>xl-Classic</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/screenshots/xl-ClassicDark.png"><img src="docs/images/themes/xl-ClassicDark.png" width="280" alt="A Linux Mint desktop in xl-Classic Dark"></a><br>xl-Classic Dark</td>
+    <td align="center"><a href="docs/screenshots/xl-Gummy.png"><img src="docs/images/themes/xl-Gummy.png" width="280" alt="A Linux Mint desktop in xl-Gummy"></a><br>xl-Gummy</td>
+    <td align="center"><a href="docs/screenshots/xl-GummyDark.png"><img src="docs/images/themes/xl-GummyDark.png" width="280" alt="A Linux Mint desktop in xl-Gummy Dark"></a><br>xl-Gummy Dark</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/screenshots/Claude.png"><img src="docs/images/themes/Claude.png" width="280" alt="A Linux Mint desktop in Claude"></a><br>Claude</td>
+    <td align="center"><a href="docs/screenshots/ClaudeDark.png"><img src="docs/images/themes/ClaudeDark.png" width="280" alt="A Linux Mint desktop in Claude Dark"></a><br>Claude Dark</td>
+    <td align="center"><a href="docs/screenshots/xl-Pigeon.png"><img src="docs/images/themes/xl-Pigeon.png" width="280" alt="A Linux Mint desktop in xl-Pigeon"></a><br>xl-Pigeon</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/screenshots/xl-Cakewalk.png"><img src="docs/images/themes/xl-Cakewalk.png" width="280" alt="A Linux Mint desktop in xl-Cakewalk"></a><br>xl-Cakewalk</td>
+    <td align="center"><a href="docs/screenshots/xl-CakewalkDark.png"><img src="docs/images/themes/xl-CakewalkDark.png" width="280" alt="A Linux Mint desktop in xl-Cakewalk Dark"></a><br>xl-Cakewalk Dark</td>
+    <td align="center"><a href="docs/screenshots/xl-BottomsUp.png"><img src="docs/images/themes/xl-BottomsUp.png" width="280" alt="A Linux Mint desktop in xl-Bottoms Up"></a><br>xl-Bottoms Up</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/screenshots/xl-BottomsUpDark.png"><img src="docs/images/themes/xl-BottomsUpDark.png" width="280" alt="A Linux Mint desktop in xl-Bottoms Up Dark"></a><br>xl-Bottoms Up Dark</td>
+    <td align="center"><a href="docs/screenshots/xl-Sa.png"><img src="docs/images/themes/xl-Sa.png" width="280" alt="A Linux Mint desktop in xl-Sa"></a><br>xl-Sa</td>
+    <td align="center"><a href="docs/screenshots/xl-SaCozy.png"><img src="docs/images/themes/xl-SaCozy.png" width="280" alt="A Linux Mint desktop in xl-Sa Cozy"></a><br>xl-Sa Cozy</td>
+  </tr>
+</table>
+<p><i>Click any picture for full size. Full-size screenshots are in <a href="docs/screenshots">docs/screenshots</a>.</i></p>
+</div>
 
 ## Customization Options
 
