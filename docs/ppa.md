@@ -41,14 +41,13 @@ are done on your own computer: your GPG key never leaves it.
    your apps, so give it a general name, such as `xl-apps`. Users add it once:
    `sudo add-apt-repository ppa:xl-cheese/xl-apps`.
 
-6. **Your email in the packaging.** `debian/control` and `debian/changelog`
-   say `LAUNCHPAD-EMAIL`: replace it with your Launchpad email (the one on
-   your key). Commit that. Also tell the Debian tools who you are, in
-   `~/.bashrc`:
+6. **Tell the Debian tools who you are** (`dch` writes this into each new
+   changelog entry, and it must match the key's email, which `debian/control`
+   already has), in `~/.bashrc`:
 
    ```bash
    export DEBFULLNAME="Wesley Hayslip"
-   export DEBEMAIL="your Launchpad email"
+   export DEBEMAIL="xl_cheese@hotmail.com"
    ```
 
 ## Each release
@@ -82,8 +81,9 @@ After the release's version is in `cheeselooks/__init__.py` and merged to main:
    dput ppa:xl-cheese/xl-apps ../theme-roller_0.9.4_source.changes
    ```
 
-   Launchpad emails you when it has accepted the upload, and again when it
-   has built it (usually a few minutes). The PPA's page shows the progress.
+   Launchpad emails you when it has accepted the upload. The build takes a
+   few minutes to an hour; a failed build sends an email, a successful one
+   usually doesn't. The PPA's page (View package details) shows the progress.
 
 5. **Other Ubuntu releases** (Mint 27's base, when it's out): on the PPA's
    page, "Copy packages", pick the new version and the other series, "Copy
