@@ -39,7 +39,7 @@ are done on your own computer: your GPG key never leaves it.
 
 5. **Create the PPA** (your profile → Create a new PPA). One PPA can hold all
    your apps, so give it a general name, such as `xl-apps`. Users add it once:
-   `sudo add-apt-repository ppa:xlcheese/xl-apps`.
+   `sudo add-apt-repository ppa:xl-cheese/xl-apps`.
 
 6. **Your email in the packaging.** `debian/control` and `debian/changelog`
    say `LAUNCHPAD-EMAIL`: replace it with your Launchpad email (the one on
@@ -79,7 +79,7 @@ After the release's version is in `cheeselooks/__init__.py` and merged to main:
 4. **Upload:**
 
    ```bash
-   dput ppa:xlcheese/xl-apps ../theme-roller_0.9.4_source.changes
+   dput ppa:xl-cheese/xl-apps ../theme-roller_0.9.4_source.changes
    ```
 
    Launchpad emails you when it has accepted the upload, and again when it
