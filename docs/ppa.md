@@ -85,10 +85,17 @@ After the release's version is in `cheeselooks/__init__.py` and merged to main:
    few minutes to an hour; a failed build sends an email, a successful one
    usually doesn't. The PPA's page (View package details) shows the progress.
 
-5. **Other Ubuntu releases** (Mint 27's base, when it's out): on the PPA's
-   page, "Copy packages", pick the new version and the other series, "Copy
-   existing binaries". Theme Roller is the same on every release (Architecture:
-   all), so nothing needs rebuilding.
+5. **Mint 27** (Ubuntu 26.04 "resolute"), and any later release: first wait
+   for the noble build. A build can sit at "Pending" in Launchpad's queue for
+   hours. It's ready when the package's **Builds** says "Successfully built"
+   and **Package files** lists `theme-roller_<version>_all.deb`. Then, on the
+   PPA's page: "Copy packages", tick the new version, Destination series
+   **Resolute**, **Copy existing binaries**. Theme Roller is the same on every
+   release (Architecture: all), so nothing needs rebuilding.
+
+   Copying too early fails with "source has no binaries to be copied" or "same
+   version already building". Wait, then copy again. "Rebuild the copied
+   sources" doesn't work here either: a PPA builds each version only once.
 
 A version can only be uploaded once. A fix to a release goes out as a new
 version (0.9.4.1, or 0.9.5).
