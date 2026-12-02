@@ -198,7 +198,7 @@ Linux Mint 22.x with Cinnamon 6.x. Everything uses the Python 3 and GTK that Min
 - Tests: `python3 -m unittest discover tests`
 - Every computed value: `./bin/theme-roller tokens [filter]`
 - Check a style file: `./bin/theme-roller check-style PATH`
-- The package: `tools/build-deb.py` writes `dist/theme-roller_<version>_all.deb`
+- The package: `tools/build-deb.py` writes `dist/theme-roller_<version>_all.deb`; the PPA builds the same from `debian/` (see [docs/ppa.md](docs/ppa.md))
 - Translations: `tools/update-po.py` (see [po/README.md](po/README.md)); try one with `THEME_ROLLER_LANG=de ./bin/theme-roller`
 - How it all works, and why: [the design spec](docs/design-spec.md)
 

@@ -1,0 +1,13 @@
+#!/usr/bin/make -f
+# Theme Roller: plain Python and data, nothing to compile. tools/build-deb.py
+# puts every file in place (the same layout as the .deb on GitHub's releases).
+
+%:
+	dh $@
+
+override_dh_auto_build:
+
+override_dh_auto_test:
+
+override_dh_auto_install:
+	python3 tools/build-deb.py --stage debian/theme-roller

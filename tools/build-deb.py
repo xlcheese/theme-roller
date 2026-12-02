@@ -2,6 +2,9 @@
 """Build the Theme Roller .deb package.
 
     tools/build-deb.py                 writes dist/theme-roller_<version>_all.deb
+    tools/build-deb.py --stage DIR     only puts the files in place under DIR: what
+                                       debian/rules runs for the official build (the
+                                       PPA), so both packages hold the same files
 
 The version comes from cheeselooks/__init__.py. The maintainer is your git
 name and email (git config user.name / user.email), or MAINTAINER="Name
@@ -207,34 +210,42 @@ def copyright_file() -> str:
             "License: GPL-3.0-or-later\n")
 
 
+def stage(pkg: Path, docs: bool = True) -> None:
+    """Every installed file under pkg (a package root): the program, its menu
+    entry, icons, metainfo and the watcher's autostart entry. docs: the
+    copyright and README too (debian/rules leaves those to debhelper)."""
+    share = pkg / SHARE
+    # the program and what it reads (no tests, tools, mockups or reference)
+    copy_tree(ROOT / "cheeselooks", share / "cheeselooks", lambda p: p.suffix == ".py")
+    for d in ("templates", "styles", "presets"):
+        copy_tree(ROOT / d, share / d)
+    copy_tree(ROOT / "po", share / "po", lambda p: p.suffix == ".po")
+    copy_tree(ROOT / "data", share / "data",
+              lambda p: p.suffix != ".desktop" and p.name != "comet-source.webp")
+    write(pkg / "usr/bin/theme-roller", LAUNCHER, 0o755)
+    write(pkg / "usr/share/applications" / f"{APP_ID}.desktop", DESKTOP)
+    write(pkg / "usr/share/metainfo" / f"{APP_ID}.metainfo.xml", METAINFO)
+    write(pkg / "etc/xdg/autostart/theme-roller-watch.desktop", AUTOSTART)
+    icons = pkg / "usr/share/icons/hicolor"
+    for small in sorted((ROOT / "data/icons/app").glob("*.png")):     # 16-64px, a crisp 1px edge each
+        n = small.stem
+        (icons / f"{n}x{n}/apps").mkdir(parents=True)
+        shutil.copy2(small, icons / f"{n}x{n}/apps/{APP_ID}.png")
+    (icons / "256x256/apps").mkdir(parents=True)
+    shutil.copy2(ROOT / "data/icons/xl-cheeselooks-256.png", icons / f"256x256/apps/{APP_ID}.png")
+    (icons / "scalable/apps").mkdir(parents=True)
+    shutil.copy2(ROOT / "data/icons/xl-cheeselooks.svg", icons / f"scalable/apps/{APP_ID}.svg")
+    if docs:
+        doc = pkg / "usr/share/doc" / PACKAGE
+        write(doc / "copyright", copyright_file())
+        shutil.copy2(ROOT / "README.md", doc / "README.md")
+
+
 def build(out_dir: Path) -> Path:
     ver = version()
     with tempfile.TemporaryDirectory() as tmp:
         pkg = Path(tmp) / f"{PACKAGE}_{ver}_all"
-        share = pkg / SHARE
-        # the program and what it reads (no tests, tools, mockups or reference)
-        copy_tree(ROOT / "cheeselooks", share / "cheeselooks", lambda p: p.suffix == ".py")
-        for d in ("templates", "styles", "presets"):
-            copy_tree(ROOT / d, share / d)
-        copy_tree(ROOT / "po", share / "po", lambda p: p.suffix == ".po")
-        copy_tree(ROOT / "data", share / "data",
-                  lambda p: p.suffix != ".desktop" and p.name != "comet-source.webp")
-        write(pkg / "usr/bin/theme-roller", LAUNCHER, 0o755)
-        write(pkg / "usr/share/applications" / f"{APP_ID}.desktop", DESKTOP)
-        write(pkg / "usr/share/metainfo" / f"{APP_ID}.metainfo.xml", METAINFO)
-        write(pkg / "etc/xdg/autostart/theme-roller-watch.desktop", AUTOSTART)
-        icons = pkg / "usr/share/icons/hicolor"
-        for small in sorted((ROOT / "data/icons/app").glob("*.png")):     # 16-64px, a crisp 1px edge each
-            n = small.stem
-            (icons / f"{n}x{n}/apps").mkdir(parents=True)
-            shutil.copy2(small, icons / f"{n}x{n}/apps/{APP_ID}.png")
-        (icons / "256x256/apps").mkdir(parents=True)
-        shutil.copy2(ROOT / "data/icons/xl-cheeselooks-256.png", icons / f"256x256/apps/{APP_ID}.png")
-        (icons / "scalable/apps").mkdir(parents=True)
-        shutil.copy2(ROOT / "data/icons/xl-cheeselooks.svg", icons / f"scalable/apps/{APP_ID}.svg")
-        doc = pkg / "usr/share/doc" / PACKAGE
-        write(doc / "copyright", copyright_file())
-        shutil.copy2(ROOT / "README.md", doc / "README.md")
+        stage(pkg)
         # control
         size = sum(f.stat().st_size for f in pkg.rglob("*") if f.is_file()) // 1024
         control = (f"Package: {PACKAGE}\n"
@@ -262,5 +273,8 @@ def build(out_dir: Path) -> Path:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--stage":
+        stage(Path(sys.argv[2]), docs=False)
+        sys.exit(0)
     deb = build(ROOT / "dist")
     print(f"Built {deb} ({deb.stat().st_size // 1024} KB)")

@@ -1,0 +1,106 @@
+# Publishing to the PPA
+
+Theme Roller is published two ways from the same files:
+
+- the `.deb` on GitHub's Releases page (`tools/build-deb.py`)
+- a Launchpad PPA, so Mint users get it, and its updates, through apt and the
+  Update Manager (`debian/`, which runs `tools/build-deb.py --stage`)
+
+Launchpad builds the package itself from a signed source upload. These steps
+are done on your own computer: your GPG key never leaves it.
+
+## Once
+
+1. **Tools:**
+
+   ```bash
+   sudo apt install devscripts dput debhelper gnupg
+   ```
+
+2. **A Launchpad account** at <https://launchpad.net>, with the same email
+   address you'll sign packages with.
+
+3. **A GPG key** (RSA 4096, your name and that email):
+
+   ```bash
+   gpg --full-generate-key
+   ```
+
+   Then send it to Ubuntu's key server and add it to Launchpad
+   (Launchpad → your profile → OpenPGP keys; it shows the steps, including
+   the confirmation email you decrypt):
+
+   ```bash
+   gpg --keyserver keyserver.ubuntu.com --send-keys YOUR-KEY-ID
+   ```
+
+4. **Sign Launchpad's Code of Conduct** (your profile page links it). PPAs
+   need it.
+
+5. **Create the PPA** (your profile → Create a new PPA). One PPA can hold all
+   your apps, so give it a general name, such as `xl-apps`. Users add it once:
+   `sudo add-apt-repository ppa:xlcheese/xl-apps`.
+
+6. **Your email in the packaging.** `debian/control` and `debian/changelog`
+   say `LAUNCHPAD-EMAIL`: replace it with your Launchpad email (the one on
+   your key). Commit that. Also tell the Debian tools who you are, in
+   `~/.bashrc`:
+
+   ```bash
+   export DEBFULLNAME="Wesley Hayslip"
+   export DEBEMAIL="your Launchpad email"
+   ```
+
+## Each release
+
+After the release's version is in `cheeselooks/__init__.py` and merged to main:
+
+1. **A clean copy of main:**
+
+   ```bash
+   git clone https://github.com/xlcheese/theme-roller.git && cd theme-roller
+   ```
+
+2. **The changelog entry**, for Ubuntu 24.04 "noble" (Linux Mint 22's base);
+   the version must be the app's:
+
+   ```bash
+   dch -v 0.9.4 -D noble "Theme Roller 0.9.4: see CHANGELOG.md"
+   ```
+
+   Commit it to the repository too, so the next release starts from it.
+
+3. **Build and sign the source package** (it asks for your key's passphrase):
+
+   ```bash
+   debuild -S -sa
+   ```
+
+4. **Upload:**
+
+   ```bash
+   dput ppa:xlcheese/xl-apps ../theme-roller_0.9.4_source.changes
+   ```
+
+   Launchpad emails you when it has accepted the upload, and again when it
+   has built it (usually a few minutes). The PPA's page shows the progress.
+
+5. **Other Ubuntu releases** (Mint 27's base, when it's out): on the PPA's
+   page, "Copy packages", pick the new version and the other series, "Copy
+   existing binaries". Theme Roller is the same on every release (Architecture:
+   all), so nothing needs rebuilding.
+
+A version can only be uploaded once. A fix to a release goes out as a new
+version (0.9.4.1, or 0.9.5).
+
+## Checking first
+
+Before an upload, the package can be built locally without signing, the same
+way Launchpad will:
+
+```bash
+dpkg-buildpackage -us -uc -b
+```
+
+It writes `../theme-roller_<version>_all.deb`, which should hold the same
+files as `tools/build-deb.py`'s (the tests check the two stay in step).

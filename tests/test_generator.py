@@ -1200,6 +1200,25 @@ class RenderAndInstallTests(unittest.TestCase):
                                  "palette": {"menu": "lighter(base, 0.3)"}})
         self.assertEqual(errs, [])
 
+    def test_debian_packaging_matches(self):
+        """debian/ (the PPA's official build) stays in step with tools/build-deb.py
+        and the version: same version, same dependencies, same file layout."""
+        import importlib.util, re as _re
+        import cheeselooks
+        spec = importlib.util.spec_from_file_location("bd", REPO / "tools/build-deb.py")
+        bd = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bd)
+        top = (REPO / "debian/changelog").read_text().split("\n", 1)[0]
+        self.assertEqual(_re.search(r"\(([^)]+)\)", top).group(1), cheeselooks.__version__)
+        control = (REPO / "debian/control").read_text()
+        for dep in (d.strip() for d in bd.DEPENDS.split(",")):
+            self.assertIn(dep, control)
+        self.assertIn("tools/build-deb.py --stage debian/theme-roller", (REPO / "debian/rules").read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            bd.stage(Path(tmp), docs=False)
+            self.assertTrue((Path(tmp) / "usr/bin/theme-roller").is_file())
+            self.assertFalse((Path(tmp) / "usr/share/doc").exists())             # debhelper's job there
+
     def test_cinnamon_scrollbar_override(self):
         """Cinnamon's Themes settings can force a scrollbar width in your own
         gtk.css, over any theme: the Details tab names it (xl_cheese)."""
