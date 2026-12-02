@@ -7,7 +7,7 @@
 <p align="center"><b>Good ol' fashioned Linux desktop theming for your Linux Mint Cinnamon desktop.</b></p>
 
 <p align="center">
-  <a href="https://github.com/xlcheese/theme-roller/releases/latest"><b>⬇&nbsp;Download for Linux&nbsp;Mint&nbsp;22&nbsp;(.deb)</b></a>
+  <a href="https://github.com/xlcheese/theme-roller/releases/latest"><b>⬇&nbsp;Download for Linux&nbsp;Mint&nbsp;22 and 27&nbsp;(.deb)</b></a>
 </p>
 
 <p align="center">
