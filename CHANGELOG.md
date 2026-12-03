@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.9.4: A more vivid icon, a tidier uninstall, and a PPA
+
+Theme Roller is on a Launchpad PPA, so updates come through the Update Manager. It has a more vivid icon, it leaves less behind when you uninstall it, and two GTK 3 fixes: drop-down lists and Nemo's path bar.
 
 - **Nemo's path bar keeps its right end:** when the whole path fits, Nemo shows its ▶ arrow greyed out at the end of the row. It was drawn flat, so the last folder button seemed to lose its right border. It now keeps its button, greyed out, as in Mint-Y.
 - **Uninstalling leaves less behind:**

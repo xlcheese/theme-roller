@@ -28,7 +28,7 @@ Somewhere along the way this got lost. Today you get an accent color, a light or
 
 Theme Roller brings it back. Choose your colors, turn some knobs and dials, then click **Apply**. Your entire desktop theme changes within a second. You can make endless color and style changes from just living on the first few tabs of Theme Roller. If you want to dive deeper just click through the rest of the tabs which include the Cinnamon panel and menu, Window borders, Terminal, Icons, and other widgets if you want them.
 
-> **Status:** 0.9.3 is the latest release. It's tested on Linux Mint 22 with Cinnamon, and on the Linux Mint 27 beta (Wayland). If something looks wrong on your desktop, please [open an issue](https://github.com/xlcheese/theme-roller/issues) with a screenshot. What's new is in the [changelog](CHANGELOG.md).
+> **Status:** 0.9.4 is the latest release. It's tested on Linux Mint 22 with Cinnamon, and on the Linux Mint 27 beta (Wayland). If something looks wrong on your desktop, please [open an issue](https://github.com/xlcheese/theme-roller/issues) with a screenshot. What's new is in the [changelog](CHANGELOG.md).
 
 ## Custom colors throughout
 
@@ -128,7 +128,17 @@ Theme Roller speaks English, Spanish, German, French, Brazilian Portuguese, Ital
 
 ## Installing
 
-On Linux Mint 22, download `theme-roller_<version>_all.deb` from the [Releases page](https://github.com/xlcheese/theme-roller/releases) and double-click it, or from a terminal:
+On Linux Mint 22 or 27, add Theme Roller's PPA and install it. Updates then come through the Update Manager:
+
+```bash
+sudo add-apt-repository ppa:xl-cheese/xl-apps
+```
+
+```bash
+sudo apt update && sudo apt install theme-roller
+```
+
+Or download `theme-roller_<version>_all.deb` from the [Releases page](https://github.com/xlcheese/theme-roller/releases) and double-click it, or from a terminal:
 
 ```bash
 sudo apt install ./theme-roller_*_all.deb

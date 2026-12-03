@@ -61,10 +61,11 @@ After the release's version is in `cheeselooks/__init__.py` and merged to main:
    ```
 
 2. **The changelog entry**, for Ubuntu 24.04 "noble" (Linux Mint 22's base);
-   the version must be the app's:
+   the version must be the app's. The release pull request usually adds it
+   already (check the top of `debian/changelog`). If it doesn't:
 
    ```bash
-   dch -v 0.9.4 -D noble "Theme Roller 0.9.4: see CHANGELOG.md"
+   dch -v 0.9.5 -D noble "Theme Roller 0.9.5: see CHANGELOG.md"
    ```
 
    Commit it to the repository too, so the next release starts from it.
@@ -78,7 +79,7 @@ After the release's version is in `cheeselooks/__init__.py` and merged to main:
 4. **Upload:**
 
    ```bash
-   dput ppa:xl-cheese/xl-apps ../theme-roller_0.9.4_source.changes
+   dput ppa:xl-cheese/xl-apps ../theme-roller_<version>_source.changes
    ```
 
    Launchpad emails you when it has accepted the upload. The build takes a
