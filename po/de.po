@@ -711,8 +711,10 @@ msgstr ""
 "Mints Standardthema kommt zurück, die Farben von Theme Roller verschwinden aus deinen Anwendungen und der Themenwächter startet nicht mehr bei der Anmeldung. Tu das vor dem Deinstallieren von Theme Roller."
 
 #: cheeselooks/app.py:1140
-msgid "Also delete my settings and my own themes and styles"
-msgstr "Auch meine Einstellungen und meine eigenen Themen und Stile löschen"
+msgid ""
+"Also delete my settings, along with any themes and styles created with Theme Roller"
+msgstr ""
+"Auch meine Einstellungen löschen, zusammen mit allen Themen und Stilen, die mit Theme Roller erstellt wurden"
 
 #: cheeselooks/app.py:1141
 msgid ""

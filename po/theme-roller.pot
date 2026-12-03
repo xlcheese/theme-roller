@@ -680,7 +680,8 @@ msgid ""
 msgstr ""
 
 #: cheeselooks/app.py:1140
-msgid "Also delete my settings and my own themes and styles"
+msgid ""
+"Also delete my settings, along with any themes and styles created with Theme Roller"
 msgstr ""
 
 #: cheeselooks/app.py:1141

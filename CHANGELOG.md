@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **Uninstalling leaves less behind:**
-  - **Remove from my desktop…** can now also delete your settings and your own themes and styles (**Also delete my settings and my own themes and styles**, or `theme-roller remove --all`), leaving no trace in your home folder. Theme Roller then closes.
+  - **Remove from my desktop…** can now also delete your settings and your own themes and styles (**Also delete my settings, along with any themes and styles created with Theme Roller**, or `theme-roller remove --all`), leaving no trace in your home folder. Theme Roller then closes.
   - Uninstalled without that step, Qt apps go back to normal at the next login: Theme Roller's lines in `~/.profile` only apply while it's installed. The next Apply updates them.
   - The colors Theme Roller adds for GTK 4 apps now say in the file how to take them out.
   - The README has a new section for anyone who already uninstalled: a one-line command that runs Theme Roller's remove without installing it again, and a list of what's left to tidy by hand.

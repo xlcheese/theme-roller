@@ -1137,7 +1137,9 @@ class SettingsWindow(Gtk.ApplicationWindow):
             "Mint's default theme comes back, Theme Roller's colors leave your apps, and the theme "
             "watcher stops starting at login. Do this before uninstalling Theme Roller."))
         # for people not coming back (xl_cheese, 3 Dec 2026): no trace left
-        everything = Gtk.CheckButton(label=_("Also delete my settings and my own themes and styles"))
+        everything = Gtk.CheckButton(label=_("Also delete my settings, along with any themes and styles created with Theme Roller"))
+        everything.get_child().set_line_wrap(True)          # long in some languages: wrap, don't widen
+        everything.get_child().set_max_width_chars(48)
         everything.set_tooltip_text(_("Leaves no trace of Theme Roller in your home folder. "
                                       "Leave this off to pick up where you left off if you install it again."))
         d.get_message_area().pack_start(everything, False, False, 6)

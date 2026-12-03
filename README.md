@@ -146,7 +146,7 @@ First open Theme Roller and click **About → Remove from my desktop…** (or ru
 sudo apt remove theme-roller
 ```
 
-The first step matters because the package can't tidy your home folder itself. It does that tidying: Mint's default theme comes back, Theme Roller's colors leave your apps, and its files go. Your settings and your own themes stay in `~/.config/theme-roller` and `~/.local/share/theme-roller`, in case you come back. To remove every trace, tick **Also delete my settings and my own themes and styles** in the same window (or run `theme-roller remove --all`).
+The first step matters because the package can't tidy your home folder itself. It does that tidying: Mint's default theme comes back, Theme Roller's colors leave your apps, and its files go. Your settings and your own themes stay in `~/.config/theme-roller` and `~/.local/share/theme-roller`, in case you come back. To remove every trace, tick **Also delete my settings, along with any themes and styles created with Theme Roller** in the same window (or run `theme-roller remove --all`).
 
 #### Already uninstalled without that step?
 

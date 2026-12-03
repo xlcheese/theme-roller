@@ -709,8 +709,10 @@ msgstr ""
 "Torna il tema predefinito di Mint, i colori di Theme Roller lasciano le tue applicazioni e il controllo del tema smette di avviarsi all'accesso. Fallo prima di disinstallare Theme Roller."
 
 #: cheeselooks/app.py:1140
-msgid "Also delete my settings and my own themes and styles"
-msgstr "Elimina anche le mie impostazioni e i miei temi e stili"
+msgid ""
+"Also delete my settings, along with any themes and styles created with Theme Roller"
+msgstr ""
+"Elimina anche le mie impostazioni, insieme a tutti i temi e stili creati con Theme Roller"
 
 #: cheeselooks/app.py:1141
 msgid ""

@@ -708,8 +708,10 @@ msgstr ""
 "Вернётся стандартная тема Mint, цвета Theme Roller уйдут из ваших приложений, а наблюдатель за темой перестанет запускаться при входе. Сделайте это перед удалением Theme Roller."
 
 #: cheeselooks/app.py:1140
-msgid "Also delete my settings and my own themes and styles"
-msgstr "Также удалить мои настройки и мои собственные темы и стили"
+msgid ""
+"Also delete my settings, along with any themes and styles created with Theme Roller"
+msgstr ""
+"Также удалить мои настройки и все темы и стили, созданные в Theme Roller"
 
 #: cheeselooks/app.py:1141
 msgid ""

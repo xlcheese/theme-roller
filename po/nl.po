@@ -710,8 +710,10 @@ msgstr ""
 "Het standaardthema van Mint komt terug, de kleuren van Theme Roller verdwijnen uit je apps, en de themabewaker start niet meer bij het aanmelden. Doe dit voor je Theme Roller verwijdert."
 
 #: cheeselooks/app.py:1140
-msgid "Also delete my settings and my own themes and styles"
-msgstr "Ook mijn instellingen en mijn eigen thema's en stijlen verwijderen"
+msgid ""
+"Also delete my settings, along with any themes and styles created with Theme Roller"
+msgstr ""
+"Ook mijn instellingen verwijderen, samen met alle thema's en stijlen die met Theme Roller zijn gemaakt"
 
 #: cheeselooks/app.py:1141
 msgid ""
