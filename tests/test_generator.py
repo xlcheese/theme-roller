@@ -992,6 +992,16 @@ class RenderAndInstallTests(unittest.TestCase):
                             for url in _re.findall(r'url\("(assets/tb-[^"]+)"\)', css.read_text()):
                                 self.assertTrue((theme / folder / url).exists(), (name, folder, url))
 
+    def test_gtk3_combobox_appears_as_list(self):
+        # GTK 3's pop-up combo menu closes at once when the mouse moves while clicking
+        st = styles.load(DEFAULT_STYLE)
+        with tempfile.TemporaryDirectory() as tmp:
+            theme = Path(tmp) / "xl-Cheeselooks"
+            install.install(REPO / "templates", tokens.build(defaults(), st), theme, Path(tmp) / "good")
+            text = (theme / "gtk-3.0" / "xl.css").read_text()
+            self.assertIn("combobox,\n.linked > combobox > box > button.combo {\n  -GtkComboBox-appears-as-list: 1; }", text)
+            self.assertNotIn("appears-as-list", (theme / "gtk-4.0" / "xl.css").read_text())
+
     def test_glyph_sets(self):
         import re as _re
         import xml.dom.minidom

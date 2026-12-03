@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Drop-down lists in GTK 3 apps open even while the mouse is moving.** GTK 3's drop-down menu closed again at once if the mouse moved as you clicked, so you had to hold it still first. They now open as a list below the button. The fix came from a Reddit user; thank you.
+- **Theme Roller on a PPA:** `sudo add-apt-repository ppa:xl-cheese/xl-apps`, then `sudo apt install theme-roller`, and updates arrive through the Update Manager.
+
 ## 0.9.3: Lit from below, a second accent, and three new themes
 
 A new inverted gradient for buttons, title bars, the panel and its menu; spin() and saturate() for colours that follow your accent; three new themes; and Theme Roller reopens where you left off.
