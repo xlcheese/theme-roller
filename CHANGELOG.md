@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Nemo's path bar keeps its right end:** when the whole path fits, Nemo shows its ▶ arrow greyed out at the end of the row. It was drawn flat, so the last folder button seemed to lose its right border. It now keeps its button, greyed out, as in Mint-Y.
 - **Uninstalling leaves less behind:**
   - **Remove from my desktop…** can now also delete your settings and your own themes and styles (**Also delete my settings, along with any themes and styles created with Theme Roller**, or `theme-roller remove --all`), leaving no trace in your home folder. Theme Roller then closes.
   - Uninstalled without that step, Qt apps go back to normal at the next login: Theme Roller's lines in `~/.profile` only apply while it's installed. The next Apply updates them.

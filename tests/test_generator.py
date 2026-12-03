@@ -1002,6 +1002,19 @@ class RenderAndInstallTests(unittest.TestCase):
             self.assertIn("combobox,\n.linked > combobox > box > button.combo {\n  -GtkComboBox-appears-as-list: 1; }", text)
             self.assertNotIn("appears-as-list", (theme / "gtk-4.0" / "xl.css").read_text())
 
+    def test_path_bar_arrow_keeps_its_button_when_disabled(self):
+        # Nemo keeps its greyed-out ▶ at the end of the path; drawn flat, the row
+        # seemed to lose its right end (xl_cheese, 3 Dec 2026)
+        st = styles.load(DEFAULT_STYLE)
+        with tempfile.TemporaryDirectory() as tmp:
+            theme = Path(tmp) / "t"
+            install.install(REPO / "templates", tokens.build(defaults(), st), theme, Path(tmp) / "good")
+            css = (theme / "gtk-3.0" / "xl.css").read_text()
+            flat = css[css.index("headerbar button:disabled:not(:checked)"):]
+            flat = flat[:flat.index("{")]
+            for sel in flat.split(","):
+                self.assertIn(":not(.slider-button)", sel, sel)
+
     def test_glyph_sets(self):
         import re as _re
         import xml.dom.minidom
