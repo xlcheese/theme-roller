@@ -1135,9 +1135,15 @@ class SettingsWindow(Gtk.ApplicationWindow):
                               text=_("Remove Theme Roller from your desktop?"))
         d.format_secondary_text(_(
             "Mint's default theme comes back, Theme Roller's colors leave your apps, and the theme "
-            "watcher stops starting at login. Your settings and your own themes stay, so you can pick "
-            "up where you left off. Do this before uninstalling Theme Roller."))
+            "watcher stops starting at login. Do this before uninstalling Theme Roller."))
+        # for people not coming back (xl_cheese, 3 Dec 2026): no trace left
+        everything = Gtk.CheckButton(label=_("Also delete my settings and my own themes and styles"))
+        everything.set_tooltip_text(_("Leaves no trace of Theme Roller in your home folder. "
+                                      "Leave this off to pick up where you left off if you install it again."))
+        d.get_message_area().pack_start(everything, False, False, 6)
+        everything.show()
         answer = d.run()
+        all_of_it = everything.get_active()
         d.destroy()
         if answer != Gtk.ResponseType.OK:
             return
@@ -1146,12 +1152,28 @@ class SettingsWindow(Gtk.ApplicationWindow):
         def work() -> None:
             from . import remove
             try:
-                remove.remove()
+                remove.remove(everything=all_of_it)
+                if all_of_it:
+                    GLib.idle_add(self._removed_everything)
+                    return
                 GLib.idle_add(self.status.set_text, _(
                     "Theme Roller is off your desktop. You can uninstall it now; Apply puts it back."))
             except Exception as exc:  # report anything to the user
                 GLib.idle_add(self.say, _("Remove failed: {problem}").format(problem=exc), "error")
         threading.Thread(target=work, daemon=True).start()
+
+    def _removed_everything(self) -> bool:
+        """Everything is gone: say so and close, so nothing is written again."""
+        d = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.INFO,
+                              buttons=Gtk.ButtonsType.OK,
+                              text=_("Theme Roller is off your desktop"))
+        d.format_secondary_text(_("Your settings and your own themes and styles are deleted too, so "
+                                  "nothing of Theme Roller is left in your home folder. You can "
+                                  "uninstall it now. Theme Roller closes."))
+        d.run()
+        d.destroy()
+        self.get_application().quit()
+        return False
 
     def _docs_tab(self, grid: Gtk.Grid) -> Gtk.Grid:
         row = 0

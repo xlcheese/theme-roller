@@ -19,11 +19,11 @@ msgstr "Globale"
 msgid "Panel & Menu"
 msgstr "Pannello e menu"
 
-#: cheeselooks/app.py:50 cheeselooks/app.py:70 cheeselooks/app.py:729
+#: cheeselooks/app.py:50 cheeselooks/app.py:70 cheeselooks/app.py:731
 msgid "Theme"
 msgstr "Tema"
 
-#: cheeselooks/app.py:51 cheeselooks/app.py:93 cheeselooks/app.py:1358 cheeselooks/app.py:1380
+#: cheeselooks/app.py:51 cheeselooks/app.py:93 cheeselooks/app.py:1382 cheeselooks/app.py:1404
 msgid "Terminal"
 msgstr "Terminale"
 
@@ -263,7 +263,7 @@ msgstr "Colore"
 msgid "Mode"
 msgstr "Modalità"
 
-#: cheeselooks/app.py:121 cheeselooks/app.py:50 cheeselooks/app.py:78 cheeselooks/app.py:1164 cheeselooks/app.py:827
+#: cheeselooks/app.py:121 cheeselooks/app.py:50 cheeselooks/app.py:78 cheeselooks/app.py:1188 cheeselooks/app.py:829
 msgid "Style"
 msgstr "Stile"
 
@@ -271,7 +271,7 @@ msgstr "Stile"
 msgid "Width"
 msgstr "Larghezza"
 
-#: cheeselooks/app.py:122 cheeselooks/app.py:944
+#: cheeselooks/app.py:122 cheeselooks/app.py:946
 msgid "GNOME-style apps"
 msgstr "App in stile GNOME"
 
@@ -291,7 +291,7 @@ msgstr "Secondo colore"
 msgid "Velocitty opacity"
 msgstr "Opacità di Velocitty"
 
-#: cheeselooks/app.py:125 cheeselooks/app.py:947
+#: cheeselooks/app.py:125 cheeselooks/app.py:949
 msgid "Flatpak apps"
 msgstr "Applicazioni Flatpak"
 
@@ -381,7 +381,7 @@ msgstr "Meno recenti"
 msgid "Z–A"
 msgstr "Z–A"
 
-#: cheeselooks/app.py:222 cheeselooks/app.py:1329 cheeselooks/app.py:889 settings._RULES
+#: cheeselooks/app.py:222 cheeselooks/app.py:1353 cheeselooks/app.py:891 settings._RULES
 msgid "Colors"
 msgstr "Colori"
 
@@ -445,242 +445,242 @@ msgstr "Ripristina tutto"
 msgid "No stripes"
 msgstr "Senza strisce"
 
-#: cheeselooks/app.py:741
+#: cheeselooks/app.py:743
 msgid "Save Theme…"
 msgstr "Salva tema…"
 
-#: cheeselooks/app.py:742
+#: cheeselooks/app.py:744
 msgid "Keep your Custom settings as a theme with its own name"
 msgstr ""
 "Conserva le impostazioni di Personalizzato come un tema con un nome suo"
 
-#: cheeselooks/app.py:744 cheeselooks/app.py:1890
+#: cheeselooks/app.py:746 cheeselooks/app.py:1918
 msgid "Duplicate"
 msgstr "Duplica"
 
-#: cheeselooks/app.py:745
+#: cheeselooks/app.py:747
 msgid "Save a copy of the selected theme as one of your themes"
 msgstr "Salva una copia del tema selezionato come uno dei tuoi temi"
 
-#: cheeselooks/app.py:747 cheeselooks/app.py:1910
+#: cheeselooks/app.py:749 cheeselooks/app.py:1938
 msgid "Rename"
 msgstr "Rinomina"
 
-#: cheeselooks/app.py:748
+#: cheeselooks/app.py:750
 msgid "Rename one of your themes (built-in themes keep their names)"
 msgstr "Rinomina uno dei tuoi temi (i temi inclusi mantengono il loro nome)"
 
-#: cheeselooks/app.py:750 cheeselooks/app.py:1289
+#: cheeselooks/app.py:752 cheeselooks/app.py:1313
 msgid "Delete"
 msgstr "Elimina"
 
-#: cheeselooks/app.py:784
+#: cheeselooks/app.py:786
 msgid "Sort:"
 msgstr "Ordina:"
 
-#: cheeselooks/app.py:804
+#: cheeselooks/app.py:806
 msgid "Your theme"
 msgstr "Il tuo tema"
 
-#: cheeselooks/app.py:819
+#: cheeselooks/app.py:821
 msgid "Your latest changes"
 msgstr "Le tue ultime modifiche"
 
-#: cheeselooks/app.py:819
+#: cheeselooks/app.py:821
 #, python-brace-format
 msgid "Your latest changes, based on {theme}"
 msgstr "Le tue ultime modifiche, basate su {theme}"
 
-#: cheeselooks/app.py:861
+#: cheeselooks/app.py:863
 msgid "Your style"
 msgstr "Il tuo stile"
 
-#: cheeselooks/app.py:872
+#: cheeselooks/app.py:874
 msgid "Theme default"
 msgstr "Predefinito del tema"
 
-#: cheeselooks/app.py:941
+#: cheeselooks/app.py:943
 msgid "Off: switch it on in the Integration tab"
 msgstr "Disattivato: attivalo nella scheda Integrazione"
 
-#: cheeselooks/app.py:941
+#: cheeselooks/app.py:943
 msgid "On"
 msgstr "Attivo"
 
-#: cheeselooks/app.py:943
+#: cheeselooks/app.py:945
 msgid "Follow the theme on their own"
 msgstr "Seguono il tema da sole"
 
-#: cheeselooks/app.py:943
+#: cheeselooks/app.py:945
 msgid "Nothing to do: they always match."
 msgstr "Niente da fare: si abbinano sempre."
 
-#: cheeselooks/app.py:945
+#: cheeselooks/app.py:947
 msgid "Colors on"
 msgstr "Colori attivi"
 
-#: cheeselooks/app.py:945
+#: cheeselooks/app.py:947
 msgid "Off: set GNOME-style apps to Colors in the Integration tab"
 msgstr ""
 "Disattivato: imposta App in stile GNOME su Colori nella scheda Integrazione"
 
-#: cheeselooks/app.py:946
+#: cheeselooks/app.py:948
 msgid "Colors and full styling on"
 msgstr "Colori e stile completo attivi"
 
-#: cheeselooks/app.py:949
+#: cheeselooks/app.py:951
 msgid ". GNOME-style ones also need GNOME-style apps set to Colors"
 msgstr ". Quelle in stile GNOME richiedono anche App in stile GNOME su Colori"
 
-#: cheeselooks/app.py:950
+#: cheeselooks/app.py:952
 msgid "Qt apps"
 msgstr "Applicazioni Qt"
 
-#: cheeselooks/app.py:951
+#: cheeselooks/app.py:953
 msgid "Text editors"
 msgstr "Editor di testo"
 
-#: cheeselooks/app.py:952
+#: cheeselooks/app.py:954
 msgid "Run in a terminal"
 msgstr "Si avviano in un terminale"
 
-#: cheeselooks/app.py:952
+#: cheeselooks/app.py:954
 msgid "They use the terminal's colors (Terminal tab)."
 msgstr "Usano i colori del terminale (scheda Terminale)."
 
-#: cheeselooks/app.py:953
+#: cheeselooks/app.py:955
 msgid "They draw their own look; no theme reaches them."
 msgstr "Disegnano il proprio aspetto; nessun tema le raggiunge."
 
-#: cheeselooks/app.py:953
+#: cheeselooks/app.py:955
 msgid "Web-based apps"
 msgstr "Applicazioni web"
 
-#: cheeselooks/app.py:954
+#: cheeselooks/app.py:956
 msgid "Couldn't tell"
 msgstr "Impossibile dirlo"
 
-#: cheeselooks/app.py:954
+#: cheeselooks/app.py:956
 msgid "Many of these draw their own look."
 msgstr "Molte di queste disegnano il proprio aspetto."
 
-#: cheeselooks/app.py:956
+#: cheeselooks/app.py:958
 msgid "Your apps"
 msgstr "Le tue applicazioni"
 
-#: cheeselooks/app.py:957
+#: cheeselooks/app.py:959
 msgid "Close"
 msgstr "Chiudi"
 
-#: cheeselooks/app.py:962
+#: cheeselooks/app.py:964
 #, python-brace-format
 msgid ""
 "{count} apps in your menu, by kind. Changes show after Apply, in apps opened afterwards."
 msgstr ""
 "{count} applicazioni nel tuo menu, per tipo. Le modifiche si vedono dopo Applica, nelle applicazioni aperte in seguito."
 
-#: cheeselooks/app.py:987
+#: cheeselooks/app.py:989
 msgid "Take colors out of apps"
 msgstr "Togli i colori dalle applicazioni"
 
-#: cheeselooks/app.py:991
+#: cheeselooks/app.py:993
 msgid ""
 "Theme Roller's colors are out of your apps. Reopen open apps. The next Apply puts them back."
 msgstr ""
 "I colori di Theme Roller sono stati tolti dalle tue applicazioni. Riapri le applicazioni aperte. Il prossimo Applica li rimette."
 
-#: cheeselooks/app.py:994
+#: cheeselooks/app.py:996
 msgid ""
 "Removes Theme Roller's colors from all apps now. Your settings and the theme stay; the next Apply puts the colors back."
 msgstr ""
 "Toglie subito i colori di Theme Roller da tutte le applicazioni. Le impostazioni e il tema restano; il prossimo Applica rimette i colori."
 
-#: cheeselooks/app.py:1003
+#: cheeselooks/app.py:1005
 msgid "Colors from"
 msgstr "Colori da"
 
-#: cheeselooks/app.py:1010
+#: cheeselooks/app.py:1012
 msgid "Wallpaper"
 msgstr "Sfondo del desktop"
 
-#: cheeselooks/app.py:1011
+#: cheeselooks/app.py:1013
 msgid "Take an accent from your desktop wallpaper"
 msgstr "Prendi un accento dallo sfondo del desktop"
 
-#: cheeselooks/app.py:1013
+#: cheeselooks/app.py:1015
 msgid "Image…"
 msgstr "Immagine…"
 
-#: cheeselooks/app.py:1014
+#: cheeselooks/app.py:1016
 msgid "Take an accent from any picture"
 msgstr "Prendi un accento da qualsiasi immagine"
 
-#: cheeselooks/app.py:1032
+#: cheeselooks/app.py:1034
 msgid "Take colors from a picture"
 msgstr "Prendi i colori da un'immagine"
 
-#: cheeselooks/app.py:1033 cheeselooks/app.py:1186 cheeselooks/app.py:1801 cheeselooks/app.py:1859
+#: cheeselooks/app.py:1035 cheeselooks/app.py:1210 cheeselooks/app.py:1829 cheeselooks/app.py:1887
 msgid "Cancel"
 msgstr "Annulla"
 
-#: cheeselooks/app.py:1033
+#: cheeselooks/app.py:1035
 msgid "Use"
 msgstr "Usa"
 
-#: cheeselooks/app.py:1035
+#: cheeselooks/app.py:1037
 msgid "Pictures"
 msgstr "Immagini"
 
-#: cheeselooks/app.py:1047
+#: cheeselooks/app.py:1049
 msgid ""
 "Couldn't find your wallpaper (Cinnamon's background setting has no picture)."
 msgstr ""
 "Sfondo del desktop non trovato (lo sfondo di Cinnamon non ha un'immagine)."
 
-#: cheeselooks/app.py:1052
+#: cheeselooks/app.py:1054
 #, python-brace-format
 msgid "Couldn't read {file}: {problem}"
 msgstr "Impossibile leggere {file}: {problem}"
 
-#: cheeselooks/app.py:1058
+#: cheeselooks/app.py:1060
 #, python-brace-format
 msgid "Use {color} as the accent"
 msgstr "Usa {color} come accento"
 
-#: cheeselooks/app.py:1073
+#: cheeselooks/app.py:1075
 #, python-brace-format
 msgid "Accent from {file}. Or click another color."
 msgstr "Accento preso da {file}. Oppure fai clic su un altro colore."
 
-#: cheeselooks/app.py:1075
+#: cheeselooks/app.py:1077
 #, python-brace-format
 msgid "{file} has no colors vivid enough for an accent."
 msgstr "{file} non ha colori abbastanza vivaci per un accento."
 
-#: cheeselooks/app.py:1101
+#: cheeselooks/app.py:1103
 msgid ""
 "The xl-Cheeselooks theme maker for Linux Mint and the Cinnamon desktop: your colors and shapes, drawn by a style, for GTK 3 and GTK 4 apps, libadwaita apps, the Cinnamon panel and menus, and the window borders."
 msgstr ""
 "Il creatore del tema xl-Cheeselooks per Linux Mint e il desktop Cinnamon: i tuoi colori e le tue forme, disegnati da uno stile, per applicazioni GTK 3 e GTK 4, applicazioni libadwaita, il pannello e i menu di Cinnamon e i bordi delle finestre."
 
-#: cheeselooks/app.py:1105
+#: cheeselooks/app.py:1107
 msgid "Website"
 msgstr "Sito web"
 
-#: cheeselooks/app.py:1109
+#: cheeselooks/app.py:1111
 #, python-brace-format
 msgid "Enjoying {app}? It's free and always will be."
 msgstr "Ti piace {app}? È gratuito e lo sarà sempre."
 
-#: cheeselooks/app.py:1110
+#: cheeselooks/app.py:1112
 msgid "Leave a tip ☕"
 msgstr "Lascia una mancia ☕"
 
-#: cheeselooks/app.py:1115
+#: cheeselooks/app.py:1117
 msgid "Developed with the help of Claude, an AI assistant by Anthropic"
 msgstr "Sviluppato con l'aiuto di Claude, un assistente IA di Anthropic"
 
-#: cheeselooks/app.py:1116
+#: cheeselooks/app.py:1118
 msgid ""
 "This program comes with absolutely no warranty.\n"
 "See the <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU General Public License, version 3 or later</a> for details."
@@ -688,511 +688,531 @@ msgstr ""
 "Questo programma è fornito senza alcuna garanzia.\n"
 "Per i dettagli consulta la <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU General Public License, versione 3 o successiva</a>."
 
-#: cheeselooks/app.py:1121
+#: cheeselooks/app.py:1123
 msgid "Remove from my desktop…"
 msgstr "Rimuovi dal mio desktop…"
 
-#: cheeselooks/app.py:1122
+#: cheeselooks/app.py:1124
 msgid ""
 "Before uninstalling Theme Roller: puts Mint's default theme back and takes Theme Roller's colors out of your apps"
 msgstr ""
 "Prima di disinstallare Theme Roller: rimette il tema predefinito di Mint e toglie i colori di Theme Roller dalle tue applicazioni"
 
-#: cheeselooks/app.py:1133
+#: cheeselooks/app.py:1135
 msgid "Remove Theme Roller from your desktop?"
 msgstr "Rimuovere Theme Roller dal tuo desktop?"
 
-#: cheeselooks/app.py:1134
+#: cheeselooks/app.py:1136
 msgid ""
-"Mint's default theme comes back, Theme Roller's colors leave your apps, and the theme watcher stops starting at login. Your settings and your own themes stay, so you can pick up where you left off. Do this before uninstalling Theme Roller."
+"Mint's default theme comes back, Theme Roller's colors leave your apps, and the theme watcher stops starting at login. Do this before uninstalling Theme Roller."
 msgstr ""
-"Torna il tema predefinito di Mint, i colori di Theme Roller lasciano le tue applicazioni e il controllo del tema smette di avviarsi all'accesso. Le impostazioni e i tuoi temi restano, così puoi riprendere da dove avevi lasciato. Fallo prima di disinstallare Theme Roller."
+"Torna il tema predefinito di Mint, i colori di Theme Roller lasciano le tue applicazioni e il controllo del tema smette di avviarsi all'accesso. Fallo prima di disinstallare Theme Roller."
 
-#: cheeselooks/app.py:1142
+#: cheeselooks/app.py:1140
+msgid "Also delete my settings and my own themes and styles"
+msgstr "Elimina anche le mie impostazioni e i miei temi e stili"
+
+#: cheeselooks/app.py:1141
+msgid ""
+"Leaves no trace of Theme Roller in your home folder. Leave this off to pick up where you left off if you install it again."
+msgstr ""
+"Non lascia alcuna traccia di Theme Roller nella tua cartella home. Lascialo disattivato per riprendere da dove avevi lasciato se lo reinstalli."
+
+#: cheeselooks/app.py:1150
 msgid "Removing… the desktop flickers once while it reloads."
 msgstr ""
 "Rimozione in corso… il desktop lampeggia una volta mentre si ricarica."
 
-#: cheeselooks/app.py:1148
+#: cheeselooks/app.py:1159
 msgid ""
 "Theme Roller is off your desktop. You can uninstall it now; Apply puts it back."
 msgstr ""
 "Theme Roller è stato rimosso dal desktop. Ora puoi disinstallarlo; Applica lo rimette."
 
-#: cheeselooks/app.py:1151
+#: cheeselooks/app.py:1162
 #, python-brace-format
 msgid "Remove failed: {problem}"
 msgstr "Rimozione non riuscita: {problem}"
 
-#: cheeselooks/app.py:1166
+#: cheeselooks/app.py:1169
+msgid "Theme Roller is off your desktop"
+msgstr "Theme Roller è stato rimosso dal tuo desktop"
+
+#: cheeselooks/app.py:1170
+msgid ""
+"Your settings and your own themes and styles are deleted too, so nothing of Theme Roller is left in your home folder. You can uninstall it now. Theme Roller closes."
+msgstr ""
+"Anche le tue impostazioni e i tuoi temi e stili sono stati eliminati, quindi nella tua cartella home non resta nulla di Theme Roller. Ora puoi disinstallarlo. Theme Roller si chiude."
+
+#: cheeselooks/app.py:1190
 msgid "Create a starter style…"
 msgstr "Crea uno stile di partenza…"
 
-#: cheeselooks/app.py:1168
+#: cheeselooks/app.py:1192
 msgid "Check a style sheet for issues…"
 msgstr "Controlla un foglio di stile…"
 
-#: cheeselooks/app.py:1169
+#: cheeselooks/app.py:1193
 msgid ""
 "Pick a style.toml: it's checked as Theme Roller reads it, and any problems are listed with what to fix"
 msgstr ""
 "Scegli uno style.toml: viene controllato come lo legge Theme Roller, e ogni problema è elencato con ciò che va corretto"
 
-#: cheeselooks/app.py:1176
+#: cheeselooks/app.py:1200
 msgid "Full documentation (online)"
 msgstr "Documentazione completa (online)"
 
-#: cheeselooks/app.py:1184
+#: cheeselooks/app.py:1208
 msgid "Check a style sheet"
 msgstr "Controlla un foglio di stile"
 
-#: cheeselooks/app.py:1186 cheeselooks/app.py:1313
+#: cheeselooks/app.py:1210 cheeselooks/app.py:1337
 msgid "Check"
 msgstr "Controlla"
 
-#: cheeselooks/app.py:1188
+#: cheeselooks/app.py:1212
 msgid "Style sheets (style.toml)"
 msgstr "Fogli di stile (style.toml)"
 
-#: cheeselooks/app.py:1201
+#: cheeselooks/app.py:1225
 #, python-brace-format
 msgid "“{style}” looks good"
 msgstr "«{style}» va bene"
 
-#: cheeselooks/app.py:1202
+#: cheeselooks/app.py:1226
 #, python-brace-format
 msgid "Warning: {problem}"
 msgstr "Avviso: {problem}"
 
-#: cheeselooks/app.py:1204
+#: cheeselooks/app.py:1228
 msgid "No problems found. Pick it on the Style tab to use it."
 msgstr "Nessun problema trovato. Sceglilo nella scheda Stile per usarlo."
 
-#: cheeselooks/app.py:1206
+#: cheeselooks/app.py:1230
 #, python-brace-format
 msgid "Problems to fix: {count}"
 msgstr "Problemi da correggere: {count}"
 
-#: cheeselooks/app.py:1207
+#: cheeselooks/app.py:1231
 msgid "Fix these in the file, then check it again."
 msgstr "Correggili nel file, poi controllalo di nuovo."
 
-#: cheeselooks/app.py:1219
+#: cheeselooks/app.py:1243
 msgid "the style needs a name"
 msgstr "lo stile ha bisogno di un nome"
 
-#: cheeselooks/app.py:1221
+#: cheeselooks/app.py:1245
 #, python-brace-format
 msgid "names can be up to {count} characters"
 msgstr "i nomi possono avere fino a {count} caratteri"
 
-#: cheeselooks/app.py:1223
+#: cheeselooks/app.py:1247
 msgid "names can't contain / or start with a dot"
 msgstr "i nomi non possono contenere / né iniziare con un punto"
 
-#: cheeselooks/app.py:1228
+#: cheeselooks/app.py:1252
 #, python-brace-format
 msgid "there's already a style called {name}"
 msgstr "esiste già uno stile chiamato {name}"
 
-#: cheeselooks/app.py:1229
+#: cheeselooks/app.py:1253
 msgid "Create Style"
 msgstr "Crea stile"
 
-#: cheeselooks/app.py:1229
+#: cheeselooks/app.py:1253
 msgid "Give your new style a good name."
 msgstr "Dai un bel nome al tuo nuovo stile."
 
-#: cheeselooks/app.py:1229
+#: cheeselooks/app.py:1253
 msgid "My Style"
 msgstr "Il mio stile"
 
-#: cheeselooks/app.py:1230
+#: cheeselooks/app.py:1254
 msgid "Create"
 msgstr "Crea"
 
-#: cheeselooks/app.py:1238
+#: cheeselooks/app.py:1262
 #, python-brace-format
 msgid "Created {file}. Edit it, then pick it on the Style tab."
 msgstr "Creato {file}. Modificalo, poi sceglilo nella scheda Stile."
 
-#: cheeselooks/app.py:1246
+#: cheeselooks/app.py:1270
 msgid ""
 "Share a theme as one file (.xltheme). It holds every setting, the theme's name, the version of Theme Roller it was made with, and your style when the theme uses one of your own, so the person importing it gets exactly your look."
 msgstr ""
 "Condividi un tema come un unico file (.xltheme). Contiene ogni impostazione, il nome del tema, la versione di Theme Roller con cui è stato creato e il tuo stile quando il tema ne usa uno tuo, così chi lo importa ottiene esattamente il tuo aspetto."
 
-#: cheeselooks/app.py:1253
+#: cheeselooks/app.py:1277
 msgid ""
 "Only themes made with Theme Roller (.xltheme files) can be imported. Themes installed on your computer, in ~/.themes or /usr/share/themes, can't: they're finished style sheets, with no settings for Theme Roller to read."
 msgstr ""
 "Si possono importare solo i temi creati con Theme Roller (file .xltheme). I temi installati sul computer, in ~/.themes o /usr/share/themes, no: sono fogli di stile già finiti, senza impostazioni che Theme Roller possa leggere."
 
-#: cheeselooks/app.py:1258
+#: cheeselooks/app.py:1282
 msgid "Export the current theme…"
 msgstr "Esporta il tema attuale…"
 
-#: cheeselooks/app.py:1260
+#: cheeselooks/app.py:1284
 msgid "Import a theme…"
 msgstr "Importa un tema…"
 
-#: cheeselooks/app.py:1273
+#: cheeselooks/app.py:1297
 msgid "Preview"
 msgstr "Anteprima"
 
-#: cheeselooks/app.py:1278
+#: cheeselooks/app.py:1302
 msgid "Edit"
 msgstr "Modifica"
 
-#: cheeselooks/app.py:1278
+#: cheeselooks/app.py:1302
 msgid "File"
 msgstr "File"
 
-#: cheeselooks/app.py:1278
+#: cheeselooks/app.py:1302
 msgid "View"
 msgstr "Visualizza"
 
-#: cheeselooks/app.py:1281
+#: cheeselooks/app.py:1305
 msgid "Open"
 msgstr "Apri"
 
-#: cheeselooks/app.py:1281
+#: cheeselooks/app.py:1305
 msgid "Quit"
 msgstr "Esci"
 
-#: cheeselooks/app.py:1288
+#: cheeselooks/app.py:1312
 msgid "Button"
 msgstr "Pulsante"
 
-#: cheeselooks/app.py:1288
+#: cheeselooks/app.py:1312
 msgid "Suggested"
 msgstr "Suggerito"
 
-#: cheeselooks/app.py:1295 cheeselooks/app.py:1296
+#: cheeselooks/app.py:1319 cheeselooks/app.py:1320
 msgid "Toggled"
 msgstr "Premuto"
 
-#: cheeselooks/app.py:1296 cheeselooks/app.py:1291
+#: cheeselooks/app.py:1320 cheeselooks/app.py:1315
 #, python-brace-format
 msgid "A tooltip on {button}"
 msgstr "Un suggerimento su {button}"
 
-#: cheeselooks/app.py:1301
+#: cheeselooks/app.py:1325
 msgid "Center"
 msgstr "Centro"
 
-#: cheeselooks/app.py:1301 settings._RULES
+#: cheeselooks/app.py:1325 settings._RULES
 msgid "Left"
 msgstr "Sinistra"
 
-#: cheeselooks/app.py:1301 settings._RULES
+#: cheeselooks/app.py:1325 settings._RULES
 msgid "Right"
 msgstr "Destra"
 
-#: cheeselooks/app.py:1305
+#: cheeselooks/app.py:1329
 msgid "Some text"
 msgstr "Del testo"
 
-#: cheeselooks/app.py:1309
+#: cheeselooks/app.py:1333
 msgid "Tooltip"
 msgstr "Suggerimento"
 
-#: cheeselooks/app.py:1314
+#: cheeselooks/app.py:1338
 msgid "Radio"
 msgstr "Opzione"
 
-#: cheeselooks/app.py:1329
+#: cheeselooks/app.py:1353
 msgid "Advanced"
 msgstr "Avanzate"
 
-#: cheeselooks/app.py:1329
+#: cheeselooks/app.py:1353
 msgid "General"
 msgstr "Generale"
 
-#: cheeselooks/app.py:1331
+#: cheeselooks/app.py:1355
 msgid "Fifth row"
 msgstr "Quinta riga"
 
-#: cheeselooks/app.py:1331
+#: cheeselooks/app.py:1355
 msgid "First row"
 msgstr "Prima riga"
 
-#: cheeselooks/app.py:1331
+#: cheeselooks/app.py:1355
 msgid "Fourth row"
 msgstr "Quarta riga"
 
-#: cheeselooks/app.py:1331
+#: cheeselooks/app.py:1355
 msgid "Selected row"
 msgstr "Riga selezionata"
 
-#: cheeselooks/app.py:1331
+#: cheeselooks/app.py:1355
 msgid "Third row"
 msgstr "Terza riga"
 
-#: cheeselooks/app.py:1332
+#: cheeselooks/app.py:1356
 msgid "Eighth row"
 msgstr "Ottava riga"
 
-#: cheeselooks/app.py:1332
+#: cheeselooks/app.py:1356
 msgid "Seventh row"
 msgstr "Settima riga"
 
-#: cheeselooks/app.py:1332
+#: cheeselooks/app.py:1356
 msgid "Sixth row"
 msgstr "Sesta riga"
 
-#: cheeselooks/app.py:1340
+#: cheeselooks/app.py:1364
 msgid "Desktop  Documents  Music"
 msgstr "Scrivania  Documenti  Musica"
 
-#: cheeselooks/app.py:1357
+#: cheeselooks/app.py:1381
 msgid "Accessories"
 msgstr "Accessori"
 
-#: cheeselooks/app.py:1357
+#: cheeselooks/app.py:1381
 msgid "Favorites"
 msgstr "Preferiti"
 
-#: cheeselooks/app.py:1357
+#: cheeselooks/app.py:1381
 msgid "Graphics"
 msgstr "Grafica"
 
-#: cheeselooks/app.py:1358
+#: cheeselooks/app.py:1382
 msgid "Calculator"
 msgstr "Calcolatrice"
 
-#: cheeselooks/app.py:1358 cheeselooks/app.py:1380
+#: cheeselooks/app.py:1382 cheeselooks/app.py:1404
 msgid "Files"
 msgstr "File"
 
-#: cheeselooks/app.py:1369
+#: cheeselooks/app.py:1393
 msgid "Panel and menu (drawn preview)"
 msgstr "Pannello e menu (anteprima disegnata)"
 
-#: cheeselooks/app.py:1377
+#: cheeselooks/app.py:1401
 msgid "Menu"
 msgstr "Menu"
 
-#: cheeselooks/app.py:1380
+#: cheeselooks/app.py:1404
 msgid "Browser"
 msgstr "Browser"
 
-#: cheeselooks/app.py:1505
+#: cheeselooks/app.py:1533
 #, python-brace-format
 msgid "Can't preview: {problem}"
 msgstr "Impossibile mostrare l'anteprima: {problem}"
 
-#: cheeselooks/app.py:1527
+#: cheeselooks/app.py:1555
 #, python-brace-format
 msgid "Preview CSS problem: {problem}"
 msgstr "Problema nel CSS dell'anteprima: {problem}"
 
-#: cheeselooks/app.py:1682
+#: cheeselooks/app.py:1710
 msgid "None"
 msgstr "Nessuno"
 
-#: cheeselooks/app.py:1683
+#: cheeselooks/app.py:1711
 msgid "Follow theme"
 msgstr "Segui il tema"
 
-#: cheeselooks/app.py:1692 settings._RULES
+#: cheeselooks/app.py:1720 settings._RULES
 msgid "Custom"
 msgstr "Personalizzato"
 
-#: cheeselooks/app.py:1694
+#: cheeselooks/app.py:1722
 #, python-brace-format
 msgid "<b>{name}</b> folder style"
 msgstr "Stile cartelle <b>{name}</b>"
 
-#: cheeselooks/app.py:1740
+#: cheeselooks/app.py:1768
 #, python-brace-format
 msgid "Put every tab back to {theme}. Your latest changes stay in Custom."
 msgstr ""
 "Riporta tutte le schede a {theme}. Le ultime modifiche restano in Personalizzato."
 
-#: cheeselooks/app.py:1743
+#: cheeselooks/app.py:1771
 #, python-brace-format
 msgid ""
 "Put Global back to {theme}. Other tabs keep what you set there, but colors on “Follow theme” and shapes that follow Global change with it."
 msgstr ""
 "Riporta Globale a {theme}. Le altre schede mantengono ciò che vi hai impostato, ma i colori su «Segui il tema» e le forme che seguono Globale cambiano con essa."
 
-#: cheeselooks/app.py:1747
+#: cheeselooks/app.py:1775
 #, python-brace-format
 msgid "Put {tab} back to {theme} (other tabs stay as they are)"
 msgstr "Riporta {tab} a {theme} (le altre schede restano come sono)"
 
-#: cheeselooks/app.py:1777
+#: cheeselooks/app.py:1805
 #, python-brace-format
 msgid "Theme: {theme}"
 msgstr "Tema: {theme}"
 
-#: cheeselooks/app.py:1789
+#: cheeselooks/app.py:1817
 #, python-brace-format
 msgid "Every tab reset to {theme}. Your latest changes are still in Custom."
 msgstr ""
 "Tutte le schede riportate a {theme}. Le ultime modifiche sono ancora in Personalizzato."
 
-#: cheeselooks/app.py:1796
+#: cheeselooks/app.py:1824
 #, python-brace-format
 msgid "{tab} reset to {theme}."
 msgstr "{tab} riportato a {theme}."
 
-#: cheeselooks/app.py:1800
+#: cheeselooks/app.py:1828
 msgid "Save Theme"
 msgstr "Salva tema"
 
-#: cheeselooks/app.py:1801 cheeselooks/app.py:1281
+#: cheeselooks/app.py:1829 cheeselooks/app.py:1305
 msgid "Save"
 msgstr "Salva"
 
-#: cheeselooks/app.py:1806
+#: cheeselooks/app.py:1834
 #, python-brace-format
 msgid ""
 "Name your theme. It uses the style “{style}” and all your current settings."
 msgstr ""
 "Dai un nome al tuo tema. Usa lo stile «{style}» e tutte le impostazioni attuali."
 
-#: cheeselooks/app.py:1824
+#: cheeselooks/app.py:1852
 #, python-brace-format
 msgid "{theme} copy"
 msgstr "{theme} (copia)"
 
-#: cheeselooks/app.py:1827
+#: cheeselooks/app.py:1855
 #, python-brace-format
 msgid ""
 "Up to {count} characters. Built-in themes can't be replaced; your own can."
 msgstr ""
 "Fino a {count} caratteri. I temi inclusi non si possono sostituire; i tuoi sì."
 
-#: cheeselooks/app.py:1840
+#: cheeselooks/app.py:1868
 #, python-brace-format
 msgid "Replace your theme “{theme}”?"
 msgstr "Sostituire il tuo tema «{theme}»?"
 
-#: cheeselooks/app.py:1850
+#: cheeselooks/app.py:1878
 #, python-brace-format
 msgid "Saved the theme “{theme}”."
 msgstr "Tema «{theme}» salvato."
 
-#: cheeselooks/app.py:1859
+#: cheeselooks/app.py:1887
 msgid "OK"
 msgstr "OK"
 
-#: cheeselooks/app.py:1888
+#: cheeselooks/app.py:1916
 msgid "Duplicate Theme"
 msgstr "Duplica tema"
 
-#: cheeselooks/app.py:1889
+#: cheeselooks/app.py:1917
 #, python-brace-format
 msgid "A copy of “{theme}”, as one of your themes:"
 msgstr "Una copia di «{theme}», come uno dei tuoi temi:"
 
-#: cheeselooks/app.py:1899
+#: cheeselooks/app.py:1927
 #, python-brace-format
 msgid "Duplicated “{theme}” as “{copy}”."
 msgstr "«{theme}» duplicato come «{copy}»."
 
-#: cheeselooks/app.py:1909
+#: cheeselooks/app.py:1937
 #, python-brace-format
 msgid "A new name for “{theme}”:"
 msgstr "Un nuovo nome per «{theme}»:"
 
-#: cheeselooks/app.py:1909
+#: cheeselooks/app.py:1937
 msgid "Rename Theme"
 msgstr "Rinomina tema"
 
-#: cheeselooks/app.py:1928
+#: cheeselooks/app.py:1956
 #, python-brace-format
 msgid "Renamed “{old}” to “{new}”."
 msgstr "«{old}» rinominato in «{new}»."
 
-#: cheeselooks/app.py:1934
+#: cheeselooks/app.py:1962
 #, python-brace-format
 msgid "Delete your theme “{theme}”? Its style stays installed."
 msgstr "Eliminare il tuo tema «{theme}»? Il suo stile resta installato."
 
-#: cheeselooks/app.py:1950 cheeselooks/app.py:1818
+#: cheeselooks/app.py:1978 cheeselooks/app.py:1846
 msgid "My theme"
 msgstr "Il mio tema"
 
-#: cheeselooks/app.py:1952
+#: cheeselooks/app.py:1980
 msgid "Export theme"
 msgstr "Esporta tema"
 
-#: cheeselooks/app.py:1961
+#: cheeselooks/app.py:1989
 #, python-brace-format
 msgid "Exported “{theme}” to {file}"
 msgstr "«{theme}» esportato in {file}"
 
-#: cheeselooks/app.py:1963
+#: cheeselooks/app.py:1991
 #, python-brace-format
 msgid "Export failed: {problem}"
 msgstr "Esportazione non riuscita: {problem}"
 
-#: cheeselooks/app.py:1967
+#: cheeselooks/app.py:1995
 msgid "Import theme"
 msgstr "Importa tema"
 
-#: cheeselooks/app.py:1970
+#: cheeselooks/app.py:1998
 msgid "Theme Roller themes"
 msgstr "Temi di Theme Roller"
 
-#: cheeselooks/app.py:1980
+#: cheeselooks/app.py:2008
 #, python-brace-format
 msgid "Imported “{theme}”."
 msgstr "«{theme}» importato."
 
-#: cheeselooks/app.py:1983
+#: cheeselooks/app.py:2011
 #, python-brace-format
 msgid "Import failed: {problem}"
 msgstr "Importazione non riuscita: {problem}"
 
-#: cheeselooks/app.py:1988
+#: cheeselooks/app.py:2016
 msgid "Applying… the desktop flickers once while it reloads."
 msgstr ""
 "Applicazione in corso… il desktop lampeggia una volta mentre si ricarica."
 
-#: cheeselooks/app.py:1999
+#: cheeselooks/app.py:2027
 #, python-brace-format
 msgid "Apply failed: {problem}"
 msgstr "Applicazione non riuscita: {problem}"
 
-#: cheeselooks/app.py:2018
+#: cheeselooks/app.py:2046
 #, python-brace-format
 msgid "“{theme}” is on the desktop. Revert puts the previous theme back."
 msgstr ""
 "«{theme}» è sul desktop. Ripristina precedente rimette il tema di prima."
 
-#: cheeselooks/app.py:2038
+#: cheeselooks/app.py:2066
 msgid "Reopen Velocitty to see the changes."
 msgstr "Riapri Velocitty per vedere le modifiche."
 
-#: cheeselooks/app.py:2048
+#: cheeselooks/app.py:2076
 msgid "Some older apps' title bars change at your next login."
 msgstr ""
 "In alcune app meno recenti, le barre del titolo cambieranno al prossimo accesso."
 
-#: cheeselooks/app.py:2053
+#: cheeselooks/app.py:2081
 #, python-brace-format
 msgid "These title bars change at your next login: {apps}"
 msgstr "Queste barre del titolo cambieranno al prossimo accesso: {apps}"
 
-#: cheeselooks/app.py:2058
+#: cheeselooks/app.py:2086
 msgid "Qt apps now match your theme"
 msgstr "Le applicazioni Qt ora si abbinano al tuo tema"
 
-#: cheeselooks/app.py:2071
+#: cheeselooks/app.py:2099
 msgid "Reverting… the desktop flickers once while it reloads."
 msgstr ""
 "Ripristino in corso… il desktop lampeggia una volta mentre si ricarica."
 
-#: cheeselooks/app.py:2078
+#: cheeselooks/app.py:2106
 #, python-brace-format
 msgid "Revert failed: {problem}"
 msgstr "Ripristino non riuscito: {problem}"
 
-#: cheeselooks/app.py:2088
+#: cheeselooks/app.py:2116
 msgid ""
 "The previous theme is back on the desktop. Your settings here are unchanged."
 msgstr ""
@@ -1232,7 +1252,7 @@ msgid ""
 msgstr ""
 "Raccoglitori nei tuoi colori: il colore della cartella segue l'accento, e le linee ondulate una tonalità più scura. Scegline uno e da lì in poi entrambi mantengono i loro colori; Ripristina Icone torna a seguire il tema. Tutte le altre icone restano come nel tuo tema di icone attuale. Applica per usarle."
 
-#: cheeselooks/qt.py:518
+#: cheeselooks/qt.py:553
 #, python-brace-format
 msgid ""
 "Your Qt apps now use your theme's colors.\n"
@@ -1247,13 +1267,13 @@ msgstr ""
 "\n"
 "Disattivare Integrazione → Applicazioni Qt la rimette."
 
-#: cheeselooks/qt.py:531
+#: cheeselooks/qt.py:566
 msgid ""
 "The first time, log out and back in to see your colors in Qt apps; after that, reopening them is enough. If you had your own Qt setup, it's saved and comes back when this is off."
 msgstr ""
 "La prima volta, esci dalla sessione e rientra per vedere i tuoi colori nelle applicazioni Qt; dopo basta riaprirle. Se avevi una tua configurazione Qt, viene salvata e torna quando questa opzione è disattivata."
 
-#: cheeselooks/qt.py:538
+#: cheeselooks/qt.py:573
 msgid "Needs qt5ct: sudo apt install qt5ct"
 msgstr "Richiede qt5ct: sudo apt install qt5ct"
 

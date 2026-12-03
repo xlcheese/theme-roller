@@ -534,19 +534,21 @@ def cmd_remove(args: argparse.Namespace) -> int:
     if not args.yes:
         print("This takes Theme Roller off your desktop: Mint's default theme comes back, its colors\n"
               "leave your apps, and the theme watcher stops starting at login. Your settings and\n"
-              "your own themes stay. Run it before uninstalling Theme Roller.")
+              + ("your own themes are deleted too (--all)." if args.all else "your own themes stay.")
+              + " Run it before uninstalling Theme Roller.")
         try:
             if input("Go ahead? [y/N] ").strip().lower() not in ("y", "yes"):
                 print("Nothing changed.")
                 return 1
         except EOFError:
             return 1
-    for line in remove.remove():
+    for line in remove.remove(everything=args.all):
         print(line)
     kept = remove.leftovers()
     print("Done. Theme Roller is off your desktop; you can uninstall it now.")
     if kept:
-        print("Kept (delete them too to remove every trace): " + ", ".join(str(p) for p in kept))
+        print("Kept (delete them too, or use remove --all, to remove every trace): "
+              + ", ".join(str(p) for p in kept))
     return 0
 
 
@@ -710,6 +712,8 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("remove", help="take Theme Roller off your desktop (run before uninstalling)")
     p.add_argument("--yes", action="store_true", help="don't ask first")
+    p.add_argument("--all", action="store_true",
+                   help="also delete your settings and your own themes and styles (no trace left)")
     p.set_defaults(func=cmd_remove)
 
     p = sub.add_parser("tokens", help="list every computed value (for template and style authors)")

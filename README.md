@@ -146,7 +146,26 @@ First open Theme Roller and click **About → Remove from my desktop…** (or ru
 sudo apt remove theme-roller
 ```
 
-The first step matters because the package can't tidy your home folder itself. It does that tidying: Mint's default theme comes back, Theme Roller's colors leave your apps, and its files go. Your settings and your own themes stay in `~/.config/theme-roller` and `~/.local/share/theme-roller`, in case you come back. Delete those two folders to remove every trace.
+The first step matters because the package can't tidy your home folder itself. It does that tidying: Mint's default theme comes back, Theme Roller's colors leave your apps, and its files go. Your settings and your own themes stay in `~/.config/theme-roller` and `~/.local/share/theme-roller`, in case you come back. To remove every trace, tick **Also delete my settings and my own themes and styles** in the same window (or run `theme-roller remove --all`).
+
+#### Already uninstalled without that step?
+
+Theme Roller's remove can run without installing it again. This downloads Theme Roller into a temporary folder, runs its remove (it asks first), and deletes the download:
+
+```bash
+cd /tmp && wget -qO- https://github.com/xlcheese/theme-roller/archive/refs/heads/main.tar.gz | tar xz && python3 theme-roller-main/bin/theme-roller remove --all; rm -rf /tmp/theme-roller-main
+```
+
+Leave out `--all` to keep your settings and your own themes. Or reinstall Theme Roller, click **Remove from my desktop…**, and uninstall it again.
+
+What's left behind when you skip the step, if you'd rather tidy it by hand:
+
+- **Still in use:** the theme (`~/.themes/Theme-Roller`) and folder icons (`~/.icons/Theme-Roller`). Pick another theme and icons in **System Settings → Themes** first, then delete them.
+- **GTK 4 and libadwaita apps:** Theme Roller's colors stay in `~/.config/gtk-4.0/gtk.css`, even with another theme. Delete the block from `/* xl-cheeselooks begin */` to `/* xl-cheeselooks end */` (or the whole file if nothing else is in it) and reopen your apps.
+- **Qt apps:** the Theme Roller block at the end of `~/.profile` does nothing once Theme Roller is uninstalled (from 0.9.4; before, it kept Qt apps on qt5ct). The Theme-Roller color scheme in `~/.config/qt5ct/colors/` and qt5ct's settings can be changed in **Qt5 Settings**. Flatpak Qt apps keep a `kdeglobals` in `~/.var/app/<app>/config/`.
+- **Text editors and Velocitty:** pick another color scheme in Xed, gedit or Meld (the Theme Roller scheme is in `~/.local/share/gtksourceview-*/styles/`), and another palette in Velocitty.
+- **Flatpak:** Theme Roller's lines in `~/.local/share/flatpak/overrides/global` only let Flatpak apps read the theme; they're harmless.
+- **Its own folders:** `~/.cache/theme-roller`, `~/.config/theme-roller` and `~/.local/share/theme-roller`.
 
 ### From a copy of this repository
 
@@ -176,7 +195,7 @@ Everything the app does can also be done from a terminal. `theme-roller --help` 
 | `theme-roller export-theme` / `import-theme` | Shares a theme as one `.xltheme` file |
 | `theme-roller scan --why` | Lists your apps by kind, and why for any it can't place |
 | `theme-roller set-aside` | Takes Theme Roller's colors out of your apps for now |
-| `theme-roller remove` | Takes Theme Roller off your desktop (before uninstalling) |
+| `theme-roller remove` | Takes Theme Roller off your desktop (before uninstalling); `--all` also deletes your settings and your own themes |
 
 From a copy of the repository, run them as `./bin/theme-roller …`.
 

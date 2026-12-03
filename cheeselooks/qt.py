@@ -283,6 +283,38 @@ def _profile_sets_it(text: str) -> bool:
                for line in _profile_without_ours(text).splitlines())
 
 
+def program() -> str:
+    """Theme Roller's program: the checkout's bin/theme-roller, or the installed one."""
+    checkout = paths.data_dir() / "bin" / "theme-roller"
+    if checkout.exists():
+        return str(checkout)
+    return shutil.which("theme-roller") or "/usr/bin/theme-roller"
+
+
+def profile_block() -> str:
+    """Only while Theme Roller is installed: uninstalled without taking it off
+    the desktop first, the block does nothing and Qt apps are as before at the
+    next login (xl_cheese, 3 Dec 2026: a user found files left in his home)."""
+    prog = program().replace('"', '\\"')
+    return (f"{PROFILE_START}\n"
+            f"# only while Theme Roller is installed; to take it out, run: theme-roller remove\n"
+            f'if [ -x "{prog}" ]; then\n'
+            f"    {PROFILE_LINE}\n"
+            f"    unset {STYLE_ENV}\n"
+            f"fi\n"
+            f"{PROFILE_END}\n")
+
+
+def _our_block(text: str) -> str:
+    lines = text.splitlines()
+    try:
+        a = lines.index(PROFILE_START)
+        b = lines.index(PROFILE_END, a)
+    except ValueError:
+        return ""
+    return "\n".join(lines[a:b + 1]) + "\n"
+
+
 def _set_profile(on: bool) -> str | None:
     """Our block goes at the end of ~/.profile, after any Qt line of yours, so it
     wins without your line being touched; removing it lets yours apply again."""
@@ -292,8 +324,11 @@ def _set_profile(on: bool) -> str | None:
     if on and not has and any(old in text for old in OLD_PROFILE_STARTS):
         text = _profile_without_ours(text)       # 0.9.0's block: replaced by today's
         f.write_text(text, encoding="utf-8")
+    if on and has and _our_block(text) != profile_block():
+        text = _profile_without_ours(text)       # an older block (unguarded): today's at the end
+        has = False
     if on and not has:
-        block = f"\n{PROFILE_START}\n{PROFILE_LINE}\nunset {STYLE_ENV}\n{PROFILE_END}\n"
+        block = "\n" + profile_block()
         f.write_text(text.rstrip("\n") + "\n" + block if text else block.lstrip("\n"), encoding="utf-8")
         return f"added {PROFILE_LINE} to {f} (Qt apps use it from your next login)"
     if not on and has:

@@ -2025,6 +2025,52 @@ class RenderAndInstallTests(unittest.TestCase):
                 self.assertEqual(gs[("org.cinnamon.desktop.wm.preferences", "theme")], "Mint-Y-Aqua")
                 self.assertTrue(paths.settings_file().exists() and mine.exists())
                 self.assertEqual(set(remove.leftovers()), {paths.config_dir(), mine.parents[1]})
+                remove.remove(everything=True)                       # also delete my settings and themes
+                self.assertEqual(remove.leftovers(), [])
+                self.assertFalse(paths.settings_file().exists() or mine.exists())
+                self.assertEqual(watch.run(), 0)                     # the package's watcher: nothing to do
+
+    def test_leftovers_after_uninstalling_do_nothing(self):
+        # uninstalled without Remove from my desktop (xl_cheese, 3 Dec 2026): the
+        # ~/.profile block only sets Qt's theme while the program is there, and
+        # GTK 4's block says how to take it out
+        import os
+        import subprocess
+        from unittest import mock
+        from cheeselooks import gtk4, paths
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            prog = home / "bin" / "theme-roller"
+            prog.parent.mkdir()
+            prog.write_text("#!/bin/sh\n")
+            prog.chmod(0o755)
+            env = {"XDG_CONFIG_HOME": str(home / ".config"), "XDG_DATA_HOME": str(home / ".local/share")}
+            with mock.patch.dict(os.environ, env), mock.patch.object(paths, "HOME", home), \
+                    mock.patch.object(qt, "qt5ct_installed", return_value=True), \
+                    mock.patch.object(qt, "flatpak_qt_apps", return_value=[]), \
+                    mock.patch.object(qt, "program", return_value=str(prog)):
+                # an older, unguarded block is replaced at the next Apply
+                qt.profile_file().write_text(f"# mine\n\n{qt.PROFILE_START}\n{qt.PROFILE_LINE}\n"
+                                             f"unset {qt.STYLE_ENV}\n{qt.PROFILE_END}\n")
+                qt.enable(tokens.build(defaults(), styles.load(DEFAULT_STYLE)))
+                profile = qt.profile_file().read_text()
+                self.assertEqual(profile.count(qt.PROFILE_START), 1)
+                self.assertIn(f'if [ -x "{prog}" ]; then', profile)
+                self.assertTrue(profile.startswith("# mine"))
+                qt.enable(tokens.build(defaults(), styles.load(DEFAULT_STYLE)))     # unchanged the next time
+                self.assertEqual(qt.profile_file().read_text(), profile)
+
+                def qt_theme() -> str:
+                    clean = {k: v for k, v in os.environ.items() if not k.startswith("QT_")}
+                    return subprocess.run(["sh", "-c", f'. "{qt.profile_file()}"; echo "$QT_QPA_PLATFORMTHEME"'],
+                                          capture_output=True, text=True, env=clean).stdout.strip()
+                self.assertEqual(qt_theme(), "qt5ct")            # installed
+                prog.unlink()
+                self.assertEqual(qt_theme(), "")                 # uninstalled: Qt apps as before
+            block = gtk4.block(REPO / "templates", tokens.build(defaults(), styles.load(DEFAULT_STYLE)),
+                               css_variables=True)
+            self.assertTrue(block.startswith(gtk4.BEGIN + "\n" + gtk4.NOTE))
+            self.assertIn("theme-roller remove", block)
 
     def test_watcher_autostart_when_installed(self):
         # installed, the package's /etc/xdg/autostart entry starts the watcher (and
