@@ -12,10 +12,18 @@ The artwork was painted for a white background, so its wisp tips fade to near
 white and showed as white streaks on dark buttons: near-white parts are made
 see-through (their colour without the white); coloured strands stay as painted.
 
+Then it's made as vivid as the app icon (xl_cheese, 3 Dec 2026: "the exact
+same change" as the icon's new painting): each pixel's lightness and saturation
+are mapped so their spread matches the icon's (quantile matching on HLS
+lightness and saturation; hue and transparency kept). The icon's 256px PNG is
+the reference, so run tools/make_icon.sh first.
+
 At Apply, cheeselooks/thumbnail.py recolours this master toward the theme's
 accent and writes it as the gtk-3.0, cinnamon and metacity-1 thumbnails.
 """
 from pathlib import Path
+
+import colorsys
 
 import numpy as np
 from PIL import Image
@@ -25,6 +33,30 @@ SRC = ROOT / "data" / "thumbnails" / "comet-source.webp"
 OUT = ROOT / "data" / "thumbnails" / "comet.png"
 W, H = 120, 35
 ART = (0, 249, 1449, 803)          # the artwork's box in the source
+ICON = ROOT / "data" / "icons" / "xl-cheeselooks-256.png"
+
+
+def hls(rgb: np.ndarray) -> np.ndarray:
+    return np.array([colorsys.rgb_to_hls(*px) for px in rgb])
+
+
+def match(values: np.ndarray, reference: np.ndarray) -> np.ndarray:
+    """Each value moved to the reference's value at the same rank."""
+    ranks = values.argsort().argsort() / max(len(values) - 1, 1)
+    return np.quantile(reference, ranks)
+
+
+def as_vivid_as_the_icon(thumb: Image.Image) -> Image.Image:
+    px = np.asarray(thumb).astype(float) / 255
+    icon = np.asarray(Image.open(ICON).convert("RGBA")).reshape(-1, 4).astype(float) / 255
+    ref = hls(icon[icon[:, 3] > 0.8][:, :3])
+    flat = px.reshape(-1, 4)
+    shown = flat[:, 3] > 0.02                          # the comet, not the empty background
+    h = hls(flat[shown, :3])
+    h[:, 1] = match(h[:, 1], ref[:, 1])
+    h[:, 2] = match(h[:, 2], ref[:, 2])
+    flat[shown, :3] = np.array([colorsys.hls_to_rgb(*c) for c in h])
+    return Image.fromarray((flat.reshape(px.shape) * 255).round().astype("uint8"), "RGBA")
 
 
 def main() -> None:
@@ -42,6 +74,7 @@ def main() -> None:
     need = round(art.width * H / W)                 # fill the width
     top = art.height - need - 6
     thumb = art.crop((0, top, art.width, top + need)).resize((W, H), Image.LANCZOS)
+    thumb = as_vivid_as_the_icon(thumb)
     thumb.save(OUT)
     print(f"Wrote {OUT}")
 
