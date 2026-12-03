@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.4: A more vivid icon, a tidier uninstall, and a PPA
+
+Theme Roller is on a Launchpad PPA, so updates come through the Update Manager. It has a more vivid icon, it leaves less behind when you uninstall it, and two GTK 3 fixes: drop-down lists and Nemo's path bar.
+
+- **Nemo's path bar keeps its right end:** when the whole path fits, Nemo shows its ▶ arrow greyed out at the end of the row. It was drawn flat, so the last folder button seemed to lose its right border. It now keeps its button, greyed out, as in Mint-Y.
+- **Uninstalling leaves less behind:**
+  - **Remove from my desktop…** can now also delete your settings and your own themes and styles (**Also delete my settings, along with any themes and styles created with Theme Roller**, or `theme-roller remove --all`), leaving no trace in your home folder. Theme Roller then closes.
+  - Uninstalled without that step, Qt apps go back to normal at the next login: Theme Roller's lines in `~/.profile` only apply while it's installed. The next Apply updates them.
+  - The colors Theme Roller adds for GTK 4 apps now say in the file how to take them out.
+  - The README has a new section for anyone who already uninstalled: a one-line command that runs Theme Roller's remove without installing it again, and a list of what's left to tidy by hand.
+- **A more vivid icon:** a new painting of the swirl by Wesley Hayslip. The comet in Mint's Themes settings is just as vivid now, in each theme's colours.
+- **Drop-down lists in GTK 3 apps open even while the mouse is moving.** GTK 3's drop-down menu closed again at once if the mouse moved as you clicked, so you had to hold it still first. They now open as a list below the button.
+- **Theme Roller on a PPA:** `sudo add-apt-repository ppa:xl-cheese/xl-apps`, then `sudo apt install theme-roller`, and updates arrive through the Update Manager.
+
 ## 0.9.3: Lit from below, a second accent, and three new themes
 
 A new inverted gradient for buttons, title bars, the panel and its menu; spin() and saturate() for colours that follow your accent; three new themes; and Theme Roller reopens where you left off.

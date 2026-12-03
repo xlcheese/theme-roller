@@ -80,10 +80,13 @@ button:disabled:checked, button:disabled:active {
   background-image: image({{alpha(pressed, 0.6)}}); }
 /* ...but flat ones (toolbars, header bars) stay flat: the dimmed face above
    outranked "flat until hovered" in header bars, so a greyed-out button there
-   showed a faint box (GNOME Screenshot's Save and Copy; xl_cheese) */
-headerbar button:disabled:not(:checked):not(.suggested-action):not(.destructive-action),
-.primary-toolbar button:disabled:not(:checked):not(.suggested-action):not(.destructive-action),
-toolbar button:disabled:not(:checked) {
+   showed a faint box (GNOME Screenshot's Save and Copy; xl_cheese). Not a path
+   bar's scroll arrows: Nemo keeps its ▶ at the end of the path, greyed out,
+   when nothing is hidden, and it ends the row, so it keeps its face and border
+   as in Mint-Y (xl_cheese, 3 Dec 2026: flat, the row seemed to lose its end). */
+headerbar button:disabled:not(:checked):not(.suggested-action):not(.destructive-action):not(.slider-button),
+.primary-toolbar button:disabled:not(:checked):not(.suggested-action):not(.destructive-action):not(.slider-button),
+toolbar button:disabled:not(:checked):not(.slider-button) {
   border-color: {{w.toolbar_button.border}};
   background-color: transparent;
   background-image: none;
@@ -121,6 +124,14 @@ toolbar button:active, toolbar button:checked {
   border-radius: {{r}}px; }
 .linked.vertical {
   box-shadow: {{w.linked.outer}}; }
+
+/* Drop-down lists (combo boxes) open as a list below the button, the way GTK
+   draws them in a tree view. GTK 3's default pop-up menu, placed over the
+   button, closes again at once if the mouse is still moving when you click.
+   */
+combobox,
+.linked > combobox > box > button.combo {
+  -GtkComboBox-appears-as-list: 1; }
 
 /* Grouped (linked) buttons: inside edges only. Drop shadows would overlap the
    neighbouring button and make one look bigger than the others. Grouped buttons

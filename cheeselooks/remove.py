@@ -17,7 +17,8 @@ for you:
 
 Your settings and your own themes and styles stay (~/.config/theme-roller,
 ~/.local/share/theme-roller), so installing it again picks up where you left
-off. Delete those two folders too to remove every trace.
+off; everything=True (the app's "Also delete…" box, `remove --all`) deletes
+those two folders too, leaving no trace.
 """
 
 from __future__ import annotations
@@ -32,7 +33,7 @@ def _ours(value: str | None) -> bool:
     return watch.is_ours(value)
 
 
-def remove() -> list[str]:
+def remove(everything: bool = False) -> list[str]:
     log: list[str] = []
     # 1. the watcher first, so it doesn't react to the theme changing below
     log += watch.disable()
@@ -78,6 +79,12 @@ def remove() -> list[str]:
                 d.rmdir()
             except OSError:
                 pass
+    # 5. everything: your settings, themes and styles too. The package's watcher
+    #    entry then finds no settings at login and does nothing (watch.run).
+    if everything:
+        for d in leftovers():
+            shutil.rmtree(d, ignore_errors=True)
+            log.append(f"removed {d}")
     return log
 
 
