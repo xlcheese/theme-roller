@@ -1,4 +1,4 @@
-"""Styles: how edges are drawn (docs/design-spec.md, section 6).
+"""Styles: how edges are drawn (docs/dev/design-spec.md, section 6).
 
 A style is a TOML file with named *edges* (border + layers of highlight,
 shade, inner shadow, drop shadow, rings) and a *widgets* table that says

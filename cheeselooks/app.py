@@ -58,7 +58,7 @@ ICON_NOTE = _("Folders recolored: the folder color (the front) follows your acce
               "Icons follows the theme again. Every other icon stays as in your current icon theme. Apply to "
               "use them.")
 REPO_URL = "https://github.com/xlcheese/theme-roller"
-DOCS_URL = REPO_URL + "/tree/HEAD/docs"     # HEAD: the default branch
+DOCS_URL = REPO_URL + "/blob/HEAD/docs/README.md"     # HEAD: the default branch
 TIP_URL = "https://www.paypal.com/donate/?hosted_button_id=SDDYDENKXPCWN"   # About: a tip for the author ("" hides it)
 # Documentation tab: short notes on each part of the app (the full docs are online)
 DOC_NOTES = [

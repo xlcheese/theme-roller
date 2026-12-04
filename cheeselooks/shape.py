@@ -1,4 +1,4 @@
-"""Size, roundness and timing rules (docs/design-spec.md, section 4)."""
+"""Size, roundness and timing rules (docs/dev/design-spec.md, section 4)."""
 
 from __future__ import annotations
 

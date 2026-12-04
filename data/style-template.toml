@@ -1,4 +1,4 @@
-# {{name}}: a starter style sheet for xl-Cheeselooks.
+# {{name}}: a starter style sheet for Theme Roller.
 #
 # A style sets how widgets are drawn: their edges (border, highlight, shade,
 # shadow...), hover colors, tabs and the panel's buttons. Colors, roundness and
@@ -8,7 +8,7 @@
 # The lines without a # are the essentials, and work as they are. Everything
 # else is here too, switched off with a #: remove the # to use a line.
 # After saving, pick the style on the Style tab (it reloads), or check it with:
-#     cheeselooks check-style <this folder>
+#     theme-roller check-style <this folder>
 #
 # Colors, everywhere a color goes, can be:
 #   a palette name     bg, base, text, accent, button, button_hover, header,

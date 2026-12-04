@@ -551,7 +551,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
 SQUARE_LISTS_AT = 30
 
 
-# Round bottom corners is on the back burner (docs/design-spec.md, roadmap):
+# Round bottom corners is on the back burner (docs/dev/design-spec.md, roadmap):
 # the switch is hidden in the settings app and a saved "on" is ignored, so
 # nobody is left with it stuck on. True brings both back.
 ROUND_BOTTOM_READY = False
