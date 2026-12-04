@@ -1019,7 +1019,7 @@ class SettingsWindow(Gtk.ApplicationWindow):
         box.pack_start(pick, False, False, 0)
         # the picture's colors go under the buttons (beside them they widened the
         # window); hidden until there are some
-        self.image_swatches = Gtk.Box(spacing=3, halign=Gtk.Align.START)
+        self.image_swatches = Gtk.Box(halign=Gtk.Align.START)   # linked: no spacing, or the right borders go missing
         self.image_swatches.get_style_context().add_class("linked")
         self.image_swatches.set_no_show_all(True)
         column.pack_start(self.image_swatches, False, False, 0)
