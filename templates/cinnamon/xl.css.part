@@ -121,6 +121,16 @@
 .window-list-item-box.top, .window-list-item-box.bottom,
 .window-list-item-box.left, .window-list-item-box.right {
   border-width: 1px; }
+/* Side panels: no padding across the panel. Cinnamon sizes a button there
+   to the panel's width already, so with an icon set to "Scale to panel size
+   exactly" any padding left or right made the button wider than the panel
+   (xl_cheese). Cinnamon's own theme does the same. */
+.grouped-window-list-item-box.left, .grouped-window-list-item-box.right,
+.grouped-window-list-item-box.left:active, .grouped-window-list-item-box.right:active,
+.grouped-window-list-item-box.left:checked, .grouped-window-list-item-box.right:checked,
+.window-list-item-box.left, .window-list-item-box.right {
+  padding-left: 0;
+  padding-right: 0; }
 
 .grouped-window-list-item-box:hover, .window-list-item-box:hover, .window-list-item-box:groupFocus {
   color: {{panel.text}};

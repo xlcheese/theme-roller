@@ -866,6 +866,16 @@ vte-terminal, vte-terminal.terminal-screen, terminal-window vte-terminal {
    -------------------------------------------------------------------------- */
 {{style.extra_css}}
 
+/* Buttons sitting in an inline toolbar are drawn linked by the base theme
+   (only the last keeps its right border). That suits tool buttons packed
+   edge to edge, not separate buttons in a plain box: cinnamon-settings'
+   applet/desklet/extension pages lost the right side of every hover but the
+   last (xl_cheese). A .linked box inside stays linked. */
+.inline-toolbar box:not(.linked) > button,
+.inline-toolbar box:not(.linked) > button:backdrop {
+  border-style: solid;
+  border-radius: {{r}}px; }
+
 /* list text color: set here, or another theme's (e.g. black from a light
    system theme in the settings app's preview) shows through */
 list { color: {{text}}; }
