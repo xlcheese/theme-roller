@@ -196,6 +196,19 @@
   background-gradient-end: {{panel.w.panel_button.hover_bottom}};
   transition-duration: {{hover_in_ms}}; }
 
+/* Side panels: nothing across the panel for applets either. A vertical
+   panel's part grows to its widest applet and gives that width to every
+   applet in it, so the launchers' 2px padding each side and the applet
+   box's 1px border made them 6px wider than the panel with icons set to
+   "Scale to panel size exactly", and the window list beside them with them
+   (xl_cheese, found in Looking Glass). */
+.applet-box.vertical {
+  border-left-width: 0;
+  border-right-width: 0; }
+.panel-launchers.vertical .launcher {
+  padding-left: 0;
+  padding-right: 0; }
+
 /* Workspace switcher: current workspace in the accent */
 .workspace-button { border-radius: {{panel.r}}px; }
 .workspace-button:outlined {
