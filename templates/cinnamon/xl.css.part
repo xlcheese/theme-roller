@@ -209,6 +209,14 @@
   padding-left: 0;
   padding-right: 0; }
 
+/* Top and bottom panels, the same: Mint-Y's 2px under each launcher and
+   the launchers applet's 1px border (it never shows a hover of its own:
+   each launcher does) made it 4px taller than the panel, and the window
+   list beside it was given that height, its buttons 1px lower than the
+   panel's top edge would allow (xl_cheese, found in Looking Glass). */
+.panel-launchers .launcher { padding-bottom: 0; }
+.panel-launchers-cinnamon-org-applet { border-width: 0; }
+
 /* Workspace switcher: current workspace in the accent */
 .workspace-button { border-radius: {{panel.r}}px; }
 .workspace-button:outlined {
