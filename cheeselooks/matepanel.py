@@ -49,7 +49,9 @@ def css(t: dict[str, str], style) -> str:
     button_shape = bar_shape
     w = "panel.w.panel_button."
     pad = t.get(w + "padding", "4")
-    margin = int(t.get(w + "spacing", "2")) / 2
+    # Cinnamon's grouped window list spaces its buttons twice over: the box's
+    # spacing and a margin of the same size on each button; match its gap
+    margin = int(t.get(w + "spacing", "2"))
 
     def face(state: str) -> str:
         return _stops(t[f"{w}{state}_top"], t[f"{w}{state}_bottom"], button_shape, style, panel)
@@ -60,6 +62,13 @@ def css(t: dict[str, str], style) -> str:
   color: {t["panel.text"]};
   background-color: {pal.rgba(t["panel.panel"], op)};
   background-image: {_stops(t["panel.panel_top"], t["panel.panel_bottom"], bar_shape, style, panel, op)}; }}
+/* applets that run on their own (the window list, show desktop, the tray…)
+   are windows embedded in the panel with the panel's classes, so they paint
+   the bar themselves, and painted both its see-through colour and its
+   see-through gradient over it: a more opaque band (xl_cheese). The gradient
+   alone is the bar, once. */
+#PanelPlug {{
+  background-color: transparent; }}
 {_sel("menubar")} {{
   background-color: transparent;
   background-image: none; }}

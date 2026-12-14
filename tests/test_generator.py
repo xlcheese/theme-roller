@@ -2995,6 +2995,10 @@ class MateTest(unittest.TestCase):
         # hover keeps the 1px border: the base theme's "border: none" shifted the panel
         hover = css.split(".mate-panel-menu-bar button:not(#tasklist-button):hover,")[1].split("}")[0]
         self.assertIn("border: 1px solid", hover)
+        # embedded applets paint the bar once (the gradient), not colour and gradient
+        self.assertIn("#PanelPlug {\n  background-color: transparent; }", css)
+        # Cinnamon's gap is twice the spacing (box spacing plus a margin): 1x each side here
+        self.assertIn(f"margin: 0 {gummy['panel.w.panel_button.spacing']}px;", css)
 
     def test_mate_panel_heights(self):
         from unittest import mock
