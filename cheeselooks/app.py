@@ -38,7 +38,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango  # noqa: E402
 
-from . import cli, editor, flatpak, imagecolors, palette as pal, panelmarker, paths, icons, qt, reload, render, settings, styles, themes, titlebuttons, tokens, velocitty, watch  # noqa: E402
+from . import cli, editor, eyedropper, flatpak, imagecolors, palette as pal, panelmarker, paths, icons, qt, reload, render, settings, styles, themes, titlebuttons, tokens, velocitty, watch  # noqa: E402
 from . import shape  # noqa: E402
 from .i18n import _, N_  # noqa: E402
 from .shape import DEFAULT_PANEL_HEIGHT  # noqa: E402
@@ -579,6 +579,12 @@ class SettingsWindow(Gtk.ApplicationWindow):
             button.connect("color-set", lambda b: self.changed(path, _hex(b.get_rgba())))
             value = Gtk.Label(xalign=0, selectable=True)
             box.pack_start(button, False, False, 0)
+            # GTK's editor lost its eyedropper on Mint 27 and MATE (see eyedropper.py)
+            dropper = Gtk.Button.new_from_icon_name("color-select-symbolic", Gtk.IconSize.BUTTON)
+            dropper.set_tooltip_text(_("Pick a color from the screen"))
+            dropper.connect("clicked", lambda b: eyedropper.pick(
+                b, lambda hexc: hexc and self.changed(path, hexc)))
+            box.pack_start(dropper, False, False, 0)
             box.pack_start(value, False, False, 0)
             if path == ("icons", "second_color"):
                 # xl-Big Baddy: takes the racing stripes off (shown while they're on)

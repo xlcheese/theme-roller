@@ -2907,6 +2907,15 @@ class RenderAndInstallTests(unittest.TestCase):
             self.assertFalse((tmp / ".xl-Cheeselooks.new").exists())
 
 
+class EyedropperTest(unittest.TestCase):
+    def test_colors(self):
+        from cheeselooks import eyedropper
+        self.assertEqual(eyedropper.to_hex(1.0, 0.5, 0.0), "#ff8000")
+        self.assertEqual(eyedropper.to_hex(-0.1, 1.2, 0.0706), "#00ff12")
+        self.assertEqual(eyedropper._color_of({"color": (0, 0, 1.0)}), "#0000ff")
+        self.assertIsNone(eyedropper._color_of({}))
+
+
 class MateTest(unittest.TestCase):
     """MATE support: the desktop's keys, files changed in place, the panel."""
 
