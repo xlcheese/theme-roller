@@ -26,6 +26,21 @@ def _sel(*parts: str) -> str:
                       for bar in (".mate-panel-menu-bar", ".gnome-panel-menu-bar"))
 
 
+def _layers(shadow: str) -> list[str]:
+    """A box-shadow value split into its layers (commas inside rgba() kept)."""
+    if not shadow or shadow == "none":
+        return []
+    out, depth, cur = [], 0, ""
+    for ch in shadow:
+        depth += (ch == "(") - (ch == ")")
+        if ch == "," and depth == 0:
+            out.append(cur.strip())
+            cur = ""
+        else:
+            cur += ch
+    return out + [cur.strip()] if cur.strip() else out
+
+
 def _stops(top: str, bottom: str, shape: str, style, panel: dict, alpha: float = 1.0) -> str:
     edge, glow, shade = (float(panel.get(k, v)) for k, v in pal.INVERTED_DEFAULTS.items())
     if shape == "inverted":
@@ -49,9 +64,11 @@ def css(t: dict[str, str], style) -> str:
     button_shape = bar_shape
     w = "panel.w.panel_button."
     pad = t.get(w + "padding", "4")
-    # Cinnamon's grouped window list spaces its buttons twice over: the box's
-    # spacing and a margin of the same size on each button; match its gap
-    gap = int(t.get(w + "spacing", "2"))
+    # the gap between window list buttons: the style's spacing, as Cinnamon's
+    # grouped window list leaves it (a right margin of that size; measured on
+    # xl_cheese's xl-Classic panel: 2px), split over the two sides
+    spacing = int(t.get(w + "spacing", "2"))
+    left, right = spacing // 2, spacing - spacing // 2
     r = int(float(t["panel.r"]))
     marker_kind = t.get(w + "active_marker", "none")
     face_sel, accent = t[w + "selected_color"], t["panel.accent"]
@@ -64,8 +81,11 @@ def css(t: dict[str, str], style) -> str:
         layers = [f"inset 0 0 0 1px {border}"]
         if marker and marker_kind != "none":
             layers.append(panelmarker.shadow(marker_kind, marker_color, int(t["panel.height"])))
-        if style_shadow and style_shadow != "none":
-            layers.append(style_shadow)
+        # the style's inner shadows only: an outer one is drawn around the
+        # button's whole box, out in the transparent gap (xl_cheese: a stray
+        # shadow on the right of each button; Cinnamon's St draws one shadow,
+        # so its panel buttons never had them)
+        layers += [x for x in _layers(style_shadow) if x.startswith("inset")]
         return ", ".join(layers)
 
     def face(state: str) -> str:
@@ -97,7 +117,7 @@ def css(t: dict[str, str], style) -> str:
 /* window list: every button is a window, raised as the style draws them.
    The gap: libwnck places its buttons itself and ignores CSS margins
    (tested on a real mate-panel), so each side has a transparent border of
-   the gap's half, the background stops inside it, and the visible 1px
+   half the gap, the background stops inside it, and the visible 1px
    border is an inset shadow. The corners are widened by the same amount so
    the drawn shape keeps the panel's roundness. */
 {_sel("#tasklist-button")} {{
@@ -106,11 +126,11 @@ def css(t: dict[str, str], style) -> str:
   padding: 0 {pad}px;
   border-style: solid;
   border-color: transparent;
-  border-width: 0 {gap}px;
-  border-top-left-radius: {r + gap}px {r}px;
-  border-top-right-radius: {r + gap}px {r}px;
-  border-bottom-left-radius: {r + gap}px {r}px;
-  border-bottom-right-radius: {r + gap}px {r}px;
+  border-width: 0 {right}px 0 {left}px;
+  border-top-left-radius: {r + left}px {r}px;
+  border-top-right-radius: {r + right}px {r}px;
+  border-bottom-left-radius: {r + left}px {r}px;
+  border-bottom-right-radius: {r + right}px {r}px;
   background-clip: padding-box;
   background-color: {t[w + "color"]};
   background-image: {face("color")};
@@ -156,4 +176,16 @@ def css(t: dict[str, str], style) -> str:
   background-color: {t[w + "selected_color"]};
   background-image: {face("selected")};
   box-shadow: {t[w + "pressed_shadow"]}; }}
+"""
+
+
+def menu_css(t: dict[str, str]) -> str:
+    """Mint's menu on MATE, from the menu tokens (built after the panel's)."""
+    return f"""/* Mint's menu on MATE (mintmenu): its window is named mintmenu, its
+   entries are plain buttons; Menu-item roundness as on Cinnamon's menu. The
+   menu's own roundness and opacity can't come from a theme there: mintmenu's
+   window has no see-through (RGBA) visual, so corners and opacity would
+   paint solid. */
+#mintmenu button {{
+  border-radius: {t["menu.item_r"]}px; }}
 """

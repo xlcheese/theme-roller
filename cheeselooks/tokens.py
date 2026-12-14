@@ -370,6 +370,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     t["menu.r2"] = str(shape.window_radius(m_r))
     t["menu.item_r"] = str(shape.radius(m_item_round, ctl))         # the main menu's items
     t["menu.opacity"] = f"{p['menu_opacity'] / 100:g}"
+    t["mate_panel.css"] += "\n" + matepanel.menu_css(t)
     # notification popups: the style's kind of accent, your opacity
     t["notification.opacity"] = f"{p['notification_opacity'] / 100:g}"
     n = style.notification

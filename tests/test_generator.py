@@ -2997,9 +2997,17 @@ class MateTest(unittest.TestCase):
         self.assertIn("border: 1px solid", hover)
         # embedded applets paint the bar once (the gradient), not colour and gradient
         self.assertIn("#PanelPlug {\n  background-color: transparent; }", css)
-        # Cinnamon's gap is twice the spacing (box spacing plus a margin). libwnck
-        # ignores CSS margins, so it's a transparent side border, 1x each side
-        self.assertIn(f"border-width: 0 {gummy['panel.w.panel_button.spacing']}px;", css)
+        # the gap is the style's spacing, as on Cinnamon; libwnck ignores CSS
+        # margins, so it's a transparent border, split over the two sides
+        self.assertIn("border-width: 0 1px 0 1px;", css)               # Gummy: 2px
+        cheese = tokens.build(defaults(), styles.load(REPO / "styles" / "xl-Cheeselooks"))["mate_panel.css"]
+        self.assertIn("border-width: 0 2px 0 1px;", cheese)            # 3px
+        # no outer shadows on window list buttons: they'd land out in the gap
+        for rule in css.split("#tasklist-button")[1:4]:
+            shadow = rule.split("box-shadow:")[1].split(";")[0] if "box-shadow:" in rule.split("}")[0] else ""
+            self.assertNotRegex(shadow, r"(^|, )-?\d+px -?\d+px \d+(px)? rgba")
+        # Mint's menu on MATE: the menu-item roundness
+        self.assertIn("#mintmenu button {\n  border-radius: " + gummy["menu.item_r"] + "px; }", css)
         self.assertNotIn("margin:", css.split("#tasklist-button {")[1].split("}")[0])
         # the focused window's marker: Gummy's glow, Classic's line, on top of the border
         checked = css.split(".mate-panel-menu-bar #tasklist-button:checked,")[1].split("}")[0]
