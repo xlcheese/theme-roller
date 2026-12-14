@@ -83,11 +83,11 @@ def accent(found: list[str]) -> str | None:
 
 
 def wallpaper() -> Path | None:
-    """The current Cinnamon wallpaper, if it's a file that exists."""
+    """The current wallpaper (Cinnamon's or MATE's), if it's a file that exists."""
     from . import reload
     if not reload.available():
         return None
-    uri = reload.get("org.cinnamon.desktop.background", "picture-uri") or ""
+    uri = reload.get(*reload.BACKGROUND_KEY) or ""
     uri = uri.strip("'\"")
     path = Path(unquote(urlparse(uri).path)) if uri.startswith("file://") else Path(uri) if uri else None
     return path if path and path.is_file() else None

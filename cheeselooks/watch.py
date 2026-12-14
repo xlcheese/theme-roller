@@ -29,7 +29,7 @@ from pathlib import Path
 
 from . import editor, gtk4, paths, qt, reload, tokens, velocitty
 
-SCHEMA, KEY = "org.cinnamon.desktop.interface", "gtk-theme"
+SCHEMA, KEY = reload.GTK_THEME_KEY      # Cinnamon's or MATE's GTK theme
 SETTLE = 2.0                  # seconds a change must last before we act on it
 AUTOSTART_NAME = "theme-roller-watch.desktop"
 WATCH_PATTERN = "(theme-roller|cheeselooks) watch"   # the old name too, started before the rename

@@ -13,16 +13,32 @@ import shutil
 import subprocess
 import time
 
+from . import desktop
+
 # (schema, key, theme to switch to briefly, folder that must exist in the theme)
-THEME_KEYS = (
-    ("org.cinnamon.theme", "name", "Mint-Y", "cinnamon"),
-    ("org.cinnamon.desktop.interface", "gtk-theme", "Mint-Y", "gtk-3.0"),
-    ("org.cinnamon.desktop.wm.preferences", "theme", "Mint-Y", "metacity-1"),
-)
-LAYOUT_KEY = ("org.cinnamon.desktop.wm.preferences", "button-layout")
+def theme_keys(d: str) -> tuple[tuple[str, str, str, str], ...]:
+    """The theme settings Apply reloads on desktop d: Cinnamon's shell, GTK
+    and window-border themes; MATE's GTK and Marco themes."""
+    parts = (("shell_theme", "cinnamon"), ("gtk_theme", "gtk-3.0"), ("wm_theme", "metacity-1"))
+    return tuple((*desktop.key(name, d), "Mint-Y", part) for name, part in parts
+                 if desktop.key(name, d) is not None)
+
+
+DESKTOP = desktop.current()
+THEME_KEYS = theme_keys(DESKTOP)
+GTK_THEME_KEY = desktop.key("gtk_theme", DESKTOP)
+ICON_KEY = desktop.key("icon_theme", DESKTOP)
+WM_THEME_KEY = desktop.key("wm_theme", DESKTOP)
+BACKGROUND_KEY = desktop.key("background", DESKTOP)
+LAYOUT_KEY = desktop.key("button_layout", DESKTOP)
 PANEL_HEIGHT_KEY = ("org.cinnamon", "panels-height")
-# Mint's Themes settings: "Use overlay scroll bars"
-OVERLAY_KEY = ("org.cinnamon.desktop.interface", "gtk-overlay-scrollbars")
+# Mint's Themes settings: "Use overlay scroll bars" (MATE: Appearance's)
+OVERLAY_KEY = desktop.key("overlay_scrollbars", DESKTOP)
+# Reloading switches each setting to a hidden link to our own theme and back
+# (no flash of another theme). MATE's Appearance lists every theme folder it
+# sees appear, links too, and kept them as broken duplicates of ours
+# (xl_cheese, Mint MATE 27 beta): there, switch to Mint-Y for a moment instead.
+USE_SWAP = DESKTOP == desktop.CINNAMON
 
 
 def available() -> bool:
@@ -49,8 +65,9 @@ def set_value(schema: str, key: str, value: str) -> bool:
 
 
 def panel_height(default: int) -> int:
-    """First panel's height from Cinnamon's Panel settings, e.g. ['1:40']."""
-    if not available():
+    """First panel's height from Cinnamon's Panel settings, e.g. ['1:40'].
+    Other desktops: the default (MATE keeps each panel's size elsewhere)."""
+    if not available() or DESKTOP != desktop.CINNAMON:
         return default
     raw = _run("get", *PANEL_HEIGHT_KEY)
     if raw:
@@ -62,7 +79,7 @@ def panel_height(default: int) -> int:
 
 def panel_heights_raw() -> str | None:
     """Cinnamon's panels-height as stored, e.g. "['1:40', '2:30']"."""
-    return _run("get", *PANEL_HEIGHT_KEY) if available() else None
+    return _run("get", *PANEL_HEIGHT_KEY) if available() and DESKTOP == desktop.CINNAMON else None
 
 
 def set_panel_height(height: int, raw: str | None) -> str | None:
@@ -143,7 +160,7 @@ def restart_cinnamon() -> str:
 
 def overlay_scrollbars() -> bool | None:
     """Whether GTK apps use overlay (floating) scrollbars; None when unknown."""
-    if not available():
+    if not available() or OVERLAY_KEY is None:
         return None
     value = get(*OVERLAY_KEY)
     return None if value is None else value == "true"
@@ -209,7 +226,7 @@ def apply(theme_name: str, button_layout: str | None = None, activate: bool = Fa
     # Reloading means switching away and back (the same name doesn't reload).
     # Away to Mint-Y flashed Mint-Y for a moment; away to a short-lived link to
     # our own theme under another name shows the new theme throughout.
-    swap = _make_swap(theme_dir, theme_name) if theme_dir is not None else None
+    swap = _make_swap(theme_dir, theme_name) if theme_dir is not None and USE_SWAP else None
     for schema, key, fallback, part in THEME_KEYS:
         if swap is not None:
             fallback = swap.name
@@ -239,7 +256,7 @@ def apply(theme_name: str, button_layout: str | None = None, activate: bool = Fa
     # Window border themes (ours or Mint-Y's) read their colors from the GTK
     # theme, but only when they load. Nudge the current one so it picks up the
     # new colors, unless it was already reloaded above.
-    wm_schema, wm_key = "org.cinnamon.desktop.wm.preferences", "theme"
+    wm_schema, wm_key = WM_THEME_KEY
     current_wm = get(wm_schema, wm_key)
     if refresh_wm and current_wm and current_wm != theme_name:
         other = "Mint-X" if current_wm != "Mint-X" else "Mint-Y"

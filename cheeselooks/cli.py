@@ -10,7 +10,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import __version__, editor, velocitty, palette, flatpak, gtk4, icons, install, paths, qt, reload, watch, settings, styles, themes, tokens
+from . import __version__, desktop, editor, velocitty, palette, flatpak, gtk4, icons, install, paths, qt, reload, watch, settings, styles, themes, tokens
 from .shape import DEFAULT_PANEL_HEIGHT
 
 
@@ -275,7 +275,7 @@ def _apply_to_desktop(data: dict, style: styles.Style, activate: bool,
 # apps, not the borders (xl_cheese tested: only a Cinnamon restart did). So
 # Apply restarts Cinnamon itself, only when something Muffin draws changed:
 # a fingerprint of the title bar, border and title button values, remembered.
-THEME_KEY = ("org.cinnamon.desktop.interface", "gtk-theme")
+THEME_KEY = reload.GTK_THEME_KEY      # Cinnamon's or MATE's (desktop.py)
 WINDOW_BORDER_KEYS = ("wb.", "tbtn.", "titlebuttons.", "file:gtk-3")
 
 
@@ -291,8 +291,9 @@ def _window_borders(table: dict[str, str], was_ours: bool, force: bool = False) 
     """Restart Cinnamon if its window borders need it: what they draw changed
     since the last Apply (or, the first time, our theme was already in use, so
     an old copy may be loaded). Switching to the theme from another needs no
-    restart: Muffin loads it fresh."""
-    if not reload.available():
+    restart: Muffin loads it fresh. Not on MATE: Marco reloads its theme when
+    Apply switches it away and back."""
+    if not reload.available() or reload.DESKTOP != desktop.CINNAMON:
         return []
     f = paths.config_dir() / "window-borders"
     try:

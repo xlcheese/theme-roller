@@ -475,7 +475,7 @@ def icon_theme_glyph(fn: str, color: str) -> str | None:
     icon theme (or one it inherits) has no SVG for it."""
     from . import reload       # gsettings: which icon theme
     name = ICON_NAMES.get(fn)
-    theme = (reload.get("org.cinnamon.desktop.interface", "icon-theme") if reload.available() else None)
+    theme = (reload.get(*reload.ICON_KEY) if reload.available() else None)
     if not name or not theme:
         return None
     from pathlib import Path

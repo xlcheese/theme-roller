@@ -20,7 +20,7 @@ import dataclasses
 from . import palette as pal
 from . import render, shape
 from . import styles as sty
-from . import gtk4, metacity, titlebuttons, panelmarker, spin, tabs
+from . import gtk4, matepanel, metacity, titlebuttons, panelmarker, spin, tabs
 
 THEME_NAME = "Theme-Roller"   # the theme as Mint's Themes settings lists it, and its folder (xl_cheese,
                               # 24 Nov: it says which tool to open to change it)
@@ -200,6 +200,9 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     t["theme_name"] = THEME_NAME
     t["theme_comment"] = f"A Linux Mint theme you style yourself (style: {style.name})"
     t["style_name"] = style.name
+    # the icon theme picking the whole theme sets (MATE's Appearance does):
+    # ours when the Icons tab makes one (same name as the theme), else Mint-Y
+    t["icon_theme"] = THEME_NAME if settings.get("icons", {}).get("enabled") else "Mint-Y"
     t["is_dark"] = "true" if pal.is_dark(theme) else "false"
 
     # --- Global palette, gradients, shape, timing, style edges
@@ -282,6 +285,8 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     # the focused window's label: one step heavier, so it still stands out
     t["panel.label_weight_focus"] = {"bold": "bold", "regular": "bold", "light": "normal"}[p["label_weight"]]
     t["panel.opacity"] = f"{p['panel_opacity'] / 100:g}"
+    # MATE's panel (GTK): before Cinnamon's inverted panel turns the colours over
+    t["mate_panel.css"] = matepanel.css(t, style)
     t["panel_shape.css"] = _panel_shape_css(t, style.panel)
     t["panel_buttons_shape.css"] = _invert_panel_buttons(t, style.panel)
     t["panel_marker.css"] = panelmarker.css(t)

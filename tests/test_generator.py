@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from cheeselooks import cli, paths, velocitty, spin, editor, flatpak, icons, qt, reload, watch, gtk4, install, tabs, themes, palette, render, settings, shape, styles, tokens, titlebuttons
+from cheeselooks import cli, desktop, matepanel, paths, velocitty, spin, editor, flatpak, icons, qt, reload, watch, gtk4, install, tabs, themes, palette, render, settings, shape, styles, tokens, titlebuttons
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_STYLE = REPO / "styles" / "xl-Cheeselooks"
@@ -2905,6 +2905,81 @@ class RenderAndInstallTests(unittest.TestCase):
                 install.install(bad_templates, {}, theme, good)
             self.assertEqual((theme / "index.theme").read_text(), before)
             self.assertFalse((tmp / ".xl-Cheeselooks.new").exists())
+
+
+class MateTest(unittest.TestCase):
+    """MATE support: the desktop's keys, files changed in place, the panel."""
+
+    def test_desktop_detected(self):
+        from unittest import mock
+        for value, want in (("MATE", "mate"), ("X-Cinnamon", "cinnamon"), ("", "cinnamon"),
+                            ("ubuntu:GNOME", "cinnamon"), ("XFCE", "cinnamon")):
+            with mock.patch.dict("os.environ", {"XDG_CURRENT_DESKTOP": value, "THEME_ROLLER_DESKTOP": ""}):
+                self.assertEqual(desktop.current(), want, value)
+        with mock.patch.dict("os.environ", {"XDG_CURRENT_DESKTOP": "X-Cinnamon", "THEME_ROLLER_DESKTOP": "mate"}):
+            self.assertEqual(desktop.current(), "mate")
+
+    def test_mate_keys(self):
+        keys = reload.theme_keys("mate")
+        self.assertEqual([(s, k) for s, k, _f, _p in keys],
+                         [("org.mate.interface", "gtk-theme"), ("org.mate.Marco.general", "theme")])
+        self.assertEqual(desktop.key("icon_theme", "mate"), ("org.mate.interface", "icon-theme"))
+        # Cinnamon's are as they were
+        self.assertEqual([(s, k) for s, k, _f, _p in reload.theme_keys("cinnamon")],
+                         [("org.cinnamon.theme", "name"), ("org.cinnamon.desktop.interface", "gtk-theme"),
+                          ("org.cinnamon.desktop.wm.preferences", "theme")])
+
+    def test_sync_into_changes_files_in_place(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            src, dst = tmp / "src", tmp / "dst"
+            (src / "gtk-3.0").mkdir(parents=True)
+            (src / "gtk-3.0" / "gtk.css").write_text("new")
+            (src / "index.theme").write_text("same")
+            (src / "link").symlink_to("index.theme")
+            (dst / "gtk-3.0").mkdir(parents=True)
+            (dst / "gtk-3.0" / "gtk.css").write_text("old")
+            (dst / "index.theme").write_text("same")
+            (dst / "stale").mkdir()
+            (dst / "stale" / "x").write_text("x")
+            folder, css = (dst / "gtk-3.0").stat().st_ino, (dst / "gtk-3.0" / "gtk.css").stat().st_ino
+            install.sync_into(src, dst)
+            self.assertEqual((dst / "gtk-3.0" / "gtk.css").read_text(), "new")
+            self.assertEqual((dst / "gtk-3.0").stat().st_ino, folder)              # the folder stayed
+            self.assertEqual((dst / "gtk-3.0" / "gtk.css").stat().st_ino, css)     # rewritten, not replaced
+            self.assertFalse((dst / "stale").exists())
+            self.assertTrue((dst / "link").is_symlink())
+
+    def test_mate_install_keeps_the_folder_and_stages_elsewhere(self):
+        from unittest import mock
+        st = styles.load(DEFAULT_STYLE)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(reload, "USE_SWAP", False):
+            tmp = Path(tmp)
+            theme, good = tmp / "themes" / "Theme-Roller", tmp / "cache" / "last-good"
+            install.install(REPO / "templates", tokens.build(defaults(), st), theme, good)
+            ino = theme.stat().st_ino
+            install.install(REPO / "templates", tokens.build(defaults(), st), theme, good)
+            self.assertEqual(theme.stat().st_ino, ino)
+            self.assertEqual(sorted(p.name for p in theme.parent.iterdir()), ["Theme-Roller"])
+            self.assertTrue((good / "theme" / "index.theme").is_file())
+
+    def test_index_theme_names_our_icons_when_used(self):
+        st = styles.load(DEFAULT_STYLE)
+        data = defaults()
+        self.assertEqual(tokens.build(data, st)["icon_theme"], "Mint-Y")
+        data["icons"]["enabled"] = True
+        self.assertEqual(tokens.build(data, st)["icon_theme"], tokens.THEME_NAME)
+
+    def test_mate_panel_css(self):
+        gummy = tokens.build(defaults(), styles.load(REPO / "styles" / "xl-Gummy"))
+        css = gummy["mate_panel.css"]
+        self.assertIn(".mate-panel-menu-bar #tasklist-button:checked", css)
+        # GTK draws the style's whole shape: xl-Gummy's glass has a step (two stops at 50%)
+        face = css.split(".mate-panel-menu-bar #tasklist-button,")[1].split("background-image:")[1].split(";")[0]
+        self.assertEqual(face.count("50%"), 2, face)
+        bottoms = tokens.build(defaults(), styles.load(REPO / "styles" / "xl-Bottoms-Up"))["mate_panel.css"]
+        bar = bottoms.split("background-image:")[1].split(";")[0]
+        self.assertEqual(bar.count("rgba("), 4, bar)          # the inverted bar's four stops, see-through
 
 
 if __name__ == "__main__":

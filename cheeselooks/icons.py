@@ -30,7 +30,7 @@ from .i18n import N_
 
 THEME = "Theme-Roller"   # as Mint's Themes settings lists it (xl_cheese, 24 Nov)
 OLD_THEMES = ("xl-Cheeselooks",)   # 0.9.0 and before: ours, moved to the new name
-KEY = ("org.cinnamon.desktop.interface", "icon-theme")
+KEY = reload.ICON_KEY      # Cinnamon's or MATE's (desktop.py)
 # folder styles: where their SVGs are, their sizes, and which placeholder
 # colour in them is which part (Mint-Y and Yaru CC BY-SA 4.0, Breeze LGPL 3+;
 # COPYING in each folder)
@@ -248,7 +248,8 @@ def build(t: dict[str, str], icons: dict, inherits: list[str], out: Path) -> int
 
 
 def enable(t: dict[str, str], icons: dict) -> list[str]:
-    """Build the icon theme from your colors and make it Cinnamon's, remembering yours."""
+    """Build the icon theme from your colors and make it the desktop's (Cinnamon's
+    or MATE's), remembering yours."""
     state = _load_state()
     current = reload.get(*KEY) if reload.available() else None
     if "previous" not in state and current and not _ours(current):
@@ -258,14 +259,23 @@ def enable(t: dict[str, str], icons: dict) -> list[str]:
     for old in old_theme_dirs():
         if old.exists() and old != theme_dir():
             shutil.rmtree(old)
-    n = build(t, icons, inherits, theme_dir())
+    if reload.USE_SWAP or not theme_dir().is_dir():
+        n = build(t, icons, inherits, theme_dir())
+    else:
+        # MATE: changed in place, not removed and rewritten (its Appearance
+        # watches the files and dropped the theme when its folder went)
+        from . import install
+        staging = paths.cache_dir() / f"{THEME}.icons.new"
+        n = build(t, icons, inherits, staging)
+        install.sync_into(staging, theme_dir())
+        shutil.rmtree(staging)
     state["on"] = True
     _save_state(state)
     log = [f"Icons: {n} folder and places icons in your colors ({theme_dir()})"]
     if current is not None and current in OLD_THEMES and reload.set_value(*KEY, THEME):
         log.append(f"Icons: now {THEME} (was {current})")
     elif current is not None and current != THEME and reload.set_value(*KEY, THEME):
-        log.append(f"Icons: Cinnamon now uses {THEME} (yours, {previous}, fills in the rest)")
+        log.append(f"Icons: the desktop now uses {THEME} (yours, {previous}, fills in the rest)")
     elif current == THEME and _reload():
         log.append("Icons: reloaded")
     return log
@@ -277,9 +287,17 @@ def _reload(pause: float = 0.3) -> bool:
     hidden name and back, as Apply does for the GTK theme: apps reload, and
     nothing else shows meanwhile."""
     import time
-    swap = reload._make_swap(theme_dir(), THEME)
+    swap = reload._make_swap(theme_dir(), THEME) if reload.USE_SWAP else None
     if swap is None:
-        return False
+        if reload.USE_SWAP:
+            return False
+        # MATE: no link (its Appearance listed it as a broken second
+        # Theme-Roller); your previous icon theme for a moment instead
+        previous = _load_state().get("previous") or "Mint-Y"
+        reload.set_value(*KEY, previous)
+        time.sleep(pause)
+        reload.set_value(*KEY, THEME)
+        return True
     try:
         reload.set_value(*KEY, swap.name)
         time.sleep(pause)
