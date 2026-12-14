@@ -38,7 +38,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango  # noqa: E402
 
-from . import cli, editor, eyedropper, flatpak, imagecolors, palette as pal, panelmarker, paths, icons, qt, reload, render, settings, styles, themes, titlebuttons, tokens, velocitty, watch  # noqa: E402
+from . import cli, desktop, editor, eyedropper, flatpak, imagecolors, palette as pal, panelmarker, paths, icons, qt, reload, render, settings, styles, themes, titlebuttons, tokens, velocitty, watch  # noqa: E402
 from . import shape  # noqa: E402
 from .i18n import _, N_  # noqa: E402
 from .shape import DEFAULT_PANEL_HEIGHT  # noqa: E402
@@ -144,6 +144,30 @@ SECTION_NOTES = {
 }
 GATES = {"separate_colors": True, "custom": True, "follow_global": False}  # value set when a sibling changes
 HIDDEN = set(GATES) | {"style_chosen"} | ({"round_bottom"} if not tokens.ROUND_BOTTOM_READY else set())
+# Mint's menu on MATE (mintmenu) opens a window with no see-through (RGBA)
+# visual: no theme can round it or make it see-through, so those two sliders
+# would do nothing there; Menu-item roundness still applies (matepanel.py)
+MATE_SKIPPED = {("panel", "menu_shape", "roundness"), ("panel", "menu_opacity")}
+APP_ID = "io.github.xlcheese.ThemeRoller"
+
+
+def _set_window_icon() -> None:
+    """Every window's icon (MATE's window list shows only what a window sets;
+    Cinnamon finds it through the menu entry). Installed, from the icon theme;
+    run from a checkout, the repository's own pictures."""
+    if Gtk.IconTheme.get_default().has_icon(APP_ID):
+        Gtk.Window.set_default_icon_name(APP_ID)
+        return
+    pictures = paths.data_dir() / "data" / "icons"
+    files = sorted((pictures / "app").glob("*.png")) + [pictures / "xl-cheeselooks-256.png"]
+    icons_list = []
+    for f in files:
+        try:
+            icons_list.append(GdkPixbuf.Pixbuf.new_from_file(str(f)))
+        except GLib.Error:
+            pass
+    if icons_list:
+        Gtk.Window.set_default_icon_list(icons_list)
 def _integration_note(text: str) -> Gtk.Label:
     """The explanation under an Integration switch: indented under its title and
     as wide as the tab, so it takes a few lines rather than many."""
@@ -527,6 +551,8 @@ class SettingsWindow(Gtk.ApplicationWindow):
                 continue
             if path == ("terminal", "velocitty_opacity") and not velocitty.installed():
                 continue                            # only with Velocitty (Linux Mint 27's terminal)
+            if path in MATE_SKIPPED and reload.DESKTOP == desktop.MATE:
+                continue                            # Mint's menu on MATE can't take them
             if path == ("icons", "enabled"):
                 self.icons_switch_label = label     # "Custom folder style", "Yaru folder style"
             if path == ("icons", "second_color"):
@@ -2130,7 +2156,11 @@ frame.xl-prev-window > border {{ border: {t['wb.border_width']}px solid {t['wb.b
 
 class SettingsApp(Gtk.Application):
     def __init__(self):
-        super().__init__(application_id="io.github.xlcheese.ThemeRoller")
+        super().__init__(application_id=APP_ID)
+
+    def do_startup(self) -> None:
+        Gtk.Application.do_startup(self)
+        _set_window_icon()
 
     def do_activate(self) -> None:
         win = self.props.active_window or SettingsWindow(self)
