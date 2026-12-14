@@ -15,7 +15,7 @@ split step) and an inverted panel bar is drawn exactly, not approximated.
 
 from __future__ import annotations
 
-from . import palette as pal
+from . import palette as pal, panelmarker
 
 BAR = ".mate-panel-menu-bar, .gnome-panel-menu-bar"
 
@@ -51,7 +51,22 @@ def css(t: dict[str, str], style) -> str:
     pad = t.get(w + "padding", "4")
     # Cinnamon's grouped window list spaces its buttons twice over: the box's
     # spacing and a margin of the same size on each button; match its gap
-    margin = int(t.get(w + "spacing", "2"))
+    gap = int(t.get(w + "spacing", "2"))
+    r = int(float(t["panel.r"]))
+    marker_kind = t.get(w + "active_marker", "none")
+    face_sel, accent = t[w + "selected_color"], t["panel.accent"]
+    marker_color = t["panel.accent_press"] if face_sel == accent else accent
+
+    def shadows(border: str, style_shadow: str, marker: bool = False) -> str:
+        """The 1px border, the focused window's marker (the style's line or
+        glow, as on Cinnamon: GTK takes several shadows, so the button keeps
+        its own edges too) and the style's shadow; the first is on top."""
+        layers = [f"inset 0 0 0 1px {border}"]
+        if marker and marker_kind != "none":
+            layers.append(panelmarker.shadow(marker_kind, marker_color, int(t["panel.height"])))
+        if style_shadow and style_shadow != "none":
+            layers.append(style_shadow)
+        return ", ".join(layers)
 
     def face(state: str) -> str:
         return _stops(t[f"{w}{state}_top"], t[f"{w}{state}_bottom"], button_shape, style, panel)
@@ -79,32 +94,42 @@ def css(t: dict[str, str], style) -> str:
   background-image: {face("hover")};
   border-radius: {t["panel.r"]}px; }}
 
-/* window list: every button is a window, raised as the style draws them */
+/* window list: every button is a window, raised as the style draws them.
+   The gap: libwnck places its buttons itself and ignores CSS margins
+   (tested on a real mate-panel), so each side has a transparent border of
+   the gap's half, the background stops inside it, and the visible 1px
+   border is an inset shadow. The corners are widened by the same amount so
+   the drawn shape keeps the panel's roundness. */
 {_sel("#tasklist-button")} {{
   color: {t[w + "color_fg"]};
   font-weight: {t["panel.label_weight"]};
-  margin: 0 {margin:g}px;
   padding: 0 {pad}px;
-  border: 1px solid {t[w + "border"]};
-  border-radius: {t["panel.r"]}px;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 0 {gap}px;
+  border-top-left-radius: {r + gap}px {r}px;
+  border-top-right-radius: {r + gap}px {r}px;
+  border-bottom-left-radius: {r + gap}px {r}px;
+  border-bottom-right-radius: {r + gap}px {r}px;
+  background-clip: padding-box;
   background-color: {t[w + "color"]};
   background-image: {face("color")};
-  box-shadow: {t[w + "shadow"]};
+  box-shadow: {shadows(t[w + "border"], t[w + "shadow"])};
   transition-duration: {t["hover_out_ms"]}ms; }}
 {_sel("#tasklist-button:hover")} {{
   color: {t[w + "hover_fg"]};
-  border: 1px solid {t[w + "hover_border"]};
+  border-color: transparent;
   background-color: {t[w + "hover_color"]};
   background-image: {face("hover")};
-  box-shadow: {t[w + "hover_shadow"]};
+  box-shadow: {shadows(t[w + "hover_border"], t[w + "hover_shadow"])};
   transition-duration: {t["hover_in_ms"]}ms; }}
 {_sel("#tasklist-button:checked", "#tasklist-button:active", "#tasklist-button:checked:hover")} {{
   color: {t[w + "selected_fg"]};
   font-weight: {t["panel.label_weight_focus"]};
-  border: 1px solid {t[w + "selected_border"]};
+  border-color: transparent;
   background-color: {t[w + "selected_color"]};
   background-image: {face("selected")};
-  box-shadow: {t[w + "shadow"]}; }}
+  box-shadow: {shadows(t[w + "selected_border"], t[w + "shadow"], marker=True)}; }}
 {_sel("#tasklist-button label", "#tasklist-button image",
        "#tasklist-button:checked label", "#tasklist-button:active label")} {{
   color: inherit; }}

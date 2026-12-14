@@ -2997,8 +2997,16 @@ class MateTest(unittest.TestCase):
         self.assertIn("border: 1px solid", hover)
         # embedded applets paint the bar once (the gradient), not colour and gradient
         self.assertIn("#PanelPlug {\n  background-color: transparent; }", css)
-        # Cinnamon's gap is twice the spacing (box spacing plus a margin): 1x each side here
-        self.assertIn(f"margin: 0 {gummy['panel.w.panel_button.spacing']}px;", css)
+        # Cinnamon's gap is twice the spacing (box spacing plus a margin). libwnck
+        # ignores CSS margins, so it's a transparent side border, 1x each side
+        self.assertIn(f"border-width: 0 {gummy['panel.w.panel_button.spacing']}px;", css)
+        self.assertNotIn("margin:", css.split("#tasklist-button {")[1].split("}")[0])
+        # the focused window's marker: Gummy's glow, Classic's line, on top of the border
+        checked = css.split(".mate-panel-menu-bar #tasklist-button:checked,")[1].split("}")[0]
+        self.assertRegex(checked, r"box-shadow: inset 0 0 0 1px #\w+, inset 0 -\d+px \d+px -\d+px rgba")
+        classic = tokens.build(defaults(), styles.load(REPO / "styles" / "xl-Classic"))["mate_panel.css"]
+        checked = classic.split(".mate-panel-menu-bar #tasklist-button:checked,")[1].split("}")[0]
+        self.assertIn(", inset 0 -3px 0 0 ", checked)
 
     def test_mate_panel_heights(self):
         from unittest import mock
