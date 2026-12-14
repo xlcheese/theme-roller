@@ -43,9 +43,10 @@ def css(t: dict[str, str], style) -> str:
     panel turns its button colours over)."""
     panel = style.panel
     op = float(t["panel.opacity"])
-    bar_shape = "inverted" if panel.get("gradient_shape") == "inverted" else "smooth"
-    # buttons: the panel's inverted shape when it has one, else the style's own
-    button_shape = "inverted" if bar_shape == "inverted" else style.gradient_shape
+    # the bar and its buttons: the panel's inverted shape when it has one, else
+    # the style's own (xl-Gummy's glass on the bar too: St could only do two stops)
+    bar_shape = "inverted" if panel.get("gradient_shape") == "inverted" else style.gradient_shape
+    button_shape = bar_shape
     w = "panel.w.panel_button."
     pad = t.get(w + "padding", "4")
     margin = int(t.get(w + "spacing", "2")) / 2
@@ -83,7 +84,7 @@ def css(t: dict[str, str], style) -> str:
   transition-duration: {t["hover_out_ms"]}ms; }}
 {_sel("#tasklist-button:hover")} {{
   color: {t[w + "hover_fg"]};
-  border-color: {t[w + "hover_border"]};
+  border: 1px solid {t[w + "hover_border"]};
   background-color: {t[w + "hover_color"]};
   background-image: {face("hover")};
   box-shadow: {t[w + "hover_shadow"]};
@@ -91,7 +92,7 @@ def css(t: dict[str, str], style) -> str:
 {_sel("#tasklist-button:checked", "#tasklist-button:active", "#tasklist-button:checked:hover")} {{
   color: {t[w + "selected_fg"]};
   font-weight: {t["panel.label_weight_focus"]};
-  border-color: {t[w + "selected_border"]};
+  border: 1px solid {t[w + "selected_border"]};
   background-color: {t[w + "selected_color"]};
   background-image: {face("selected")};
   box-shadow: {t[w + "shadow"]}; }}
@@ -99,7 +100,9 @@ def css(t: dict[str, str], style) -> str:
        "#tasklist-button:checked label", "#tasklist-button:active label")} {{
   color: inherit; }}
 
-/* launchers, the menu button and applets: flat until hovered */
+/* launchers, the menu button and applets (the clock): flat until hovered; the
+   border is always 1px (the base theme's hover has "border: none", which made
+   the clock 2px smaller on hover and the panel shift, xl_cheese) */
 {_sel("button:not(#tasklist-button)")} {{
   color: {t["panel.text"]};
   border: 1px solid transparent;
@@ -109,13 +112,13 @@ def css(t: dict[str, str], style) -> str:
   box-shadow: none; }}
 {_sel("button:not(#tasklist-button):hover")} {{
   color: {t[w + "hover_fg"]};
-  border-color: {t[w + "hover_border"]};
+  border: 1px solid {t[w + "hover_border"]};
   background-color: {t[w + "hover_color"]};
   background-image: {face("hover")};
   box-shadow: {t[w + "hover_shadow"]}; }}
 {_sel("button:not(#tasklist-button):checked", "button:not(#tasklist-button):active")} {{
   color: {t[w + "selected_fg"]};
-  border-color: {t[w + "selected_border"]};
+  border: 1px solid {t[w + "selected_border"]};
   background-color: {t[w + "selected_color"]};
   background-image: {face("selected")};
   box-shadow: {t[w + "pressed_shadow"]}; }}

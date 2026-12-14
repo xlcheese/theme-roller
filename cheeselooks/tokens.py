@@ -204,6 +204,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     # ours when the Icons tab makes one (same name as the theme), else Mint-Y
     t["icon_theme"] = THEME_NAME if settings.get("icons", {}).get("enabled") else "Mint-Y"
     t["is_dark"] = "true" if pal.is_dark(theme) else "false"
+    t["gtk2_base"] = "Mint-Y-Dark" if pal.is_dark(theme) else "Mint-Y"   # gtk-2.0/gtkrc borrows it
 
     # --- Global palette, gradients, shape, timing, style edges
     _add_colors(t, "", theme)

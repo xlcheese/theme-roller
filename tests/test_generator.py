@@ -2989,6 +2989,21 @@ class MateTest(unittest.TestCase):
         bottoms = tokens.build(defaults(), styles.load(REPO / "styles" / "xl-Bottoms-Up"))["mate_panel.css"]
         bar = bottoms.split("background-image:")[1].split(";")[0]
         self.assertEqual(bar.count("rgba("), 4, bar)          # the inverted bar's four stops, see-through
+        # the bar takes the style's shape too (xl_cheese: Gummy's bar was two stops)
+        gummy_bar = css.split("background-image:")[1].split(";")[0]
+        self.assertEqual(gummy_bar.count("50%"), 2, gummy_bar)
+        # hover keeps the 1px border: the base theme's "border: none" shifted the panel
+        hover = css.split(".mate-panel-menu-bar button:not(#tasklist-button):hover,")[1].split("}")[0]
+        self.assertIn("border: 1px solid", hover)
+
+    def test_gtk2_gtkrc_for_mate_appearance(self):
+        # MATE's Appearance before 1.28.2 counts a GTK theme only with gtk-2.0/gtkrc
+        with tempfile.TemporaryDirectory() as tmp:
+            for style, base in (("xl-Cheeselooks", "Mint-Y"),):
+                out = Path(tmp) / style
+                install.build(REPO / "templates", tokens.build(defaults(), styles.load(REPO / "styles" / style)), out)
+                rc = (out / "gtk-2.0" / "gtkrc").read_text()
+                self.assertIn(f'include "/usr/share/themes/{base}/gtk-2.0/gtkrc"', rc)
 
 
 if __name__ == "__main__":
