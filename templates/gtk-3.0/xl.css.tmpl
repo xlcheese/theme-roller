@@ -611,36 +611,38 @@ selection, *:selected selection, entry selection, textview text selection, label
   background-color: {{select}}; }
 
 .sidebar, placessidebar, placessidebar > viewport, placessidebar list,
-.nemo-window .sidebar, .nemo-places-sidebar {
+.nemo-window .sidebar, .nemo-places-sidebar, .caja-navigation-window .caja-side-pane treeview.view {
   background-color: {{sidebar}}; }
 .sidebar row, placessidebar row {
   border-radius: {{r}}px; }
-/* Tree-view sidebars (Nemo) draw each cell separately; rounded corners would
+/* Tree-view sidebars (Nemo, Caja) draw each cell separately; rounded corners would
    leave little dots between the icon and the name, so their rows stay square. */
-.sidebar .view, .nemo-window .sidebar .view, .sidebar treeview.view {
+.sidebar .view, .nemo-window .sidebar .view, .sidebar treeview.view, .caja-navigation-window .caja-side-pane treeview.view {
   border-radius: 0; }
 placessidebar row, .sidebar row { min-height: {{row_min_h}}px; }
 row.activatable:hover:not(:selected), row.activatable.has-open-popup:not(:selected) {
   background-color: {{row_hover}}; }
 .sidebar row:hover:not(:selected), placessidebar row:hover:not(:selected),
-.sidebar .view:hover:not(:selected), .nemo-window .sidebar .view:hover:not(:selected) {
+.sidebar .view:hover:not(:selected), .nemo-window .sidebar .view:hover:not(:selected),
+.caja-navigation-window .caja-side-pane treeview.view:hover:not(:selected) {
   color: {{sidebar_hover_fg}};
   background-color: {{sidebar_hover}};
   background-image: {{sidebar_hover_grad}};
   box-shadow: {{w.sidebar_row.hover_ring}}; }
-/* tree-view sidebars (Nemo) draw each cell on its own: a line along the top
+/* tree-view sidebars (Nemo, Caja) draw each cell on its own: a line along the top
    and bottom only, or sides would show between the icon and the name */
-.sidebar .view:hover:not(:selected), .nemo-window .sidebar .view:hover:not(:selected) {
+.sidebar .view:hover:not(:selected), .nemo-window .sidebar .view:hover:not(:selected),
+.caja-navigation-window .caja-side-pane treeview.view:hover:not(:selected) {
   box-shadow: {{w.sidebar_row.hover_lines}}; }
 .sidebar row:selected, placessidebar row:selected, .sidebar .view:selected,
 .nemo-window .sidebar .view:selected, .sidebar treeview.view:selected,
-.sidebar treeview.view:selected:focus {
+.sidebar treeview.view:selected:focus, .caja-navigation-window .caja-side-pane treeview.view:selected, .caja-navigation-window .caja-side-pane treeview.view:selected:focus {
   color: {{sidebar_select_fg}};
   background-color: {{sidebar_select}};
   background-image: {{sidebar_select_grad}};
   box-shadow: {{w.sidebar_row.selected_ring}}; }
 .sidebar .view:selected, .nemo-window .sidebar .view:selected, .sidebar treeview.view:selected,
-.sidebar treeview.view:selected:focus {
+.sidebar treeview.view:selected:focus, .caja-navigation-window .caja-side-pane treeview.view:selected, .caja-navigation-window .caja-side-pane treeview.view:selected:focus {
   box-shadow: {{w.sidebar_row.selected_lines}}; }
 placessidebar row:selected image, placessidebar row:selected label,
 .sidebar row:selected label, .sidebar row:selected image { color: {{sidebar_select_fg}}; }

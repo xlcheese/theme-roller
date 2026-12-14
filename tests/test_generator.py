@@ -2938,6 +2938,28 @@ class MateTest(unittest.TestCase):
                          [("org.cinnamon.theme", "name"), ("org.cinnamon.desktop.interface", "gtk-theme"),
                           ("org.cinnamon.desktop.wm.preferences", "theme")])
 
+    def test_caja_sidebar_takes_the_sidebar_rules(self):
+        # Caja's side pane list has no .sidebar class: name it in the sidebar's
+        # colour, hover and selection rules (MATE's Mint themes give it no hover)
+        css = (paths.templates_dir() / "gtk-3.0" / "xl.css.tmpl").read_text()
+        caja = ".caja-navigation-window .caja-side-pane treeview.view"
+        for state, token in (("", "{{sidebar}}"), (":hover:not(:selected)", "{{sidebar_hover}}"),
+                             (":selected", "{{sidebar_select}}")):
+            at = css.index(caja + state + (" {" if state != ":selected" else ","))
+            self.assertIn(token, css[at:css.index("; }", at)], state)   # the rule it opens or joins
+
+    def test_mate_overlay_scrollbars_wait_for_login(self):
+        from unittest import mock
+        sets = []
+        with mock.patch.object(reload, "DESKTOP", "mate"), \
+             mock.patch.object(reload, "OVERLAY_KEY", ("org.mate.interface", "gtk-overlay-scrolling")), \
+             mock.patch.object(reload, "available", return_value=True), \
+             mock.patch.object(reload, "get", return_value="false"), \
+             mock.patch.object(reload, "set_value", side_effect=lambda *a: sets.append(a) or True):
+            line = reload.set_overlay_scrollbars(True)
+        self.assertEqual(sets, [("org.mate.interface", "gtk-overlay-scrolling", "true")])
+        self.assertIn("log out and back in", line)
+
     def test_sync_into_changes_files_in_place(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)

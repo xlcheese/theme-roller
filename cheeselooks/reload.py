@@ -32,7 +32,7 @@ WM_THEME_KEY = desktop.key("wm_theme", DESKTOP)
 BACKGROUND_KEY = desktop.key("background", DESKTOP)
 LAYOUT_KEY = desktop.key("button_layout", DESKTOP)
 PANEL_HEIGHT_KEY = ("org.cinnamon", "panels-height")
-# Mint's Themes settings: "Use overlay scroll bars" (MATE: Appearance's)
+# Mint's Themes settings: "Use overlay scroll bars" (MATE: read at login only)
 OVERLAY_KEY = desktop.key("overlay_scrollbars", DESKTOP)
 # Reloading switches each setting to a hidden link to our own theme and back
 # (no flash of another theme). MATE's Appearance lists every theme folder it
@@ -197,7 +197,12 @@ def set_overlay_scrollbars(enabled: bool) -> str | None:
     if not available() or overlay_scrollbars() in (None, enabled):
         return None
     set_value(*OVERLAY_KEY, "true" if enabled else "false")
-    return f"overlay scroll bars turned {'on' if enabled else 'off'} (Details > Scrollbars)"
+    line = f"overlay scroll bars turned {'on' if enabled else 'off'} (Details > Scrollbars)"
+    if DESKTOP == desktop.MATE:
+        # mate-session reads the key once, at login, and hands it to every app
+        # it starts (GTK_OVERLAY_SCROLLING); apps can't follow it after that
+        line += ": log out and back in for apps to follow"
+    return line
 
 
 ADW_ACCENT_KEY = ("org.gnome.desktop.interface", "accent-color")
