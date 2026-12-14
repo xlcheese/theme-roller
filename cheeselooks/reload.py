@@ -64,36 +64,62 @@ def set_value(schema: str, key: str, value: str) -> bool:
     return _run("set", schema, key, value) is not None
 
 
-def panel_height(default: int) -> int:
-    """First panel's height from Cinnamon's Panel settings, e.g. ['1:40'].
-    Other desktops: the default (MATE keeps each panel's size elsewhere)."""
-    if not available() or DESKTOP != desktop.CINNAMON:
-        return default
-    raw = _run("get", *PANEL_HEIGHT_KEY)
-    if raw:
-        m = re.search(r"\d+:(\d+)", raw)
-        if m:
-            return int(m.group(1))
-    return default
+# MATE: each panel (toplevel) keeps its own size, at a path of its own
+MATE_PANELS_KEY = ("org.mate.panel", "toplevel-id-list")
+_PANEL_PAIR = re.compile(r"'?([\w-]+):(\d+)'?")
+
+
+def _mate_panel_schema(panel_id: str) -> str:
+    return f"org.mate.panel.toplevel:/org/mate/panel/toplevels/{panel_id}/"
+
+
+def _mate_panel_ids() -> list[str]:
+    return re.findall(r"'([^']+)'", _run("get", *MATE_PANELS_KEY) or "")
 
 
 def panel_heights_raw() -> str | None:
-    """Cinnamon's panels-height as stored, e.g. "['1:40', '2:30']"."""
-    return _run("get", *PANEL_HEIGHT_KEY) if available() and DESKTOP == desktop.CINNAMON else None
+    """Every panel's height as stored, in Cinnamon's panels-height form, e.g.
+    "['1:40', '2:30']". On MATE the same form is made from each panel's own
+    size ("['top:24', 'bottom:40']"), so the rest of the app needn't know."""
+    if not available():
+        return None
+    if DESKTOP == desktop.CINNAMON:
+        return _run("get", *PANEL_HEIGHT_KEY)
+    if DESKTOP == desktop.MATE:
+        pairs = []
+        for panel_id in _mate_panel_ids():
+            size = _run("get", _mate_panel_schema(panel_id), "size")
+            if size and size.isdigit():
+                pairs.append(f"'{panel_id}:{size}'")
+        return "[" + ", ".join(pairs) + "]" if pairs else None
+    return None
+
+
+def panel_height(default: int) -> int:
+    """The first panel's height, e.g. from ['1:40']; the default when unknown."""
+    m = _PANEL_PAIR.search(panel_heights_raw() or "")
+    return int(m.group(2)) if m else default
+
+
+def _set_heights(pairs: list[tuple[str, str]]) -> bool:
+    if DESKTOP == desktop.MATE:       # mate-panel resizes each panel as its key changes
+        return all([set_value(_mate_panel_schema(i), "size", h) for i, h in pairs])
+    value = "[" + ", ".join(f"'{i}:{h}'" for i, h in pairs) + "]"
+    return set_value(*PANEL_HEIGHT_KEY, value)
 
 
 def set_panel_height(height: int, raw: str | None) -> str | None:
-    """Every panel to `height` px (Cinnamon resizes them at once). `raw` is the
-    current value, whose panel ids are kept. Returns a log line."""
-    ids = re.findall(r"(\d+):\d+", raw or "") or ["1"]
-    value = "[" + ", ".join(f"'{i}:{height}'" for i in ids) + "]"
-    if not set_value(*PANEL_HEIGHT_KEY, value):
+    """Every panel to `height` px (Cinnamon and MATE resize them at once).
+    `raw` is the current value, whose panel ids are kept. Returns a log line."""
+    ids = [i for i, _h in _PANEL_PAIR.findall(raw or "")] or ["1"]
+    if not _set_heights([(i, str(height)) for i in ids]):
         return None
     return f"panel height set to {height}px"
 
 
 def restore_panel_heights(raw: str) -> str | None:
-    if not set_value(*PANEL_HEIGHT_KEY, raw):
+    pairs = _PANEL_PAIR.findall(raw)
+    if not pairs or not _set_heights(pairs):
         return None
     return f"panel height put back ({raw})"
 

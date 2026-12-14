@@ -185,11 +185,11 @@ def _flatpak_access(on: bool) -> list[str]:
     return []
 
 
-PANEL_HEIGHT_FILE = "panels-height"   # in the last-good folder: Cinnamon's height before Apply
+PANEL_HEIGHT_FILE = "panels-height"   # in the last-good folder: the panel heights before Apply
 
 
 def _panel_height(data: dict, live: bool = True) -> int:
-    """The height to build for: yours, else Cinnamon's current one."""
+    """The height to build for: yours, else the desktop panel's current one."""
     chosen = data["panel"]["panel_height"]
     if chosen is not None:
         return chosen
@@ -197,7 +197,7 @@ def _panel_height(data: dict, live: bool = True) -> int:
 
 
 def _apply_panel_height(data: dict, last_good: Path) -> list[str]:
-    """Set Cinnamon's panel height when you chose one, keeping the old value
+    """Set the panel height (Cinnamon or MATE) when you chose one, keeping the old value
     in the last-good folder for Revert."""
     chosen = data["panel"]["panel_height"]
     raw = reload.panel_heights_raw()

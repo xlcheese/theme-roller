@@ -2996,6 +2996,23 @@ class MateTest(unittest.TestCase):
         hover = css.split(".mate-panel-menu-bar button:not(#tasklist-button):hover,")[1].split("}")[0]
         self.assertIn("border: 1px solid", hover)
 
+    def test_mate_panel_heights(self):
+        from unittest import mock
+        # MATE keeps each panel's size apart; the app speaks Cinnamon's "id:height" list
+        sets = []
+        with mock.patch.object(reload, "DESKTOP", desktop.MATE), \
+                mock.patch.object(reload, "set_value", lambda *a: sets.append(a) or True):
+            self.assertEqual(reload.set_panel_height(48, "['top:24', 'bottom:40']"), "panel height set to 48px")
+            self.assertEqual([(a[0].split("/")[-2], a[2]) for a in sets], [("top", "48"), ("bottom", "48")])
+            sets.clear()
+            reload.restore_panel_heights("['top:24', 'bottom:40']")
+            self.assertEqual(sets[0], ("org.mate.panel.toplevel:/org/mate/panel/toplevels/top/", "size", "24"))
+        with mock.patch.object(reload, "DESKTOP", desktop.CINNAMON), \
+                mock.patch.object(reload, "set_value", lambda *a: sets.append(a) or True):
+            sets.clear()
+            reload.set_panel_height(40, "['1:30', '2:24']")
+            self.assertEqual(sets, [("org.cinnamon", "panels-height", "['1:40', '2:40']")])
+
     def test_gtk2_gtkrc_for_mate_appearance(self):
         # MATE's Appearance before 1.28.2 counts a GTK theme only with gtk-2.0/gtkrc
         with tempfile.TemporaryDirectory() as tmp:
