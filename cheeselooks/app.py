@@ -168,6 +168,8 @@ def _set_window_icon() -> None:
             pass
     if icons_list:
         Gtk.Window.set_default_icon_list(icons_list)
+
+
 def _integration_note(text: str) -> Gtk.Label:
     """The explanation under an Integration switch: indented under its title and
     as wide as the tab, so it takes a few lines rather than many."""
@@ -561,6 +563,13 @@ class SettingsWindow(Gtk.ApplicationWindow):
             ctl = self._control(path, kind, extra)
             grid.attach(ctl, 1, row, 1, 1)
             row += 1
+            if path == ("details", "scrollbars", "mode") and reload.DESKTOP == desktop.MATE:
+                # mate-session hands the overlay setting to apps at login only
+                note = Gtk.Label(label=_("On MATE, apps take a new Mode after you log out and back in."),
+                                 xalign=0, wrap=True, max_width_chars=60)
+                note.get_style_context().add_class("dim-label")
+                grid.attach(note, 0, row, 2, 1)
+                row += 1
             if path == ("details", "scrollbars", "width"):
                 # Cinnamon's own scrollbar width wins over every theme's
                 self.sb_override_note = Gtk.Label(xalign=0, wrap=True, max_width_chars=60, no_show_all=True)
