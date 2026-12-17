@@ -2916,13 +2916,102 @@ class EyedropperTest(unittest.TestCase):
         self.assertIsNone(eyedropper._color_of({}))
 
 
+class XfceTest(unittest.TestCase):
+    """XFCE support: xfconf settings, the panel and the Whisker menu."""
+
+    def test_xfce_keys(self):
+        keys = reload.theme_keys(desktop.XFCE)
+        self.assertEqual([(s, k, part) for s, k, _f, part in keys],
+                         [("xfconf:xsettings", "/Net/ThemeName", "gtk-3.0"),
+                          ("xfconf:xfwm4", "/general/theme", "xfwm4")])      # title bars: once there's an xfwm4/
+        self.assertEqual(desktop.key("icon_theme", desktop.XFCE), ("xfconf:xsettings", "/Net/IconThemeName"))
+        self.assertIsNone(desktop.key("button_layout", desktop.XFCE))
+
+    def test_xfconf_get_set_reset(self):
+        from unittest import mock
+        calls = []
+
+        def run(args):
+            calls.append(args)
+            return None if "-s" in args and "-n" not in args else "x"   # not there yet: created
+        with mock.patch.object(reload, "_command", run):
+            reload.get("xfconf:xsettings", "/Net/ThemeName")
+            reload.set_value("xfconf:xsettings", "/Gtk/OverlayScrolling", "false")
+            reload._run("reset", "xfconf:xsettings", "/Net/ThemeName")
+            reload.set_value("org.mate.interface", "gtk-theme", "X")
+        self.assertEqual(calls[0], ["xfconf-query", "-c", "xsettings", "-p", "/Net/ThemeName"])
+        self.assertEqual(calls[2], ["xfconf-query", "-c", "xsettings", "-p", "/Gtk/OverlayScrolling",
+                                    "-n", "-t", "bool", "-s", "false"])
+        self.assertEqual(calls[3][-1], "-r")
+        self.assertEqual(calls[4], ["gsettings", "set", "org.mate.interface", "gtk-theme", "X"])
+
+    def test_xfce_panel_heights_and_whisker(self):
+        from unittest import mock
+        listing = "/panels/panel-1/size\n/panels/panel-2/size\n/plugins/plugin-1\n"
+        values = {"/panels/panel-1/size": "30", "/panels/panel-2/size": "48"}
+        sets = []
+        with mock.patch.object(reload, "DESKTOP", desktop.XFCE), \
+                mock.patch.object(reload, "available", return_value=True), \
+                mock.patch.object(reload, "_command", lambda args: listing if "-l" in args else
+                                  "/plugins/plugin-1    whiskermenu\n/plugins/plugin-2    clock" if "-lv" in args
+                                  else None), \
+                mock.patch.object(reload, "_run", lambda verb, ch, prop, *r: values.get(prop)), \
+                mock.patch.object(reload, "set_value", lambda *a: sets.append(a) or True):
+            self.assertEqual(reload.panel_heights_raw(), "['1:30', '2:48']")
+            reload.set_panel_height(40, "['1:30', '2:48']")
+            self.assertEqual(sets, [("xfconf:xfce4-panel", "/panels/panel-1/size", "40"),
+                                    ("xfconf:xfce4-panel", "/panels/panel-2/size", "40")])
+        with mock.patch.object(reload, "DESKTOP", desktop.XFCE), \
+                mock.patch.object(reload, "available", return_value=True), \
+                mock.patch.object(reload, "_command", lambda args: "/plugins/plugin-1    whiskermenu\n"
+                                  "/plugins/plugin-2    clock\n"), \
+                mock.patch.object(reload, "_run", lambda *a: None):
+            self.assertEqual(reload.whisker_opacities_raw(), "['1:100']")    # unset: Whisker's 100
+        # a rounded menu stays below 100: Whisker's corners are see-through only there
+        data = defaults()
+        data["panel"]["menu_opacity"] = 100
+        self.assertEqual(cli.whisker_opacity(data, {"menu.r2": "6"}), 99)
+        self.assertEqual(cli.whisker_opacity(data, {"menu.r2": "0"}), 100)
+        data["panel"]["menu_opacity"] = 80
+        self.assertEqual(cli.whisker_opacity(data, {"menu.r2": "6"}), 80)
+
+    def test_xfce_panel_css(self):
+        t = tokens.build(defaults(), styles.load(REPO / "styles" / "xl-Gummy"))
+        css = t["xfce_panel.css"]
+        self.assertIn(".xfce4-panel.panel .tasklist button:checked", css)
+        self.assertIn(".xfce4-panel.panel button:hover", css)
+        # the bar paints once: embedded plugins (Whisker, the tray) paint it again
+        self.assertIn(".xfce4-panel.panel, #XfcePanelWindowWrapper {\n  background-color: transparent; }", css)
+        # window buttons come after the others, so their rules win
+        self.assertLess(css.index(".xfce4-panel.panel button:hover"), css.index(".tasklist button:hover"))
+        self.assertIn("#whiskermenu-window {", css)
+        self.assertIn("border-radius: " + t["menu.r2"] + "px", css.split("#whiskermenu-window {")[1])
+        self.assertIn("{{xfce_panel.css}}", (paths.templates_dir() / "gtk-3.0" / "xl.css.tmpl").read_text())
+
+    def test_xfce_watcher_monitors_xfconf(self):
+        from unittest import mock
+        with mock.patch.object(watch, "SCHEMA", "xfconf:xsettings"), mock.patch.object(watch, "KEY", "/Net/ThemeName"):
+            self.assertEqual(watch._monitor_command(),
+                             ["xfconf-query", "-c", "xsettings", "-p", "/Net/ThemeName", "-m"])
+        with mock.patch.object(watch, "SCHEMA", "org.mate.interface"), mock.patch.object(watch, "KEY", "gtk-theme"):
+            self.assertEqual(watch._monitor_command()[:2], ["gsettings", "monitor"])
+
+    def test_xfce_overlay_unset_is_on(self):
+        from unittest import mock
+        with mock.patch.object(reload, "DESKTOP", desktop.XFCE), \
+                mock.patch.object(reload, "OVERLAY_KEY", ("xfconf:xsettings", "/Gtk/OverlayScrolling")), \
+                mock.patch.object(reload, "available", return_value=True), \
+                mock.patch.object(reload, "get", return_value=None):
+            self.assertTrue(reload.overlay_scrollbars())
+
+
 class MateTest(unittest.TestCase):
     """MATE support: the desktop's keys, files changed in place, the panel."""
 
     def test_desktop_detected(self):
         from unittest import mock
         for value, want in (("MATE", "mate"), ("X-Cinnamon", "cinnamon"), ("", "cinnamon"),
-                            ("ubuntu:GNOME", "cinnamon"), ("XFCE", "cinnamon")):
+                            ("ubuntu:GNOME", "cinnamon"), ("XFCE", "xfce")):
             with mock.patch.dict("os.environ", {"XDG_CURRENT_DESKTOP": value, "THEME_ROLLER_DESKTOP": ""}):
                 self.assertEqual(desktop.current(), want, value)
         with mock.patch.dict("os.environ", {"XDG_CURRENT_DESKTOP": "X-Cinnamon", "THEME_ROLLER_DESKTOP": "mate"}):

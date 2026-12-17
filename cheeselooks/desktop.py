@@ -3,9 +3,14 @@
 Cinnamon is the desktop Theme Roller was made for. MATE (Linux Mint MATE)
 reads the same theme folder (GTK 3 and 4, and Marco draws window borders
 from the Metacity theme), so Apply only has to set MATE's own keys.
+XFCE (Linux Mint XFCE) reads the GTK theme too, but keeps its settings in
+xfconf, not gsettings: its keys are ("xfconf:<channel>", "/property"), and
+reload.get / set_value talk to xfconf-query for those. xfwm4 can't read the
+Metacity theme (its title bars are a project of their own), so Apply leaves
+XFCE's window border theme alone until the theme has an xfwm4/ folder.
 Anything else is treated as Cinnamon, as before.
 
-THEME_ROLLER_DESKTOP (cinnamon / mate) overrides the detection, for tests and
+THEME_ROLLER_DESKTOP (cinnamon / mate / xfce) overrides the detection, for tests and
 for trying one desktop's behaviour on another.
 """
 
@@ -36,18 +41,35 @@ KEYS = {
         # a file path, not a URI
         "background": ("org.mate.background", "picture-filename"),
     },
+    XFCE: {
+        "gtk_theme": ("xfconf:xsettings", "/Net/ThemeName"),
+        "icon_theme": ("xfconf:xsettings", "/Net/IconThemeName"),
+        "wm_theme": ("xfconf:xfwm4", "/general/theme"),
+        "shell_theme": None,
+        # xfwm4 writes its own layout ("O|HMC"); ours is for Metacity themes
+        "button_layout": None,
+        # not in XFCE's Appearance, but xfsettingsd hands every /Gtk/ property
+        # to apps (GTK reads Gtk/OverlayScrolling live); unset means GTK's own: on
+        "overlay_scrollbars": ("xfconf:xsettings", "/Gtk/OverlayScrolling"),
+        # one per monitor and workspace: reload.wallpaper_value() finds it
+        "background": None,
+    },
 }
+
+XFCONF = "xfconf:"
 
 
 def current() -> str:
-    """cinnamon or mate (from XDG_CURRENT_DESKTOP, e.g. "X-Cinnamon" or "MATE");
-    any other desktop counts as Cinnamon."""
+    """cinnamon, mate or xfce (from XDG_CURRENT_DESKTOP, e.g. "X-Cinnamon",
+    "MATE" or "XFCE"); any other desktop counts as Cinnamon."""
     forced = os.environ.get("THEME_ROLLER_DESKTOP", "").strip().lower()
     if forced in KEYS:
         return forced
     names = [n.strip().lower() for n in os.environ.get("XDG_CURRENT_DESKTOP", "").split(":")]
     if "mate" in names:
         return MATE
+    if "xfce" in names:
+        return XFCE
     return CINNAMON
 
 

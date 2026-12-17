@@ -53,7 +53,63 @@ def _stops(top: str, bottom: str, shape: str, style, panel: dict, alpha: float =
     return pal.stops_css(stops)
 
 
+class Flavor:
+    """Where one desktop's GTK panel keeps its parts."""
+
+    def __init__(self, bars, task, other, intro, extra=""):
+        self.bars = bars        # the panel's own classes
+        self.task = task        # a window list button
+        self.other = other      # launchers, the menu button, applets
+        self.intro = intro      # the comment over the rules
+        self.extra = extra      # rules of this panel's own (after the bar)
+
+    def sel(self, *parts: str) -> str:
+        return ",\n".join(f"{bar} {p}".rstrip() for p in parts for bar in self.bars)
+
+
+MATE = Flavor(
+    (".mate-panel-menu-bar", ".gnome-panel-menu-bar"), "#tasklist-button", "button:not(#tasklist-button)",
+    "MATE's panel: its colour, opacity and gradient, and the style's panel\n   buttons (cheeselooks/matepanel.py)",
+    """/* applets that run on their own (the window list, show desktop, the tray…)
+   are windows embedded in the panel with the panel's classes, so they paint
+   the bar themselves, and painted both its see-through colour and its
+   see-through gradient over it: a more opaque band (xl_cheese). The gradient
+   alone is the bar, once. */
+#PanelPlug {
+  background-color: transparent; }
+""")
+
+# xfce4-panel (4.18, 4.20): the panel window has .xfce4-panel.panel (and GTK's
+# .background); the window buttons are toggle buttons in the .tasklist plugin;
+# the other plugins' buttons have names of their own (#whiskermenu-button,
+# #launcher-button, #clock-button…). Plugins that run on their own (the tray,
+# the sound and power icons) sit in #XfcePanelWindowWrapper, a window embedded
+# in the panel with the panel's classes, as MATE's are. The panel draws the
+# theme's background only with its Background style "None (use system style)";
+# its other styles put their own colour or picture over it.
+XFCE = Flavor(
+    (".xfce4-panel.panel",), ".tasklist button", "button",
+    "XFCE's panel: its colour, opacity and gradient, and the style's panel\n   buttons (cheeselooks/matepanel.py)",
+    """/* the bar is its gradient alone, painted once: plugins that run on their
+   own (the Whisker menu, the tray, sound, power) are windows embedded in the
+   panel with its classes, and paint the bar again where they are; with the
+   see-through colour under the gradient, the bar was more opaque than them */
+.xfce4-panel.panel, #XfcePanelWindowWrapper {
+  background-color: transparent; }
+""")
+
+
 def css(t: dict[str, str], style) -> str:
+    """MATE's panel rules."""
+    return _panel_css(t, style, MATE)
+
+
+def xfce_css(t: dict[str, str], style) -> str:
+    """XFCE's panel rules."""
+    return _panel_css(t, style, XFCE)
+
+
+def _panel_css(t: dict[str, str], style, f: Flavor) -> str:
     """The rules, from the panel tokens as built (before Cinnamon's inverted
     panel turns its button colours over)."""
     panel = style.panel
@@ -73,6 +129,7 @@ def css(t: dict[str, str], style) -> str:
     marker_kind = t.get(w + "active_marker", "none")
     face_sel, accent = t[w + "selected_color"], t["panel.accent"]
     marker_color = t["panel.accent_press"] if face_sel == accent else accent
+    task, other, sel = f.task, f.other, f.sel
 
     def shadows(border: str, style_shadow: str, marker: bool = False) -> str:
         """The 1px border, the focused window's marker (the style's line or
@@ -91,28 +148,43 @@ def css(t: dict[str, str], style) -> str:
     def face(state: str) -> str:
         return _stops(t[f"{w}{state}_top"], t[f"{w}{state}_bottom"], button_shape, style, panel)
 
-    return f"""/* MATE's panel: its colour, opacity and gradient, and the style's panel
-   buttons (cheeselooks/matepanel.py) */
-{BAR} {{
+    return f"""/* {f.intro} */
+{", ".join(f.bars)} {{
   color: {t["panel.text"]};
   background-color: {pal.rgba(t["panel.panel"], op)};
   background-image: {_stops(t["panel.panel_top"], t["panel.panel_bottom"], bar_shape, style, panel, op)}; }}
-/* applets that run on their own (the window list, show desktop, the tray…)
-   are windows embedded in the panel with the panel's classes, so they paint
-   the bar themselves, and painted both its see-through colour and its
-   see-through gradient over it: a more opaque band (xl_cheese). The gradient
-   alone is the bar, once. */
-#PanelPlug {{
-  background-color: transparent; }}
-{_sel("menubar")} {{
+{f.extra}{sel("menubar")} {{
   background-color: transparent;
   background-image: none; }}
-{_sel("menubar", "#PanelApplet label", "#PanelApplet image", "label")} {{
+{sel("menubar", "#PanelApplet label", "#PanelApplet image", "label")} {{
   color: {t["panel.text"]}; }}
-{_sel("menubar > menuitem:hover")} {{
+{sel("menubar > menuitem:hover")} {{
   color: {t[w + "hover_fg"]};
   background-image: {face("hover")};
   border-radius: {t["panel.r"]}px; }}
+
+/* launchers, the menu button and applets (the clock): flat until hovered; the
+   border is always 1px (the base theme's hover has "border: none", which made
+   the clock 2px smaller on hover and the panel shift, xl_cheese) */
+{sel(other)} {{
+  color: {t["panel.text"]};
+  border: 1px solid transparent;
+  border-radius: {t["panel.r"]}px;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none; }}
+{sel(other + ":hover")} {{
+  color: {t[w + "hover_fg"]};
+  border: 1px solid {t[w + "hover_border"]};
+  background-color: {t[w + "hover_color"]};
+  background-image: {face("hover")};
+  box-shadow: {t[w + "hover_shadow"]}; }}
+{sel(other + ":checked", other + ":active")} {{
+  color: {t[w + "selected_fg"]};
+  border: 1px solid {t[w + "selected_border"]};
+  background-color: {t[w + "selected_color"]};
+  background-image: {face("selected")};
+  box-shadow: {t[w + "pressed_shadow"]}; }}
 
 /* window list: every button is a window, raised as the style draws them.
    The gap: libwnck places its buttons itself and ignores CSS margins
@@ -120,7 +192,7 @@ def css(t: dict[str, str], style) -> str:
    half the gap, the background stops inside it, and the visible 1px
    border is an inset shadow. The corners are widened by the same amount so
    the drawn shape keeps the panel's roundness. */
-{_sel("#tasklist-button")} {{
+{sel(task)} {{
   color: {t[w + "color_fg"]};
   font-weight: {t["panel.label_weight"]};
   padding: 0 {pad}px;
@@ -136,46 +208,22 @@ def css(t: dict[str, str], style) -> str:
   background-image: {face("color")};
   box-shadow: {shadows(t[w + "border"], t[w + "shadow"])};
   transition-duration: {t["hover_out_ms"]}ms; }}
-{_sel("#tasklist-button:hover")} {{
+{sel(task + ":hover")} {{
   color: {t[w + "hover_fg"]};
   border-color: transparent;
   background-color: {t[w + "hover_color"]};
   background-image: {face("hover")};
   box-shadow: {shadows(t[w + "hover_border"], t[w + "hover_shadow"])};
   transition-duration: {t["hover_in_ms"]}ms; }}
-{_sel("#tasklist-button:checked", "#tasklist-button:active", "#tasklist-button:checked:hover")} {{
+{sel(task + ":checked", task + ":active", task + ":checked:hover")} {{
   color: {t[w + "selected_fg"]};
   font-weight: {t["panel.label_weight_focus"]};
   border-color: transparent;
   background-color: {t[w + "selected_color"]};
   background-image: {face("selected")};
   box-shadow: {shadows(t[w + "selected_border"], t[w + "shadow"], marker=True)}; }}
-{_sel("#tasklist-button label", "#tasklist-button image",
-       "#tasklist-button:checked label", "#tasklist-button:active label")} {{
+{sel(task + " label", task + " image", task + ":checked label", task + ":active label")} {{
   color: inherit; }}
-
-/* launchers, the menu button and applets (the clock): flat until hovered; the
-   border is always 1px (the base theme's hover has "border: none", which made
-   the clock 2px smaller on hover and the panel shift, xl_cheese) */
-{_sel("button:not(#tasklist-button)")} {{
-  color: {t["panel.text"]};
-  border: 1px solid transparent;
-  border-radius: {t["panel.r"]}px;
-  background-color: transparent;
-  background-image: none;
-  box-shadow: none; }}
-{_sel("button:not(#tasklist-button):hover")} {{
-  color: {t[w + "hover_fg"]};
-  border: 1px solid {t[w + "hover_border"]};
-  background-color: {t[w + "hover_color"]};
-  background-image: {face("hover")};
-  box-shadow: {t[w + "hover_shadow"]}; }}
-{_sel("button:not(#tasklist-button):checked", "button:not(#tasklist-button):active")} {{
-  color: {t[w + "selected_fg"]};
-  border: 1px solid {t[w + "selected_border"]};
-  background-color: {t[w + "selected_color"]};
-  background-image: {face("selected")};
-  box-shadow: {t[w + "pressed_shadow"]}; }}
 """
 
 
@@ -187,5 +235,47 @@ def menu_css(t: dict[str, str]) -> str:
    window has no see-through (RGBA) visual, so corners and opacity would
    paint solid. */
 #mintmenu button {{
+  border-radius: {t["menu.item_r"]}px; }}
+"""
+
+
+def whisker_css(t: dict[str, str]) -> str:
+    """XFCE's Whisker menu, from the menu tokens, as Cinnamon's main menu."""
+    m = "#whiskermenu-window"
+    return f"""/* XFCE's Whisker menu: Cinnamon's menu colours, roundness and hovers. Its
+   opacity is Whisker's own setting, which Apply sets to Menu opacity: the
+   menu has see-through corners only below 100% (cli.whisker_opacity) */
+{m} {{
+  color: {t["menu.text"]};
+  background-color: {t["menu.menu_bg"]};
+  border: 1px solid {t["menu.border"]};
+  border-radius: {t["menu.r2"]}px; }}
+{m} .launchers, {m} .launchers-pane, {m} scrolledwindow, {m} viewport,
+{m} treeview.view, {m} iconview {{
+  background-color: transparent; }}
+{m} entry {{
+  border-radius: {t["menu.r"]}px; }}
+{m} .category-button, {m} .command-button {{
+  color: {t["menu.text"]};
+  border: 1px solid transparent;
+  border-radius: {t["menu.item_r"]}px;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  transition-duration: {t["hover_out_ms"]}ms; }}
+{m} .category-button:hover, {m} .command-button:hover,
+{m} treeview.view:hover, {m} treeview.view:selected, {m} iconview:hover, {m} iconview:selected {{
+  color: {t["menu.main_hover_fg"]};
+  background-color: {t["menu.main_hover"]};
+  background-image: linear-gradient(to bottom, {t["menu.main_hover_top"]}, {t["menu.main_hover_bottom"]});
+  box-shadow: {t["menu.main_hover_ring"]};
+  transition-duration: {t["hover_in_ms"]}ms; }}
+{m} .category-button:checked, {m} .category-button:checked:hover {{
+  color: {t["menu.category_fg"]};
+  background-color: {t["menu.category"]};
+  background-image: linear-gradient(to bottom, {t["menu.category_top"]}, {t["menu.category_bottom"]});
+  box-shadow: {t["menu.category_ring"]}; }}
+{m} .category-button:checked label {{ color: {t["menu.category_fg"]}; }}
+{m} treeview.view {{
   border-radius: {t["menu.item_r"]}px; }}
 """

@@ -212,11 +212,60 @@ def _apply_panel_height(data: dict, last_good: Path) -> list[str]:
 
 def _restore_panel_height(last_good: Path) -> list[str]:
     f = last_good / PANEL_HEIGHT_FILE
+    log = []
+    if f.exists():
+        line = reload.restore_panel_heights(f.read_text(encoding="utf-8").strip())
+        f.unlink()
+        log += [line] if line else []
+    return log + _restore_whisker_opacity(last_good)
+
+
+WHISKER_FILE = "whisker-opacity"     # in the last-good folder: Whisker menus' opacity before Apply
+
+
+def whisker_opacity(data: dict, table: dict[str, str]) -> int:
+    """XFCE's Whisker menu at Menu opacity. Its corners are see-through only
+    below 100% (at 100 it draws on a window without see-through pixels, and
+    rounded corners would show black), so a rounded menu stays at 99 at most."""
+    opacity = data["panel"]["menu_opacity"]
+    return min(opacity, 99) if int(table["menu.r2"]) > 0 else opacity
+
+
+def _apply_whisker_opacity(data: dict, table: dict[str, str], last_good: Path) -> list[str]:
+    """XFCE: the Whisker menus to Menu opacity, the old values kept for Revert."""
+    raw = reload.whisker_opacities_raw()
+    if raw is None:
+        return []
+    pairs = reload._PANEL_PAIR.findall(raw)
+    want = str(whisker_opacity(data, table))
+    if all(v == want for _i, v in pairs):
+        return []
+    last_good.mkdir(parents=True, exist_ok=True)
+    (last_good / WHISKER_FILE).write_text(raw + "\n", encoding="utf-8")   # as panel height
+    if not reload.set_whisker_opacities([(i, want) for i, _v in pairs]):
+        return []
+    return [f"Whisker menu opacity set to {want}% (Menu opacity)"]
+
+
+def _xfce_panel_note() -> list[str]:
+    ids = reload.xfce_panels_own_background()
+    if not ids:
+        return []
+    which = "panel " + ", ".join(ids) if len(ids) > 1 else f"panel {ids[0]}"
+    return [f"note: XFCE {which} draws a background of its own: for Theme Roller's, set "
+            "Panel Preferences > Appearance > Background > Style to None (use system style)"]
+
+
+def _restore_whisker_opacity(last_good: Path) -> list[str]:
+    f = last_good / WHISKER_FILE
     if not f.exists():
         return []
-    line = reload.restore_panel_heights(f.read_text(encoding="utf-8").strip())
+    raw = f.read_text(encoding="utf-8").strip()
     f.unlink()
-    return [line] if line else []
+    pairs = reload._PANEL_PAIR.findall(raw)
+    if pairs and reload.set_whisker_opacities(pairs):
+        return [f"Whisker menu opacity put back ({raw})"]
+    return []
 
 
 def apply_to_desktop(data: dict, style: styles.Style, activate: bool = False,
@@ -246,6 +295,8 @@ def _apply_to_desktop(data: dict, style: styles.Style, activate: bool,
     _adopt_old_theme(theme_dir)            # 0.9.0's xl-Cheeselooks: Revert's previous theme
     written = install.install(paths.templates_dir(), table, theme_dir, paths.last_good_dir(), data)
     log += _apply_panel_height(data, paths.last_good_dir())
+    log += _apply_whisker_opacity(data, table, paths.last_good_dir())
+    log += _xfce_panel_note()
     if save:
         settings.save(data, paths.settings_file())
     log.append(f"Wrote {len(written)} files to {theme_dir}")
@@ -380,7 +431,8 @@ def _cmd_apply(args: argparse.Namespace) -> int:
             print(f"  {line}")
         qt.notice_shown()          # its "previous Qt setup is saved" line was just printed
     if not args.no_reload and not args.theme_dir:
-        for line in _apply_panel_height(data, last_good):
+        for line in (_apply_panel_height(data, last_good) + _apply_whisker_opacity(data, table, last_good)
+                     + _xfce_panel_note()):
             print(f"  {line}")
         layout = table["wb.button_layout"] if (theme_dir / "metacity-1").is_dir() else None
         sb = data["details"]["scrollbars"]

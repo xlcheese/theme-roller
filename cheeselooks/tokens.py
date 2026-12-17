@@ -288,6 +288,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     t["panel.opacity"] = f"{p['panel_opacity'] / 100:g}"
     # MATE's panel (GTK): before Cinnamon's inverted panel turns the colours over
     t["mate_panel.css"] = matepanel.css(t, style)
+    t["xfce_panel.css"] = matepanel.xfce_css(t, style)
     t["panel_shape.css"] = _panel_shape_css(t, style.panel)
     t["panel_buttons_shape.css"] = _invert_panel_buttons(t, style.panel)
     t["panel_marker.css"] = panelmarker.css(t)
@@ -371,6 +372,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     t["menu.item_r"] = str(shape.radius(m_item_round, ctl))         # the main menu's items
     t["menu.opacity"] = f"{p['menu_opacity'] / 100:g}"
     t["mate_panel.css"] += "\n" + matepanel.menu_css(t)
+    t["xfce_panel.css"] += "\n" + matepanel.whisker_css(t)
     # notification popups: the style's kind of accent, your opacity
     t["notification.opacity"] = f"{p['notification_opacity'] / 100:g}"
     n = style.notification

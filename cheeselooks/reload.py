@@ -18,8 +18,10 @@ from . import desktop
 # (schema, key, theme to switch to briefly, folder that must exist in the theme)
 def theme_keys(d: str) -> tuple[tuple[str, str, str, str], ...]:
     """The theme settings Apply reloads on desktop d: Cinnamon's shell, GTK
-    and window-border themes; MATE's GTK and Marco themes."""
-    parts = (("shell_theme", "cinnamon"), ("gtk_theme", "gtk-3.0"), ("wm_theme", "metacity-1"))
+    and window-border themes; MATE's GTK and Marco themes; XFCE's GTK and
+    xfwm4 themes (xfwm4 only once the theme has an xfwm4/ folder)."""
+    wm_part = "xfwm4" if d == desktop.XFCE else "metacity-1"
+    parts = (("shell_theme", "cinnamon"), ("gtk_theme", "gtk-3.0"), ("wm_theme", wm_part))
     return tuple((*desktop.key(name, d), "Mint-Y", part) for name, part in parts
                  if desktop.key(name, d) is not None)
 
@@ -42,15 +44,46 @@ USE_SWAP = DESKTOP == desktop.CINNAMON
 
 
 def available() -> bool:
-    return shutil.which("gsettings") is not None
+    tool = "xfconf-query" if DESKTOP == desktop.XFCE else "gsettings"
+    return shutil.which(tool) is not None
 
 
-def _run(*args: str) -> str | None:
+def _command(args: list[str]) -> str | None:
     try:
-        result = subprocess.run(["gsettings", *args], capture_output=True, text=True, timeout=5)
+        result = subprocess.run(args, capture_output=True, text=True, timeout=5)
     except (OSError, subprocess.SubprocessError):
         return None
     return result.stdout.strip() if result.returncode == 0 else None
+
+
+def _xfconf_type(value: str) -> str:
+    """The type a new xfconf property gets from its first value."""
+    if value in ("true", "false"):
+        return "bool"
+    return "int" if re.fullmatch(r"-?\d+", value) else "string"
+
+
+def _xfconf(verb: str, channel: str, prop: str, *rest: str) -> str | None:
+    """gsettings' get / set / reset for XFCE's settings (xfconf-query)."""
+    base = ["xfconf-query", "-c", channel, "-p", prop]
+    if verb == "get":
+        return _command(base)
+    if verb == "reset":                   # XFCE's own default (from /etc/xdg) comes back
+        return _command(base + ["-r"])
+    if verb == "set":
+        value = rest[0]
+        done = _command(base + ["-s", value])
+        if done is None:                  # not set yet: create it
+            done = _command(base + ["-n", "-t", _xfconf_type(value), "-s", value])
+        return done
+    return None
+
+
+def _run(*args: str) -> str | None:
+    """gsettings get / set / reset; xfconf for XFCE's ("xfconf:<channel>", "/prop") keys."""
+    if len(args) >= 3 and args[1].startswith(desktop.XFCONF):
+        return _xfconf(args[0], args[1][len(desktop.XFCONF):], *args[2:])
+    return _command(["gsettings", *args])
 
 
 def get(schema: str, key: str) -> str | None:
@@ -73,6 +106,19 @@ def _mate_panel_schema(panel_id: str) -> str:
     return f"org.mate.panel.toplevel:/org/mate/panel/toplevels/{panel_id}/"
 
 
+# XFCE: each panel keeps its size in xfce4-panel's /panels/panel-<n>/size
+XFCE_PANEL_CHANNEL = desktop.XFCONF + "xfce4-panel"
+
+
+def _xfce_panel_prop(panel_id: str) -> str:
+    return f"/panels/panel-{panel_id}/size"
+
+
+def _xfce_panel_ids() -> list[str]:
+    props = _command(["xfconf-query", "-c", "xfce4-panel", "-l"]) or ""
+    return sorted(set(re.findall(r"^/panels/panel-(\d+)/size$", props, re.M)), key=int)
+
+
 def _mate_panel_ids() -> list[str]:
     return re.findall(r"'([^']+)'", _run("get", *MATE_PANELS_KEY) or "")
 
@@ -92,6 +138,13 @@ def panel_heights_raw() -> str | None:
             if size and size.isdigit():
                 pairs.append(f"'{panel_id}:{size}'")
         return "[" + ", ".join(pairs) + "]" if pairs else None
+    if DESKTOP == desktop.XFCE:
+        pairs = []
+        for panel_id in _xfce_panel_ids():
+            size = _run("get", XFCE_PANEL_CHANNEL, _xfce_panel_prop(panel_id))
+            if size and size.isdigit():
+                pairs.append(f"'{panel_id}:{size}'")
+        return "[" + ", ".join(pairs) + "]" if pairs else None
     return None
 
 
@@ -104,12 +157,14 @@ def panel_height(default: int) -> int:
 def _set_heights(pairs: list[tuple[str, str]]) -> bool:
     if DESKTOP == desktop.MATE:       # mate-panel resizes each panel as its key changes
         return all([set_value(_mate_panel_schema(i), "size", h) for i, h in pairs])
+    if DESKTOP == desktop.XFCE:       # and xfce4-panel as its property changes
+        return all([set_value(XFCE_PANEL_CHANNEL, _xfce_panel_prop(i), h) for i, h in pairs])
     value = "[" + ", ".join(f"'{i}:{h}'" for i, h in pairs) + "]"
     return set_value(*PANEL_HEIGHT_KEY, value)
 
 
 def set_panel_height(height: int, raw: str | None) -> str | None:
-    """Every panel to `height` px (Cinnamon and MATE resize them at once).
+    """Every panel to `height` px (Cinnamon, MATE and XFCE resize them at once).
     `raw` is the current value, whose panel ids are kept. Returns a log line."""
     ids = [i for i, _h in _PANEL_PAIR.findall(raw or "")] or ["1"]
     if not _set_heights([(i, str(height)) for i in ids]):
@@ -122,6 +177,45 @@ def restore_panel_heights(raw: str) -> str | None:
     if not pairs or not _set_heights(pairs):
         return None
     return f"panel height put back ({raw})"
+
+
+def xfce_panels_own_background() -> list[str]:
+    """XFCE panels whose Background style is a colour or picture of their
+    own (Panel Preferences > Appearance): they draw that over the theme's."""
+    if DESKTOP != desktop.XFCE or not available():
+        return []
+    return [i for i in _xfce_panel_ids()
+            if (_run("get", XFCE_PANEL_CHANNEL, f"/panels/panel-{i}/background-style") or "0") != "0"]
+
+
+# XFCE's Whisker menu keeps its own opacity (Properties > Appearance >
+# Background opacity), per menu button; it reads the change on its next open
+WHISKER_DEFAULT_OPACITY = 100
+
+
+def _whisker_ids() -> list[str]:
+    listing = _command(["xfconf-query", "-c", "xfce4-panel", "-lv"]) or ""
+    return re.findall(r"^/plugins/plugin-(\d+)\s+whiskermenu\s*$", listing, re.M)
+
+
+def _whisker_prop(plugin_id: str) -> str:
+    return f"/plugins/plugin-{plugin_id}/menu-opacity"
+
+
+def whisker_opacities_raw() -> str | None:
+    """Each Whisker menu's opacity, in the panel heights' form ("['3:100']");
+    None when not on XFCE or there's no Whisker menu."""
+    if DESKTOP != desktop.XFCE or not available():
+        return None
+    pairs = []
+    for i in _whisker_ids():
+        value = _run("get", XFCE_PANEL_CHANNEL, _whisker_prop(i))
+        pairs.append(f"'{i}:{value if value and value.isdigit() else WHISKER_DEFAULT_OPACITY}'")
+    return "[" + ", ".join(pairs) + "]" if pairs else None
+
+
+def set_whisker_opacities(pairs: list[tuple[str, str]]) -> bool:
+    return all([set_value(XFCE_PANEL_CHANNEL, _whisker_prop(i), v) for i, v in pairs])
 
 
 # what restart_cinnamon() says when it can't: window borders wait for the next login
@@ -184,11 +278,31 @@ def restart_cinnamon() -> str:
     return "restarted Cinnamon so the window borders reload"
 
 
+def wallpaper_value() -> str | None:
+    """The desktop's wallpaper setting: a file:// URI (Cinnamon) or a path.
+    XFCE keeps one per monitor and workspace; the first workspace's is used."""
+    if not available():
+        return None
+    if BACKGROUND_KEY is not None:
+        return get(*BACKGROUND_KEY)
+    if DESKTOP == desktop.XFCE:
+        props = _command(["xfconf-query", "-c", "xfce4-desktop", "-l"]) or ""
+        found = sorted(re.findall(r"^(/backdrop/screen\d+/monitor[^/]+/workspace(\d+)/last-image)$",
+                                  props, re.M), key=lambda m: int(m[1]))
+        for prop, _ws in found:
+            value = _run("get", desktop.XFCONF + "xfce4-desktop", prop)
+            if value:
+                return value
+    return None
+
+
 def overlay_scrollbars() -> bool | None:
     """Whether GTK apps use overlay (floating) scrollbars; None when unknown."""
     if not available() or OVERLAY_KEY is None:
         return None
     value = get(*OVERLAY_KEY)
+    if value is None and DESKTOP == desktop.XFCE:
+        return True                       # unset: GTK's own choice, overlay
     return None if value is None else value == "true"
 
 
@@ -250,7 +364,7 @@ def apply(theme_name: str, button_layout: str | None = None, activate: bool = Fa
     if not available():
         return ["gsettings not found: skipped reloading (not running on Cinnamon?)"]
     log = []
-    if button_layout is not None and get(*LAYOUT_KEY) != button_layout:
+    if button_layout is not None and LAYOUT_KEY is not None and get(*LAYOUT_KEY) != button_layout:
         if set_value(*LAYOUT_KEY, button_layout):
             log.append(f"button layout set to {button_layout}")
     refresh_wm = False
@@ -289,7 +403,8 @@ def apply(theme_name: str, button_layout: str | None = None, activate: bool = Fa
     # new colors, unless it was already reloaded above.
     wm_schema, wm_key = WM_THEME_KEY
     current_wm = get(wm_schema, wm_key)
-    if refresh_wm and current_wm and current_wm != theme_name:
+    # (Not xfwm4: it reloads its theme by itself when the GTK theme changes.)
+    if refresh_wm and current_wm and current_wm != theme_name and DESKTOP != desktop.XFCE:
         other = "Mint-X" if current_wm != "Mint-X" else "Mint-Y"
         set_value(wm_schema, wm_key, other)
         time.sleep(pause)
