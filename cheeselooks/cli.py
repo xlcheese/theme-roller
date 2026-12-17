@@ -291,6 +291,10 @@ def _apply_to_desktop(data: dict, style: styles.Style, activate: bool,
     height = _panel_height(data)
     table = tokens.build(data, style, panel_height=height,
                          overlay_scrollbars=reload.overlay_scrollbars())
+    # whether the desktop is on our theme, and its own settings, before
+    # anything below switches one (the icon theme goes first)
+    was_ours = reload.available() and watch.is_ours(reload.get(*THEME_KEY))
+    desktop_before = _desktop_now() if activate and reload.available() and not was_ours else None
     theme_dir = paths.theme_dir()
     _adopt_old_theme(theme_dir)            # 0.9.0's xl-Cheeselooks: Revert's previous theme
     written = install.install(paths.templates_dir(), table, theme_dir, paths.last_good_dir(), data)
@@ -310,9 +314,8 @@ def _apply_to_desktop(data: dict, style: styles.Style, activate: bool,
         line = reload.set_overlay_scrollbars(sb["mode"] == "overlay")
         if line:
             log.append(line)
-    was_ours = reload.available() and watch.is_ours(reload.get(*THEME_KEY))
-    if activate and reload.available() and not was_ours:
-        _remember_desktop(paths.last_good_dir())    # Revert goes back to it (Mint-Y, say)
+    if desktop_before is not None:
+        _remember_desktop(paths.last_good_dir(), desktop_before)   # Revert goes back to it (Mint-Y, say)
     log += _to_new_name()
     log += reload.apply(tokens.THEME_NAME, layout, activate=activate, theme_dir=theme_dir)
     log += _remove_old_theme()
@@ -499,12 +502,19 @@ def _desktop_keys() -> list[tuple[str, str]]:
     return [(schema, key) for schema, key, _f, _p in reload.THEME_KEYS] + [icons.KEY]
 
 
-def _remember_desktop(last_good: Path) -> None:
+def _desktop_now() -> dict[str, str]:
+    """The desktop's theme settings that aren't ours yet. Read before Apply
+    changes any (xl_cheese, XFCE: the Icons tab switched the icon theme to
+    ours first, so Revert never knew the one before and left ours)."""
+    before = {f"{schema} {key}": reload.get(schema, key) for schema, key in _desktop_keys()}
+    return {k: v for k, v in before.items() if v and not watch.is_ours(v)}
+
+
+def _remember_desktop(last_good: Path, before: dict[str, str] | None = None) -> None:
     """The desktop's theme settings just before an Apply switches them to ours
     (xl_cheese, 23 Nov: Revert after the first Apply should bring Mint-Y back,
     not an earlier Theme Roller theme)."""
-    before = {f"{schema} {key}": reload.get(schema, key) for schema, key in _desktop_keys()}
-    before = {k: v for k, v in before.items() if v and not watch.is_ours(v)}
+    before = _desktop_now() if before is None else before
     if before:
         last_good.mkdir(parents=True, exist_ok=True)
         (last_good / DESKTOP_FILE).write_text(json.dumps(before, indent=2) + "\n", encoding="utf-8")
@@ -518,6 +528,12 @@ def _back_to_desktop(last_good: Path) -> list[str] | None:
     if not f.exists():
         return None
     before = json.loads(f.read_text(encoding="utf-8"))
+    icon_key = f"{icons.KEY[0]} {icons.KEY[1]}"
+    previous_icons = icons._load_state().get("previous")
+    if icon_key not in before and previous_icons:
+        # an Apply from before this was fixed recorded the desktop after the
+        # icon theme was already ours: the Icons tab remembers the one before
+        before[icon_key] = previous_icons
     log = _restore_panel_height(last_good)
     if reload.available():
         with watch.applying():

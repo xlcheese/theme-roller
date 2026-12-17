@@ -2988,6 +2988,25 @@ class XfceTest(unittest.TestCase):
         self.assertIn("border-radius: " + t["menu.r2"] + "px", css.split("#whiskermenu-window {")[1])
         self.assertIn("{{xfce_panel.css}}", (paths.templates_dir() / "gtk-3.0" / "xl.css.tmpl").read_text())
 
+    def test_revert_brings_back_the_icon_theme(self):
+        from unittest import mock
+        # desktop.json from an Apply that read the desktop after the icon theme
+        # was already ours: no icon entry; the Icons tab's "previous" fills it in
+        with tempfile.TemporaryDirectory() as tmp:
+            last_good = Path(tmp)
+            (last_good / cli.DESKTOP_FILE).write_text(json.dumps({"xfconf:xsettings /Net/ThemeName": "Mint-Y"}))
+            sets = []
+            with mock.patch.object(icons, "KEY", ("xfconf:xsettings", "/Net/IconThemeName")), \
+                    mock.patch.object(icons, "_load_state", return_value={"previous": "Mint-Y-Aqua"}), \
+                    mock.patch.object(reload, "available", return_value=True), \
+                    mock.patch.object(reload, "get", return_value="Theme-Roller"), \
+                    mock.patch.object(reload, "set_value", lambda *a: sets.append(a) or True), \
+                    mock.patch.object(watch, "set_aside", return_value=[]), \
+                    mock.patch.object(cli, "_restore_panel_height", return_value=[]):
+                cli._back_to_desktop(last_good)
+            self.assertIn(("xfconf:xsettings", "/Net/IconThemeName", "Mint-Y-Aqua"), sets)
+            self.assertIn(("xfconf:xsettings", "/Net/ThemeName", "Mint-Y"), sets)
+
     def test_xfce_watcher_monitors_xfconf(self):
         from unittest import mock
         with mock.patch.object(watch, "SCHEMA", "xfconf:xsettings"), mock.patch.object(watch, "KEY", "/Net/ThemeName"):
