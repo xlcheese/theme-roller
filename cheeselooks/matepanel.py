@@ -240,15 +240,14 @@ def menu_css(t: dict[str, str]) -> str:
 
 
 def menu_items(t: dict[str, str], menus: str, items: str) -> str:
-    """A rounded popup menu's items at Menu-item roundness, in from the menu's
-    edges just enough that a hovered item's corners stay inside the menu's
-    (xl_cheese: a square hover stuck out past the rounded corners). While Menu
-    style follows Global, Menu-item roundness is Global's, as apps' menus."""
-    inset = shape.menu_inset(int(t["menu.r2"]), int(t["menu.item_r"]))
+    """A rounded popup menu's items by Menu-item roundness: square and edge to
+    edge up to 30, rounded and in from the sides above, with room at the
+    menu's ends so a hovered item's corners stay inside the menu's (xl_cheese:
+    a square hover stuck out past the rounded corners; tokens menu.pop_*)."""
     return f"""{menus} {{
-  padding: {max(4, inset)}px {inset}px; }}
+  padding: {max(4, int(t["menu.pop_end"]))}px {t["menu.pop_side"]}px; }}
 {items} {{
-  border-radius: {t["menu.item_r"]}px; }}
+  border-radius: {t["menu.pop_item_r"]}px; }}
 """
 
 

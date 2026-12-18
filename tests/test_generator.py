@@ -2845,17 +2845,17 @@ class RenderAndInstallTests(unittest.TestCase):
             out = Path(tmp) / "theme"
             install.build(REPO / "templates", t, out)
             css = (out / "cinnamon" / "cinnamon.css").read_text()
-        # applet and right-click menus: Menu-item roundness once Menu style is
-        # your own (xl_cheese); rounder items than the menu need no inset
+        # applet and right-click menus: by Menu-item roundness once Menu style
+        # is your own (xl_cheese): above 30, rounded and in from the sides
         self.assertIn(f".popup-menu-item {{ border-radius: {t['menu.item_r']}px; }}", css)
-        self.assertNotIn(".popup-menu-content { padding-left", css)
+        self.assertIn(".popup-menu-content { padding-left: 6px; padding-right: 6px; }", css)
         # following Global: Global roundness, inset from the sides above 30...
         s["panel"]["menu_shape"]["follow_global"] = True
         tg = tokens.build(s, st)
         self.assertIn(f".popup-menu-item {{ border-radius: {tg['r']}px; }}", tg["popup_items.css"])
         self.assertIn(".popup-menu-content { padding-left: 6px; padding-right: 6px; }", tg["popup_items.css"])
         s["global"]["roundness"] = 30                                        # ...square, edge to edge, up to it
-        self.assertEqual(tokens.build(s, st)["popup_items.css"], ".popup-menu-item { border-radius: 0; }")
+        self.assertEqual(tokens.build(s, st)["popup_items.css"], ".popup-menu-item { border-radius: 0px; }")
         s["panel"]["menu_shape"]["follow_global"] = False
         self.assertIn(f".menu-application-button, .menu-category-button, .menu-category-button-greyed {{\n  border-radius: {t['menu.item_r']}px;", css)
         self.assertEqual(t["menu.w.menu_item.hover_top"], tokens.build(s, st)["menu.w.menu_item.hover_top"])
@@ -3054,18 +3054,26 @@ class XfceTest(unittest.TestCase):
         self.assertIn(".xfce4-panel.panel .csd menu", css)
         self.assertIn("border-radius: " + t["menu.r2"] + "px", css.split(".xfce4-panel.panel .csd menu")[1])
         self.assertIn(".mate-panel-menu-bar.csd menu", t["mate_panel.css"])
-        # their items: Menu-item roundness, in from the edges so a square hover
-        # stays inside the rounded corners (xl_cheese)
-        self.assertEqual((shape.menu_inset(14, 0), shape.menu_inset(14, 14), shape.menu_inset(4, 9)), (5, 0, 0))
+        # their items by Menu-item roundness: square and edge to edge up to 30,
+        # with room at the menu's ends so a hover's corners stay inside the
+        # menu's (xl_cheese); rounded and 6px in from the sides above
+        self.assertEqual(shape.menu_end_padding(14, 0, 0), 14)       # square, edge to edge: the whole radius
+        self.assertEqual(shape.menu_end_padding(14, 9, 6), 0)
+        self.assertEqual(shape.menu_end_padding(4, 9, 6), 0)
         data = settings.from_dict(defaults())
         data["global"]["roundness"] = 0
         data["panel"]["menu_shape"].update(follow_global=False, roundness=90, item_roundness=0)
         t2 = tokens.build(data, styles.load(DEFAULT_STYLE))
-        inset = shape.menu_inset(int(t2["menu.r2"]), 0)
-        self.assertIn(f"padding: {max(4, inset)}px {inset}px; }}", t2["xfce_panel.css"])
+        r = t2["menu.r2"]
+        self.assertIn(f".xfce4-panel.panel .csd menu {{\n  padding: {r}px 0px; }}", t2["xfce_panel.css"])
         self.assertIn(".xfce4-panel.panel .csd menu menuitem {\n  border-radius: 0px; }", t2["xfce_panel.css"])
         self.assertIn(".xapp-status-icon-menu-window menu menuitem {\n  border-radius: 0px; }", t2["xapp_menus.css"])
-        self.assertIn(f"padding-left: {inset}px", t2["popup_items.css"])          # Cinnamon's applet menus too
+        self.assertIn(f"padding-top: {r}px", t2["popup_items.css"])                # Cinnamon's applet menus too
+        self.assertNotIn("padding-left", t2["popup_items.css"])
+        data["panel"]["menu_shape"]["item_roundness"] = 60                          # above 30: rounded, in from the sides
+        t2 = tokens.build(data, styles.load(DEFAULT_STYLE))
+        self.assertIn(f"border-radius: {t2['menu.item_r']}px; }}", t2["xapp_menus.css"])
+        self.assertIn("padding: 4px 6px; }", t2["xapp_menus.css"])
         xl = (paths.templates_dir() / "gtk-3.0" / "xl.css.tmpl").read_text()
         self.assertIn(".xapp-status-icon-menu-window menu {\n  margin: 0;\n  border-radius: {{menu.r2}}px; }", xl)
         self.assertIn("window:not(.csd) > calendar {\n  border-radius: 0; }", xl)

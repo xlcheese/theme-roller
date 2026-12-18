@@ -371,6 +371,15 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     t["menu.r"] = str(m_r)
     t["menu.r2"] = str(shape.window_radius(m_r))
     t["menu.item_r"] = str(shape.radius(m_item_round, ctl))         # the main menu's items
+    # other menus' items (panel and tray menus; Cinnamon's applet and
+    # right-click menus), by Menu-item roundness: square and edge to edge up
+    # to 30, rounded and 6px in from the sides above (as lists), with room
+    # at the ends so a hovered item's corners stay inside the menu's
+    square = m_item_round <= SQUARE_LISTS_AT
+    t["menu.pop_item_r"] = "0" if square else t["menu.item_r"]
+    t["menu.pop_side"] = "0" if square else "6"
+    t["menu.pop_end"] = str(shape.menu_end_padding(int(t["menu.r2"]), int(t["menu.pop_item_r"]),
+                                                   int(t["menu.pop_side"])))
     t["menu.opacity"] = f"{p['menu_opacity'] / 100:g}"
     t["mate_panel.css"] += "\n" + matepanel.menu_css(t)
     t["xfce_panel.css"] += "\n" + matepanel.whisker_css(t)
@@ -541,20 +550,14 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     # hover and pressed: the same border, set outright as the suggested
     # button's are (left unset, the plain buttons' hover border showed through)
     t["destructive_hover_border"] = t["destructive_pressed_border"] = t["destructive_border"]
-    # Cinnamon's right-click and applet menus follow the same rule: square and
-    # edge to edge up to Roundness 30, rounded and inset from the sides above
-    # With Menu style your own, they take Menu-item roundness (xl_cheese), in
-    # from the sides just enough to keep the items' corners inside the menu's
-    if not settings["panel"]["menu_shape"]["follow_global"]:
-        inset = shape.menu_inset(int(t["menu.r2"]), int(t["menu.item_r"]))
-        t["popup_items.css"] = ((f".popup-menu-content {{ padding-left: {inset}px; padding-right: {inset}px; }}\n"
-                                 if inset else "")
-                                + f".popup-menu-item {{ border-radius: {t['menu.item_r']}px; }}")
-    elif g["roundness"] <= SQUARE_LISTS_AT:
-        t["popup_items.css"] = (".popup-menu-item { border-radius: 0; }")
-    else:
-        t["popup_items.css"] = (".popup-menu-content { padding-left: 6px; padding-right: 6px; }\n"
-                                f".popup-menu-item {{ border-radius: {t['r']}px; }}")
+    # Cinnamon's right-click and applet menus: by Menu-item roundness (see
+    # menu.pop_*); Cinnamon leaves 1em (about 10px) at their ends already
+    side, end = int(t["menu.pop_side"]), int(t["menu.pop_end"])
+    t["popup_items.css"] = ((f".popup-menu-content {{ padding-left: {side}px; padding-right: {side}px; }}\n"
+                             if side else "")
+                            + (f".popup-menu-content {{ padding-top: {end}px; padding-bottom: {end}px; }}\n"
+                               if end > 10 else "")
+                            + f".popup-menu-item {{ border-radius: {t['menu.pop_item_r']}px; }}")
     # every shadow at the unfocused strength, for :backdrop rules (bd.<token>)
     for k in [k for k in t if ("shadow" in k or "outer" in k)
               and not k.startswith("bd.")]:
