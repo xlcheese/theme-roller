@@ -11,7 +11,7 @@ toolbarview > .top-bar {
 toolbarview > .top-bar:backdrop {
   color: {{wb.unfocused_text}};
   background-color: {{wb.unfocused}};
-  background-image: image({{wb.unfocused}}); }
+  background-image: {{wb.unfocused_grad}}; }
 toolbarview > .top-bar headerbar { background: none; box-shadow: none; }
 
 /* Cards and boxed lists: your roundness (window radius) instead of a fixed 12px */

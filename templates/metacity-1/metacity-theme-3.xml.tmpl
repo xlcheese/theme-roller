@@ -88,13 +88,13 @@
 	{{wb.ops.border_left_unfocused}}
 </draw_ops>
 
-<!-- ::: TITLE BAR: the gradient ends in the menubar/toolbar color; unfocused is flat ::: -->
+<!-- ::: TITLE BAR: the gradient ends in the menubar/toolbar color; unfocused, faded by Unfocused depth ::: -->
 
 <draw_ops name="titlebar_focused">
 	{{wb.ops.titlebar_focused}}
 </draw_ops>
 <draw_ops name="titlebar_unfocused">
-	<rectangle color="{{wb.unfocused}}" x="0" y="0" width="width" height="height" filled="true"/>
+	{{wb.ops.titlebar_unfocused}}
 </draw_ops>
 
 <draw_ops name="title_focused">

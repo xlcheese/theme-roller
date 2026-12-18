@@ -75,7 +75,7 @@ Applied when someone picks the style (they can change them afterwards):
 roundness = 15          # 0-100
 gradient = 10           # 0-100
 depth = 50              # 0-100: how strong edges and shadows are
-unfocused_depth = 70    # % of the button layers kept in unfocused windows
+unfocused_depth = 70    # % of the button layers and title bar gradient kept in unfocused windows
 panel_opacity = 70      # 30-100
 menu_opacity = 94
 notification_opacity = 94

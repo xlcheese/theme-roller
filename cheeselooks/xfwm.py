@@ -48,8 +48,8 @@ def _svg(w: int, h: int, body: str) -> str:
             f'viewBox="0 0 {w} {h}">{body}</svg>\n')
 
 
-def _stops(t: dict[str, str]) -> list[tuple[str, str]]:
-    return [tuple(s.split(":", 1)) for s in t["wb.title_stops"].split()]
+def _stops(t: dict[str, str], key: str = "wb.title_stops") -> list[tuple[str, str]]:
+    return [tuple(s.split(":", 1)) for s in t[key].split()]
 
 
 class _Bar:
@@ -60,15 +60,16 @@ class _Bar:
         self.h, self.bw = int(t["wb.height"]), int(t["wb.border_width"])
         self.border = t["wb.border"] if focused else t["wb.border_unfocused"]
         self.hl = float(t.get("wb.highlight_alpha", "0"))
-        if focused:
-            stops = _stops(t)
+        # unfocused: the same gradient faded by Unfocused depth, ending on the same colour
+        stops = _stops(t, "wb.title_stops" if focused else "wb.unfocused_stops")
+        if len({c for _o, c in stops}) > 1:
             self.fill_def = ('<linearGradient id="bar" gradientUnits="userSpaceOnUse" x1="0" y1="0" '
                              f'x2="0" y2="{self.h}">'
                              + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in stops)
                              + "</linearGradient>")
             self.fill = "url(#bar)"
         else:
-            self.fill_def, self.fill = "", t["wb.unfocused"]
+            self.fill_def, self.fill = "", stops[-1][1]
 
     def defs(self) -> str:
         return f"<defs>{self.fill_def}</defs>" if self.fill_def else ""

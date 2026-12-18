@@ -400,9 +400,12 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     wb = settings["window_borders"]
     title, title_text, border = title_colors(wb, style, theme)
     top, bottom = pal.title_gradient(title, wb["title_gradient"] / 100)
-    unfocused = title  # unfocused: same color, gradient removed, so it matches menubar/toolbar
+    unfocused_depth_ = settings["style"].get("unfocused_depth", 70) / 100
+    unfocused_top = pal.title_gradient(title, wb["title_gradient"] / 100 * unfocused_depth_)[0]
+    unfocused = title  # unfocused: its gradient faded by Unfocused depth, ending on the same colour
     _add_colors(t, "wb.", {
         "title": title, "title_top": top, "title_bottom": bottom, "text": title_text,
+        "unfocused_top": unfocused_top,
         "border": border, "unfocused": unfocused,
         "unfocused_text": pal.mix(title_text, unfocused, 0.4),
     })
@@ -883,25 +886,41 @@ def title_colors(wb: dict, style: sty.Style, theme: dict[str, str]) -> tuple[str
 
 
 def _title_gradient(t: dict[str, str], style: sty.Style) -> None:
-    """The focused title bar's gradient in the style's [title_bar] shape (smooth
-    by default), as CSS for header bars and draw ops for Muffin's title bars."""
+    """The title bar's gradient in the style's [title_bar] shape (smooth by
+    default), as CSS for header bars, draw ops for Muffin's and Marco's title
+    bars and stops for XFCE's: for focused windows, and for unfocused ones the
+    same gradient faded by Unfocused depth. Both end exactly on the toolbar /
+    menu bar colour, so either blends into what's under it (xl_cheese: a weaker
+    gradient used to leave the bottom off that colour, so unfocused bars were flat)."""
     tb = style.title_bar
     shape = (tb.get("gradient_shape", "smooth"), float(tb.get("split_step", 0.4)),
              float(tb.get("glass_return", 0.4)),
              *(float(tb.get(k, v)) for k, v in pal.INVERTED_DEFAULTS.items()))
-    top, bottom = t["wb.title_top"], t["wb.title_bottom"]
-    if shape[0] == "inverted" and top != bottom:
+    for key, top in (("focused", t["wb.title_top"]), ("unfocused", t["wb.unfocused_top"])):
+        css, stops, ops = _title_run(top, t["wb.title_bottom"] if key == "focused" else t["wb.unfocused"], shape)
+        if key == "focused":
+            t["wb.title_grad"], t["wb.title_stops"] = css, stops
+        else:
+            t["wb.unfocused_grad"], t["wb.unfocused_stops"] = css, stops
+        t[f"wb.ops.titlebar_{key}"] = ops
+
+
+def _title_run(top: str, bottom: str, shape: tuple) -> tuple[str, str, str]:
+    """(CSS, "offset:colour" stops for xfwm.py, metacity draw ops) for one title bar gradient."""
+    if top == bottom:
+        stops = [(0.0, top), (1.0, bottom)]
+        css = f"image({top})"
+    elif shape[0] == "inverted":
         # one run, as the panel (xl_cheese): the bright top edge fades into a
         # dip, and the dip climbs all the way to the toolbar / menu bar colour,
         # so a header bar blends into what's under it. The dip is as far below
         # that colour as the title bar's top colour is above it (Title bar
         # gradient sets the strength); no dark bottom edge.
         stops = pal.inverted_run(top, bottom, shape[3], shape[4])
-        t["wb.title_grad"] = pal.stops_css(stops)
+        css = pal.stops_css(stops)
     else:
-        t["wb.title_grad"] = pal.gradient_css(top, bottom, *shape)
+        css = pal.gradient_css(top, bottom, *shape)
         stops = pal.gradient_stops(top, bottom, *shape)
-    t["wb.title_stops"] = " ".join(f"{o:g}:{c}" for o, c in stops)       # XFCE's title bars (xfwm.py)
 
     def grad(y: str, h: str, a: str, b: str) -> str:
         return (f'<gradient type="vertical" x="0" y="{y}" width="width" height="{h}">'
@@ -911,11 +930,11 @@ def _title_gradient(t: dict[str, str], style: sty.Style) -> None:
         # two stops is a gradient of its own (a step: two stops at one place)
         def at(o: float) -> str:
             return "0" if o == 0 else "height" if o == 1 else f"height*{round(o * 100)}/100"
-        parts = [grad(at(a), f"{at(b)}-{at(a)}" if a else at(b), ca, cb)
-                 for (a, ca), (b, cb) in zip(stops, stops[1:]) if b > a]
-        t["wb.ops.titlebar_focused"] = "\n\t".join(parts)
+        ops = "\n\t".join(grad(at(a), f"{at(b)}-{at(a)}" if a else at(b), ca, cb)
+                           for (a, ca), (b, cb) in zip(stops, stops[1:]) if b > a)
     else:
-        t["wb.ops.titlebar_focused"] = grad("0", "height", top, bottom)
+        ops = grad("0", "height", top, bottom)
+    return css, " ".join(f"{o:g}:{c}" for o, c in stops), ops
 
 
 def warnings(settings: dict) -> list[str]:

@@ -978,7 +978,7 @@ class TokenTests(unittest.TestCase):
         bar = f["title-3-active"]
         self.assertIn(f'height="{t["wb.height"]}"', bar)
         self.assertIn("linearGradient", bar)
-        self.assertNotIn("linearGradient", f["title-3-inactive"])   # unfocused: flat
+        self.assertIn("linearGradient", f["title-3-inactive"])      # unfocused: faded, not flat
         # sides only with a border; without one xfwm4 draws none
         data["window_borders"]["border_width"] = 4
         f = xfwm.files(tokens.build(data, style))
@@ -1020,6 +1020,32 @@ class TokenTests(unittest.TestCase):
         style, _ = cli.style_or_stand_in(data)
         f = xfwm.files(tokens.build(data, style))
         self.assertIn('fill-rule="evenodd"', f["hide-active"])          # an inset layer
+
+    def test_unfocused_title_gradient(self):
+        # unfocused title bars keep their gradient, faded by Unfocused depth,
+        # and still end on the toolbar / menu bar colour (xl_cheese)
+        data = themes.load("xl-Classic")
+        data["window_borders"]["title_gradient"] = 40
+        style, _ = cli.style_or_stand_in(data)
+
+        def stops(t, key):
+            return [c for _o, c in (x.split(":", 1) for x in t[key].split())]
+        t = tokens.build(data, style)
+        focused, unfocused = stops(t, "wb.title_stops"), stops(t, "wb.unfocused_stops")
+        self.assertEqual(unfocused[-1], t["wb.unfocused"])                # the seam is kept
+        self.assertEqual(focused[-1], unfocused[-1])
+        self.assertLess(palette.contrast(unfocused[0], unfocused[-1]),
+                        palette.contrast(focused[0], focused[-1]))       # weaker
+        self.assertGreater(palette.contrast(unfocused[0], unfocused[-1]), 1.01)
+        self.assertIn("<gradient", t["wb.ops.titlebar_unfocused"])        # Muffin and Marco
+        self.assertNotEqual(t["wb.unfocused_grad"], f"image({t['wb.unfocused']})")   # GTK
+        for depth, same in ((0, False), (100, True)):
+            data["style"]["unfocused_depth"] = depth
+            t = tokens.build(data, style)
+            if same:
+                self.assertEqual(t["wb.unfocused_stops"], t["wb.title_stops"])
+            else:
+                self.assertEqual(t["wb.unfocused_grad"], f"image({t['wb.unfocused']})")   # flat, as before
 
     def test_built_in_themes_follow_their_colors(self):
         # title bars and focus rings come from each style, worked out from the
