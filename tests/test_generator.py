@@ -3007,6 +3007,21 @@ class XfceTest(unittest.TestCase):
             self.assertIn(("xfconf:xsettings", "/Net/IconThemeName", "Mint-Y-Aqua"), sets)
             self.assertIn(("xfconf:xsettings", "/Net/ThemeName", "Mint-Y"), sets)
 
+    def test_revert_rebuilds_the_folder_icons(self):
+        from unittest import mock
+        # back to the previous Theme Roller theme: its folder colours too
+        called = []
+        with mock.patch.object(cli, "_back_to_desktop", return_value=None), \
+                mock.patch.object(cli, "_restore_panel_height", return_value=[]), \
+                mock.patch.object(install, "revert", return_value=defaults()), \
+                mock.patch.object(settings, "save"), \
+                mock.patch.object(cli, "_libadwaita", return_value=[]), \
+                mock.patch.object(cli, "_icons", lambda data, table: called.append(table["accent"]) or []), \
+                mock.patch.object(reload, "apply", return_value=[]), \
+                mock.patch.object(reload, "available", return_value=False):
+            cli.revert_desktop()
+        self.assertEqual(len(called), 1)
+
     def test_xfce_watcher_monitors_xfconf(self):
         from unittest import mock
         with mock.patch.object(watch, "SCHEMA", "xfconf:xsettings"), mock.patch.object(watch, "KEY", "/Net/ThemeName"):

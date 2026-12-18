@@ -565,6 +565,9 @@ def revert_desktop() -> tuple[dict | None, list[str]]:
             style = _load_style(data["style"]["name"], None)
             table = tokens.build(data, style, panel_height=_panel_height(data))
             log += _libadwaita(data, table)
+            # the folder icons too: they're built from the settings, not kept
+            # with the theme, and stayed in the newest colours (xl_cheese, XFCE)
+            log += _icons(data, table)
         except styles.StyleError as exc:
             log.append(f"libadwaita colors left as they were: {exc}")
     with watch.applying():
