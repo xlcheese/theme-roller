@@ -308,7 +308,7 @@ def _apply_to_desktop(data: dict, style: styles.Style, activate: bool,
     log += [f"note: {n}" for n in tokens.warnings(data)]
     log += _libadwaita(data, table)
     log += _icons(data, table)
-    layout = table["wb.button_layout"] if (theme_dir / "metacity-1").is_dir() else None
+    layout = _button_layout(table, theme_dir)
     sb = data["details"]["scrollbars"]
     if sb["custom"]:
         line = reload.set_overlay_scrollbars(sb["mode"] == "overlay")
@@ -437,7 +437,7 @@ def _cmd_apply(args: argparse.Namespace) -> int:
         for line in (_apply_panel_height(data, last_good) + _apply_whisker_opacity(data, table, last_good)
                      + _xfce_panel_note()):
             print(f"  {line}")
-        layout = table["wb.button_layout"] if (theme_dir / "metacity-1").is_dir() else None
+        layout = _button_layout(table, theme_dir)
         sb = data["details"]["scrollbars"]
         if sb["custom"]:
             line = reload.set_overlay_scrollbars(sb["mode"] == "overlay")
@@ -449,6 +449,14 @@ def _cmd_apply(args: argparse.Namespace) -> int:
         for line in _window_borders(table, was_ours, force=getattr(args, "restart", False)):
             print(f"  {line}")
     return 0
+
+
+def _button_layout(table: dict[str, str], theme_dir: Path) -> str | None:
+    """The button layout Apply sets: Metacity's for Cinnamon and MATE, xfwm4's
+    letters for XFCE; none while the theme has no window border theme for it."""
+    if reload.DESKTOP == desktop.XFCE:
+        return table.get("xfwm.button_layout") if (theme_dir / "xfwm4").is_dir() else None
+    return table["wb.button_layout"] if (theme_dir / "metacity-1").is_dir() else None
 
 
 def _adopt_old_theme(theme_dir: Path) -> None:
@@ -499,7 +507,10 @@ DESKTOP_FILE = "desktop.json"      # in the last-good folder: the theme the desk
 
 
 def _desktop_keys() -> list[tuple[str, str]]:
-    return [(schema, key) for schema, key, _f, _p in reload.THEME_KEYS] + [icons.KEY]
+    keys = [(schema, key) for schema, key, _f, _p in reload.THEME_KEYS] + [icons.KEY]
+    if reload.DESKTOP == desktop.XFCE and reload.LAYOUT_KEY:
+        keys.append(reload.LAYOUT_KEY)     # xfwm4's layout is yours until Apply writes ours
+    return keys
 
 
 def _desktop_now() -> dict[str, str]:
@@ -539,7 +550,10 @@ def _back_to_desktop(last_good: Path) -> list[str] | None:
         with watch.applying():
             for name, value in before.items():
                 schema, key = name.split(" ", 1)
-                if watch.is_ours(reload.get(schema, key)) and reload.set_value(schema, key, value):
+                now = reload.get(schema, key)
+                # a layout isn't a theme name: it goes back whenever Apply changed it
+                ours = watch.is_ours(now) or ((schema, key) == reload.LAYOUT_KEY and now != value)
+                if ours and reload.set_value(schema, key, value):
                     log.append(f"{schema} {key}: back to {value}")
     log += watch.set_aside()
     f.unlink()

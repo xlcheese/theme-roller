@@ -1023,8 +1023,10 @@ class TokenTests(unittest.TestCase):
         # Linked: each side of xfwm4's layout is one group (shade joins it),
         # and a join has no right border, so the inner layers reach the edge
         t = tokens.build(data | {"window_borders": data["window_borders"] | {"button_style": "linked"}}, style)
-        self.assertEqual(xfwm._joins(t), {"menu": "only", "shade": "first", "hide": "middle",
-                                          "maximize": "middle", "close": "last"})
+        self.assertEqual(xfwm._joins(t), {"hide": "first", "maximize": "middle", "close": "last"})
+        self.assertEqual(t["xfwm.button_layout"], "|HMC")                 # the buttons GTK shows
+        left = data["window_borders"] | {"button_style": "linked", "button_layout": "left"}
+        self.assertEqual(tokens.build(data | {"window_borders": left}, style)["xfwm.button_layout"], "CHM|")
         face = titlebuttons.Face("rect", "#DDDDDD", "#CCCCCC", "#222222", 4)
         svg, _pad = titlebuttons.shadowed_face_svg(face, 30, 24, "inset -2px 0 0 #000000", joined="first")
         self.assertIn('width="29"', svg.split('<clipPath id="in">')[1])        # 30 - 2 borders + the open side
@@ -3090,7 +3092,15 @@ class XfceTest(unittest.TestCase):
                          [("xfconf:xsettings", "/Net/ThemeName", "gtk-3.0"),
                           ("xfconf:xfwm4", "/general/theme", "xfwm4")])      # title bars: once there's an xfwm4/
         self.assertEqual(desktop.key("icon_theme", desktop.XFCE), ("xfconf:xsettings", "/Net/IconThemeName"))
-        self.assertIsNone(desktop.key("button_layout", desktop.XFCE))
+        # xfwm4's layout: Apply writes ours once the theme has an xfwm4/ folder
+        # (xl_cheese: buttons on the left stayed on the right)
+        self.assertEqual(desktop.key("button_layout", desktop.XFCE), ("xfconf:xfwm4", "/general/button_layout"))
+        from unittest import mock
+        table = {"wb.button_layout": ":minimize,maximize,close", "xfwm.button_layout": "CHM|"}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(reload, "DESKTOP", desktop.XFCE):
+            self.assertIsNone(cli._button_layout(table, Path(d)))           # no xfwm4/ yet: yours stays
+            (Path(d) / "xfwm4").mkdir()
+            self.assertEqual(cli._button_layout(table, Path(d)), "CHM|")
 
     def test_xfconf_get_set_reset(self):
         from unittest import mock

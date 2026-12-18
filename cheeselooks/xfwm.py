@@ -240,10 +240,10 @@ def _sized(svg: str, size: int) -> str:
     return f'{head} width="{size}" height="{size}">{rest}'
 
 
-# Window Borders' button side -> xfwm4's button_layout (xfwm4's own default is
-# O|SHMC; O menu, S shade, H hide,
-# M maximize, C close, | the title)
-XFWM_LAYOUTS = {"right": "O|SHMC", "left": "CHMS|O"}
+# Window Borders' button side -> xfwm4's button_layout, which Apply writes
+# (cli._button_layout): the same buttons as GTK and Muffin (H minimize,
+# M maximize, C close, | the title; xfwm4 also has O menu, S shade, T stick)
+XFWM_LAYOUTS = {"right": "|HMC", "left": "CHM|"}
 LETTERS = {"O": "menu", "T": "stick", "S": "shade", "H": "hide", "M": "maximize", "C": "close"}
 
 
@@ -257,18 +257,6 @@ def gap(t: dict[str, str]) -> int:
     return tb.geometry(style, t).gap + tb.spacing(style, t)
 
 
-def _places(t: dict[str, str], g) -> dict[str, tuple[bool, int]]:
-    """xfwm4 button -> (on the right, frame pixels from that side to its outer edge)."""
-    bw, step = int(t["wb.border_width"]), g.w + gap(t)
-    left, right = button_layout(t).split("|")
-    out = {}
-    for i, ch in enumerate(left):
-        out[LETTERS[ch]] = (False, bw + g.edge + i * step)
-    for i, ch in enumerate(reversed(right)):
-        out[LETTERS[ch]] = (True, bw + g.edge + i * step)
-    return out
-
-
 def _joins(t: dict[str, str]) -> dict[str, str]:
     """Linked: each side's buttons are one group (first / middle / last / only)."""
     out = {}
@@ -278,6 +266,74 @@ def _joins(t: dict[str, str]) -> dict[str, str]:
             out[b] = ("only" if len(names) == 1 else "first" if i == 0
                       else "last" if i == len(names) - 1 else "middle")
     return out
+
+
+def _reach(shadow: str) -> tuple[float, float, float, float]:
+    """How far a box-shadow's outer layers reach past the face: left, right, top, bottom."""
+    out = [0.0] * 4
+    for inset, x, y, b, sp, _c in tb._shadow_layers(shadow):
+        if not inset:
+            for i, v in enumerate((sp + b - x, sp + b + x, sp + b - y, sp + b + y)):
+                out[i] = max(out[i], v)
+    return tuple(out)
+
+
+class _Layout:
+    """Where xfwm4 puts each button, and how large its picture is.
+
+    A button's picture is its click area, plus room for the face's recess and
+    drop shadow where they reach past it (GTK draws them into the space round
+    the button; xfwm4 can only show what's in the picture): into the space
+    between buttons (button_spacing is cut by as much), at the outer ends into
+    the space to the frame edge (button_offset), and up and down within the bar."""
+
+    def __init__(self, t: dict[str, str], g, fc: dict, bar_h: int):
+        style = t["wb.button_style"]
+        self.g, self.style = g, style
+        self.bw = int(t["wb.border_width"])
+        self.joins = _joins(t)
+        self.oy = (bar_h - g.h + 1) // 2           # where xfwm4 puts it: centred in the bar
+        mx, my = (g.w - g.fw) // 2, (g.h - g.fh) // 2
+        side_need, v_need = 0.0, 0.0
+        for xb, (fn, toggled_fn) in BUTTONS.items():
+            for f in (fn, toggled_fn):
+                for state, _focused in STATES.values():
+                    l, r, top, bottom = _reach(self.shadow(fc[(tb._kind(f), state)], xb))
+                    side_need = max(side_need, l - mx, r - mx)
+                    v_need = max(v_need, top - my, bottom - my)
+        need = int(side_need + 0.999)
+        self.gap = gap(t)
+        self.e_join = max(0, min(need, self.gap // 2))
+        self.e_end = max(0, min(need, g.edge))
+        room = min(self.oy - self.bw, bar_h - self.oy - g.h)
+        self.e_v = max(0, min(int(v_need + 0.999), room))
+        self.offset = g.edge - self.e_end
+        self.spacing = self.gap - 2 * self.e_join
+        left, right = button_layout(t).split("|")
+        self.sides = {}            # xfwm4 button -> (left room, right room)
+        self.places = {}           # xfwm4 button -> (on the right, frame px from that side to the picture)
+        for chars, on_right in ((left, False), (right[::-1], True)):
+            u = self.bw + self.offset
+            for i, ch in enumerate(chars):
+                b = LETTERS[ch]
+                outer = self.e_end if i == 0 else self.e_join
+                inner = self.e_end if i == len(chars) - 1 else self.e_join     # beside the title: free
+                self.sides[b] = (inner, outer) if on_right else (outer, inner)
+                self.places[b] = (on_right, u)
+                u += g.w + sum(self.sides[b]) + self.spacing
+
+    def shadow(self, face, xb: str) -> str:
+        if face.shape != "rect":
+            return "none"
+        if self.style == "linked":
+            # the group's recess as strips, its drop shadow under each piece
+            return tb._group_shadow(face.shadow3, self.joins.get(xb, "only"), lean=(0, 0))
+        return face.shadow3
+
+    def size(self, xb: str) -> tuple[int, int, int, int]:
+        """(picture width, height, the click area's x and y in it)."""
+        l, r = self.sides.get(xb, (self.e_join, self.e_join))
+        return self.g.w + l + r, self.g.h + 2 * self.e_v, l, self.e_v
 
 
 def _cut(rnd: _Round, place: tuple[bool, int] | None, w: int, h: int, oy: int) -> str:
@@ -307,47 +363,48 @@ def _buttons(t: dict[str, str], bars: dict[bool, _Bar], rnd: _Round) -> dict[str
     g = tb.geometry(style, t)
     fc = tb.faces(style, t)
     shape = tb._shape(t)
-    h_bar = bars[True].h
-    oy = (h_bar - g.h + 1) // 2           # where xfwm4 puts it: centred in the bar
+    lay = _Layout(t, g, fc, bars[True].h)
     size = g.glyph or 16
-    places = _places(t, g)
-    joins = _joins(t)
     files = {}
     for xb, (fn, toggled_fn) in BUTTONS.items():
-        place = places.get(xb)
-        cut = _cut(rnd, place, g.w, g.h, oy)
+        place = lay.places.get(xb)
+        pw, ph, cx, cy = lay.size(xb)
+        top = lay.oy - cy                          # the picture's top in the bar
+        cut = _cut(rnd, place, pw, ph, top)
         # gargantuan buttons fill the bar: the outer one's corner follows the window's
         corner = ((("right" if place[0] else "left"), max(0, rnd.r - rnd.bw))
-                  if style == "gargantuan" and place and place[1] == rnd.bw + g.edge else (None, 0))
+                  if style == "gargantuan" and place and place[1] == rnd.bw + lay.offset else (None, 0))
+        joined = lay.joins.get(xb, "only") if style == "linked" else None
         for toggled in (False, True):
             f = toggled_fn if toggled else fn
             kind = tb._kind(f)
             for xs, (state, focused) in STATES.items():
                 bar = bars[focused]
                 face = fc[(kind, state)]
-                body = f'<g transform="translate(0 {-oy})">{bar.band(0, g.w)}</g>'
-                fx, fy = (g.w - g.fw) // 2, (g.h - g.fh) // 2
+                body = f'<g transform="translate(0 {-top})">{bar.band(0, pw)}</g>'
+                fx, fy = cx + (g.w - g.fw) // 2, cy + (g.h - g.fh) // 2
                 if face.shape != "none":
-                    joined = joins.get(xb, "only") if style == "linked" else None
                     if corner[0] or face.shape != "rect":
                         body += _nested(tb.face_svg(face, g.fw, g.fh, corner, shape, joined), fx, fy)
-                    else:     # its highlight, shade, recess and drop shadow, as Muffin draws them
-                        svg, pad = tb.shadowed_face_svg(face, g.fw, g.fh, face.shadow3, shape, joined)
+                    else:     # its highlight, shade, recess and drop shadow, as GTK draws them
+                        svg, pad = tb.shadowed_face_svg(face, g.fw, g.fh, lay.shadow(face, xb), shape, joined)
                         body += _nested(svg, fx - pad, fy - pad)
                 if face.glyph is not None:
                     s = round(size * face.grow) if not tb._glyphs(t, style) else size
                     glyph = _sized(_glyph(t, style, f, face.glyph, s, face.grow), s)
                     # on whole pixels: half a pixel blurs every straight line
-                    body += _nested(glyph, (g.w - s) // 2, (g.h - s) // 2)
+                    body += _nested(glyph, cx + (g.w - s) // 2, cy + (g.h - s) // 2)
                 if cut:
                     body = f'{cut}<g clip-path="url(#cut)">{body}</g>'
                 name = f"{xb}-{'toggled-' if toggled else ''}{xs}"
-                files[name] = _svg(g.w, g.h, bar.defs() + body)
+                files[name] = _svg(pw, ph, bar.defs() + body)
     return files
 
 
 def themerc(t: dict[str, str]) -> str:
-    g = tb.geometry(t["wb.button_style"], t)
+    style = t["wb.button_style"]
+    g = tb.geometry(style, t)
+    lay = _Layout(t, g, tb.faces(style, t), int(t["wb.height"]))
     return "\n".join((
         "# xfwm4 theme generated by Theme Roller from your colours (cheeselooks/xfwm.py)",
         f"active_text_color={t['wb.text']}",
@@ -358,8 +415,8 @@ def themerc(t: dict[str, str]) -> str:
         "title_shadow_inactive=false",
         "title_vertical_offset_active=0",
         "title_vertical_offset_inactive=0",
-        f"button_offset={g.edge}",
-        f"button_spacing={gap(t)}",
+        f"button_offset={lay.offset}",
+        f"button_spacing={lay.spacing}",
         "maximized_offset=0",
         "",
     ))
@@ -391,5 +448,7 @@ def files(t: dict[str, str]) -> dict[str, str]:
 
 def tokens(t: dict[str, str]) -> dict[str, str]:
     """The xfwm4 theme as "file:xfwm4/<name>" tokens (written at install)."""
-    return {f"file:xfwm4/{name}" + ("" if name == "themerc" else ".svg"): text
-            for name, text in files(t).items()}
+    out = {f"file:xfwm4/{name}" + ("" if name == "themerc" else ".svg"): text
+           for name, text in files(t).items()}
+    out["xfwm.button_layout"] = button_layout(t)
+    return out

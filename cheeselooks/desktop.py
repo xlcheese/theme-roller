@@ -46,8 +46,9 @@ KEYS = {
         "icon_theme": ("xfconf:xsettings", "/Net/IconThemeName"),
         "wm_theme": ("xfconf:xfwm4", "/general/theme"),
         "shell_theme": None,
-        # xfwm4 writes its own layout ("O|HMC"); ours is for Metacity themes
-        "button_layout": None,
+        # xfwm4's own letters ("O|HMC"): Apply writes ours from Window Borders
+        # (xfwm.button_layout) once the theme has an xfwm4/ folder; Revert puts yours back
+        "button_layout": ("xfconf:xfwm4", "/general/button_layout"),
         # not in XFCE's Appearance, but xfsettingsd hands every /Gtk/ property
         # to apps (GTK reads Gtk/OverlayScrolling live); unset means GTK's own: on
         "overlay_scrollbars": ("xfconf:xsettings", "/Gtk/OverlayScrolling"),

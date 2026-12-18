@@ -579,8 +579,9 @@ def shadowed_face_svg(face: Face, w: int, h: int, shadow: str,
         parts.append(f'<clipPath id="in"><rect {rect(pad + bw, pad + bw, w - 2 * bw + open_right, h - 2 * bw, r - bw)}/></clipPath>')
         for _i, x, y, b, sp, c in inner:
             cc, a = _split_color(c)
-            hole = (f"M{pad + bw + x + sp:g} {pad + bw + y + sp:g}h{w - 2 * bw - 2 * sp:g}"
-                    f"v{h - 2 * bw - 2 * sp:g}h{-(w - 2 * bw - 2 * sp):g}Z")
+            hw = w - 2 * bw - 2 * sp + open_right       # the shade as wide as a closed side's
+            hole = (f"M{pad + bw + x + sp:g} {pad + bw + y + sp:g}h{hw:g}"
+                    f"v{h - 2 * bw - 2 * sp:g}h{-hw:g}Z")
             body.append(f'<path clip-path="url(#in)" fill-rule="evenodd" fill="{cc}" fill-opacity="{a:g}"'
                         f'{blur_attr(b)} d="M-50 -50H{W + 50}V{H + 50}H-50Z{hole}"/>')
     parts.append("</defs>")
