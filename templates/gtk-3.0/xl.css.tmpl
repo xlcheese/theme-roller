@@ -579,6 +579,22 @@ menu, .menu, .context-menu, popover.menu {
 menu menuitem, .menu menuitem {
   padding: {{menu_pad}}px;
   border-radius: {{r}}px; }
+/* tray icons' menus from Mint's XApp (Network, Update Manager…, on every
+   desktop): XApp takes .csd off the menu's window so its shadow can't block
+   clicks, and every rounded-menu rule needs .csd, so they stayed square
+   (xl_cheese). The window is still see-through: rounded at Menu roundness,
+   as Cinnamon's applet menus, with no gap round the menu. */
+window.xapp-status-icon-menu-window, window.xapp-status-icon-menu-window decoration {
+  background-color: transparent;
+  box-shadow: none; }
+.xapp-status-icon-menu-window menu {
+  margin: 0;
+  border-radius: {{menu.r2}}px; }
+/* a calendar that is a whole window (XFCE's clock): the window is square
+   (no see-through corners), so a rounded calendar border left square corners
+   showing outside it (xl_cheese) */
+window:not(.csd) > calendar {
+  border-radius: 0; }
 menu menuitem:hover, .menu menuitem:hover, .context-menu menuitem:hover {
   color: {{w.menu_item.hover_fg}};
   background-color: {{w.menu_item.hover_color}};

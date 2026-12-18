@@ -3047,6 +3047,9 @@ class XfceTest(unittest.TestCase):
         self.assertIn(".xfce4-panel.panel .csd menu", css)
         self.assertIn("border-radius: " + t["menu.r2"] + "px", css.split(".xfce4-panel.panel .csd menu")[1])
         self.assertIn(".mate-panel-menu-bar.csd menu", t["mate_panel.css"])
+        xl = (paths.templates_dir() / "gtk-3.0" / "xl.css.tmpl").read_text()
+        self.assertIn(".xapp-status-icon-menu-window menu {\n  margin: 0;\n  border-radius: {{menu.r2}}px; }", xl)
+        self.assertIn("window:not(.csd) > calendar {\n  border-radius: 0; }", xl)
         # the edge is the inner frame's border, rounded with the window
         frame = css.split("#whiskermenu-window > frame > border {")[1].split("}")[0]
         self.assertIn("border-radius: " + t["menu.r2"] + "px", frame)
