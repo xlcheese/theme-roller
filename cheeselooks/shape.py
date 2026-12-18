@@ -44,6 +44,16 @@ def radius(pct: float, height: float) -> int:
     return round(pct / 100 * height / 2)
 
 
+def menu_inset(menu_r: int, item_r: int) -> int:
+    """How far a rounded menu's items sit in from its sides (px) so a hovered
+    item's corners stay inside the menu's rounded corners: the item's corner
+    circle inside the menu's, both inset by this much (xl_cheese: a square
+    hover stuck out past a rounded panel menu). None when the items are at
+    least as round as the menu."""
+    import math
+    return max(0, math.ceil((menu_r - item_r) * (1 - math.sqrt(0.5))))
+
+
 def window_radius(control_radius: int) -> int:
     return min(WINDOW_RADIUS_MAX, round(control_radius * 1.4))
 

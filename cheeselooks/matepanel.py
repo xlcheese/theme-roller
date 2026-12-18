@@ -15,7 +15,7 @@ split step) and an inverted panel bar is drawn exactly, not approximated.
 
 from __future__ import annotations
 
-from . import palette as pal, panelmarker
+from . import palette as pal, panelmarker, shape
 
 BAR = ".mate-panel-menu-bar, .gnome-panel-menu-bar"
 
@@ -239,6 +239,24 @@ def menu_css(t: dict[str, str]) -> str:
 """
 
 
+def menu_items(t: dict[str, str], menus: str, items: str) -> str:
+    """A rounded popup menu's items at Menu-item roundness, in from the menu's
+    edges just enough that a hovered item's corners stay inside the menu's
+    (xl_cheese: a square hover stuck out past the rounded corners). While Menu
+    style follows Global, Menu-item roundness is Global's, as apps' menus."""
+    inset = shape.menu_inset(int(t["menu.r2"]), int(t["menu.item_r"]))
+    return f"""{menus} {{
+  padding: {max(4, inset)}px {inset}px; }}
+{items} {{
+  border-radius: {t["menu.item_r"]}px; }}
+"""
+
+
+def xapp_menus_css(t: dict[str, str]) -> str:
+    """Tray icons' menus from Mint's XApp (every desktop), as the panel's."""
+    return menu_items(t, ".xapp-status-icon-menu-window menu", ".xapp-status-icon-menu-window menu menuitem")
+
+
 def popup_menus_css(t: dict[str, str], f: Flavor) -> str:
     """The panel's popup menus at Menu roundness, as Cinnamon's applet menus."""
     r = t["menu.r2"]
@@ -248,13 +266,14 @@ def popup_menus_css(t: dict[str, str], f: Flavor) -> str:
     def both(part: str) -> str:
         return ",\n".join(f"{bar}{part}, {bar} window{part}" for bar in f.bars)
     menus = ",\n".join(f"{bar}.csd menu, {bar} .csd menu" for bar in f.bars)
+    items = ",\n".join(f"{bar}.csd menu menuitem, {bar} .csd menu menuitem" for bar in f.bars)
     return f"""/* the panel's popup menus (the clock, sound, the tray, an applet's or a
    plugin's right-click menu) at Menu roundness, as Cinnamon's applet menus
    (xl_cheese): they're GTK menus, which take Global's. A popup that isn't a
    menu (XFCE's calendar) is a plain window, square whatever the theme. */
 {menus} {{
   border-radius: {r}px; }}
-{both(".background.csd.popup")} {{
+{menu_items(t, menus, items)}{both(".background.csd.popup")} {{
   border-radius: {r}px; }}
 {",\n".join(f"{bar}.csd.popup decoration, {bar} window.csd.popup decoration" for bar in f.bars)} {{
   border-radius: {r}px; }}

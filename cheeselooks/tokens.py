@@ -265,8 +265,9 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
         pcolors = theme
     ps, ms = p["panel_shape"], p["menu_shape"]
     p_round, p_grad = (g["roundness"], g["gradient"]) if ps["follow_global"] else (ps["roundness"], ps["gradient"])
-    # menus: Menu roundness for the menu itself, Menu-item roundness for the main
-    # menu's items (other menus' items follow Global), Global's gradient
+    # menus: Menu roundness for the menu itself, Menu-item roundness for its
+    # items (the main menu's; panel and tray menus' once Menu style is your
+    # own, below), Global's gradient
     m_round = g["roundness"] if ms["follow_global"] else ms["roundness"]
     m_item_round = g["roundness"] if ms["follow_global"] else ms.get("item_roundness", ms["roundness"])
     m_grad = g["gradient"]
@@ -375,6 +376,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     t["xfce_panel.css"] += "\n" + matepanel.whisker_css(t)
     t["mate_panel.css"] += "\n" + matepanel.popup_menus_css(t, matepanel.MATE)
     t["xfce_panel.css"] += "\n" + matepanel.popup_menus_css(t, matepanel.XFCE)
+    t["xapp_menus.css"] = matepanel.xapp_menus_css(t)
     # notification popups: the style's kind of accent, your opacity
     t["notification.opacity"] = f"{p['notification_opacity'] / 100:g}"
     n = style.notification
@@ -541,7 +543,14 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     t["destructive_hover_border"] = t["destructive_pressed_border"] = t["destructive_border"]
     # Cinnamon's right-click and applet menus follow the same rule: square and
     # edge to edge up to Roundness 30, rounded and inset from the sides above
-    if g["roundness"] <= SQUARE_LISTS_AT:
+    # With Menu style your own, they take Menu-item roundness (xl_cheese), in
+    # from the sides just enough to keep the items' corners inside the menu's
+    if not settings["panel"]["menu_shape"]["follow_global"]:
+        inset = shape.menu_inset(int(t["menu.r2"]), int(t["menu.item_r"]))
+        t["popup_items.css"] = ((f".popup-menu-content {{ padding-left: {inset}px; padding-right: {inset}px; }}\n"
+                                 if inset else "")
+                                + f".popup-menu-item {{ border-radius: {t['menu.item_r']}px; }}")
+    elif g["roundness"] <= SQUARE_LISTS_AT:
         t["popup_items.css"] = (".popup-menu-item { border-radius: 0; }")
     else:
         t["popup_items.css"] = (".popup-menu-content { padding-left: 6px; padding-right: 6px; }\n"
