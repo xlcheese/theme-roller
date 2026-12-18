@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from cheeselooks import cli, desktop, matepanel, paths, velocitty, spin, editor, flatpak, icons, qt, reload, watch, gtk4, install, tabs, themes, palette, render, settings, shape, styles, tokens, titlebuttons
+from cheeselooks import cli, desktop, matepanel, paths, velocitty, spin, editor, flatpak, icons, qt, reload, watch, gtk4, install, tabs, themes, palette, render, settings, shape, styles, tokens, titlebuttons, xfwm
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_STYLE = REPO / "styles" / "xl-Cheeselooks"
@@ -953,6 +953,49 @@ class TokenTests(unittest.TestCase):
                                                              "border": "darker(title_bar, 0.1)"}})
         self.assertEqual(errors, [])
 
+
+    def test_xfwm4_theme(self):
+        # XFCE's window borders: an xfwm4 theme, every picture an SVG worked
+        # out from the same tokens as the GTK and Muffin title bars
+        data = themes.load("xl-Classic")
+        style, _ = cli.style_or_stand_in(data)
+        t = tokens.build(data, style)
+        self.assertIn("file:xfwm4/themerc", t)
+        rc = t["file:xfwm4/themerc"]
+        self.assertIn(f"active_text_color={t['wb.text']}", rc)
+        self.assertIn(f"inactive_text_color={t['wb.unfocused_text']}", rc)
+        f = xfwm.files(t)
+        for s in ("active", "inactive"):
+            for n in range(1, 6):
+                self.assertIn(f"title-{n}-{s}", f)
+            for part in ("top-left", "top-right"):
+                self.assertIn(f"{part}-{s}", f)
+            for b in xfwm.BUTTONS:
+                for st in ("active", "inactive", "prelight", "pressed"):
+                    self.assertIn(f"{b}-{st}", f)
+                    self.assertIn(f"{b}-toggled-{st}", f)
+        # title bar height = title-3's height; the gradient's colours are in it
+        bar = f["title-3-active"]
+        self.assertIn(f'height="{t["wb.height"]}"', bar)
+        self.assertIn("linearGradient", bar)
+        self.assertNotIn("linearGradient", f["title-3-inactive"])   # unfocused: flat
+        # sides only with a border; without one xfwm4 draws none
+        data["window_borders"]["border_width"] = 4
+        f = xfwm.files(tokens.build(data, style))
+        self.assertIn('width="4"', f["left-active"])
+        self.assertIn("bottom-right-inactive", f)
+        data["window_borders"]["border_width"] = 0
+        f = xfwm.files(tokens.build(data, style))
+        self.assertFalse(any(k.startswith(("left", "right", "bottom")) for k in f))
+        # roundness: the corners are as wide as the radius, the outline curves
+        data["window_borders"]["window_roundness"] = 100
+        t = tokens.build(data, style)
+        f = xfwm.files(t)
+        self.assertIn(f'width="{t["wb.r"]}"', f["top-left-active"])
+        self.assertRegex(f["top-left-active"], r"\dA\d")
+        for k, v in f.items():
+            if k != "themerc":
+                self.assertTrue(v.lstrip().startswith("<svg"), k)
 
     def test_built_in_themes_follow_their_colors(self):
         # title bars and focus rings come from each style, worked out from the

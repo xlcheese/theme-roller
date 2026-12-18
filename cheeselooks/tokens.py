@@ -20,7 +20,7 @@ import dataclasses
 from . import palette as pal
 from . import render, shape
 from . import styles as sty
-from . import gtk4, matepanel, metacity, titlebuttons, panelmarker, spin, tabs
+from . import gtk4, matepanel, metacity, titlebuttons, panelmarker, spin, tabs, xfwm
 
 THEME_NAME = "Theme-Roller"   # the theme as Mint's Themes settings lists it, and its folder (xl_cheese,
                               # 24 Nov: it says which tool to open to change it)
@@ -458,6 +458,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     # base worked it out from the window background: a pale line on a dark bar)
     key = "highlight_dark" if pal.is_dark(wb_pal) else "highlight"
     hl = style.title_bar.get(key, sty.TITLE_BAR_KEYS[key])
+    t["wb.highlight_alpha"] = f"{hl:g}"
     t["wb.highlight"] = f"inset 0 1px {pal.rgba('#FFFFFF', hl)}" if hl > 0 else "none"
     # windows Cinnamon decorates (Muffin 6): the window border's top and the
     # title bar's sides are drawn inside the title bar as inset lines, over
@@ -539,6 +540,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     t["adw.accent_name"] = nearest_adw_accent(theme["accent"])
     _add_face_gradients(t, style)      # again, for the panel, menu and title-bar tokens
     _title_gradient(t, style)
+    t.update(xfwm.tokens(t))           # XFCE's window borders (xfwm4), from the title bar's tokens
     t["lists.css"], t["lists4.css"] = _lists_css(g["roundness"], int(t["r"]), t["frame"],
                                                  (t["w.sidebar_row.hover_ring"], t["w.sidebar_row.selected_ring"]),
                                                  (t["w.sidebar_row.hover_g4_ring"], t["w.sidebar_row.selected_ring"]))
@@ -899,6 +901,7 @@ def _title_gradient(t: dict[str, str], style: sty.Style) -> None:
     else:
         t["wb.title_grad"] = pal.gradient_css(top, bottom, *shape)
         stops = pal.gradient_stops(top, bottom, *shape)
+    t["wb.title_stops"] = " ".join(f"{o:g}:{c}" for o, c in stops)       # XFCE's title bars (xfwm.py)
 
     def grad(y: str, h: str, a: str, b: str) -> str:
         return (f'<gradient type="vertical" x="0" y="{y}" width="width" height="{h}">'
