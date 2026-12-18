@@ -96,3 +96,6 @@ menu_category = "mix(menu_bg, accent, 0.35)"   # the main menu's selected catego
 [notification]
 kind = "bordered"        # "line" (Mint-Y's look), "flat" or "bordered"
 color = "darker(bg, 0.2)"     # optional: the line or border colour
+
+[focus_ring]
+color = "accent"   # what Details' Focus ring colour follows

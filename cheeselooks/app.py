@@ -1810,6 +1810,15 @@ frame.xl-prev-window > border {{ border: {t['wb.border_width']}px solid {t['wb.b
         if path[:2] == ("details", "tooltips"):
             return theme["menu_bg"] if name == "bg" else theme["text"]
         if path[:2] == ("details", "focus_ring"):
+            g = self.data["global"]
+            try:
+                style, _missing = self._style(self.data)
+                styled = tokens._derive(style, g["accent"], g["bg"], g["text"], 1.0)
+                follow = tokens.focus_color({"custom": False}, style, styled)
+                if follow:
+                    return follow
+            except (styles.StyleError, KeyError, ValueError):
+                pass
             return pal.mix(theme["bg"], theme["text"], 0.25)     # the default: text at 25%
         if path == ("icons", "second_color"):                    # the default: a shade darker than the folder
             return icons.colours(theme, self.data["icons"])["backfolder"]

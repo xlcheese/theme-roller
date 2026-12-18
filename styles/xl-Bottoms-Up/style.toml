@@ -90,3 +90,6 @@ menu_see_through   = true
 [notification]
 kind = "bordered"        # "line" (today's look), "flat" or "bordered"
 color = "accent"     # optional: the line or border colour
+
+[focus_ring]
+color = "accent"   # what Details' Focus ring colour follows

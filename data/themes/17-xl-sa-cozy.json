@@ -25,10 +25,6 @@
       }
     },
     "window_borders": {
-      "separate_colors": true,
-      "title_bar": "#E8E9D2",
-      "title_text": "#00060A",
-      "border": "#BBB8A0",
       "title_bar_height": 36,
       "title_gradient": 0,
       "window_roundness": 98,
@@ -61,7 +57,6 @@
       },
       "focus_ring": {
         "custom": true,
-        "color": "#077A9C",
         "style": "dotted"
       }
     },

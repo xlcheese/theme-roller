@@ -94,3 +94,6 @@ menu_hover    = "lift(bg, 0.99)"   # the main menu's hover
 [notification]
 kind = "line"        # "line" (today's look), "flat" or "bordered"
 color = "accent"     # optional: the line or border colour
+
+[focus_ring]
+color = "darker(saturate(accent, 0.2), 0.42)"   # what Details' Focus ring colour follows

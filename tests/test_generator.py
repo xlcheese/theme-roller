@@ -954,6 +954,40 @@ class TokenTests(unittest.TestCase):
         self.assertEqual(errors, [])
 
 
+    def test_built_in_themes_follow_their_colors(self):
+        # title bars and focus rings come from each style, worked out from the
+        # theme's colors, not fixed in the theme (xl_cheese)
+        for name, path, builtin in themes.list_themes():
+            if not builtin:
+                continue
+            data = json.loads(path.read_text())["settings"]
+            wb = data.get("window_borders", {})
+            self.assertFalse({"title_bar", "title_text", "border"} & set(wb), name)
+            self.assertNotIn("color", data.get("details", {}).get("focus_ring", {}), name)
+        data = themes.load("xl-Organ Harvest")
+        self.assertEqual(data["style"]["name"], "xl-Organ-Harvest")
+        style, missing = cli.style_or_stand_in(data)
+        self.assertEqual((style.name, missing), ("xl-Organ-Harvest", ""))
+        t = tokens.build(data, style)
+        for got, was in ((t["wb.title"], "#D6CE7D"), (t["wb.text"], "#08686F"), (t["wb.border"], "#A4CA64")):
+            self.assertLess(palette.contrast(got, was), 1.05)
+
+    def test_focus_ring_follows_the_style(self):
+        data = themes.load("xl-Bottoms Up")
+        style, _ = cli.style_or_stand_in(data)
+        self.assertEqual(tokens.build(data, style)["focus.ring"], palette.rgba(data["global"]["accent"], 1.0))
+        data["global"]["accent"] = "#3366CC"                       # follows the accent
+        self.assertEqual(tokens.build(data, style)["focus.ring"], palette.rgba("#3366CC", 1.0))
+        data["details"]["focus_ring"]["color"] = "#00FF00"         # yours wins
+        self.assertEqual(tokens.build(data, style)["focus.ring"], palette.rgba("#00FF00", 1.0))
+        plain = styles.load(REPO / "styles" / "Claude")             # no rule: text at 25%
+        self.assertEqual(plain.focus_ring, {})
+        t = tokens.build(defaults(), plain)
+        self.assertEqual(t["focus.ring"], palette.rgba(t["text"], 0.25))
+        errors, _ = styles.check({"name": "x", "focus_ring": {"color": "#123456"}})
+        self.assertTrue(any("focus_ring.color" in e for e in errors))
+
+
 class RenderAndInstallTests(unittest.TestCase):
     def test_unknown_token_is_an_error(self):
         with self.assertRaises(render.TemplateError) as ctx:
@@ -1569,7 +1603,7 @@ class RenderAndInstallTests(unittest.TestCase):
         self.assertTrue(any("light" in e for e in errors))
 
     def test_focus_ring(self):
-        st = styles.load(DEFAULT_STYLE)
+        st = styles.load(REPO / "styles" / "Claude")       # a style that leaves the ring's colour to Mint-Y's
         s = defaults()
         t = tokens.build(s, st)
         self.assertEqual((t["focus.style"], t["focus.width"]), ("dashed", "1"))   # Mint-Y's default

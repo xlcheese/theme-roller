@@ -41,6 +41,7 @@ description = "One line, shown in the style list."
 [notification]      # Cinnamon's notification popups
 [title_bar]         # header bars and title bars
 [title_buttons]     # the window buttons' colors
+[focus_ring]        # the keyboard focus ring's color
 ```
 
 Only `name` is required. Everything left out uses Theme Roller's defaults.
@@ -231,6 +232,13 @@ close_hover   = "accent"   # every button style: "accent", "hover" (as the other
 The style's own `gradient_shape` doesn't apply to title bars: they're smooth unless `[title_bar]` says otherwise.
 
 `color`, `text` and `border` are what the Window Borders tab's colors follow while they're on **Follow theme**: a theme that uses the style gets a title bar that changes with its accent, and a color picked on that tab still wins. They're worked out from your colors, so a fixed `#RRGGBB` isn't allowed there. Left out, the title bar is the toolbar color, with your text and the window border.
+
+```toml
+[focus_ring]
+color = "accent"           # the keyboard focus ring; left out: your text at 25%, as Mint-Y
+```
+
+The same goes for the focus ring: it's what **Details → Focus ring**'s color follows until you pick one there. Its width and dash style stay settings of the theme.
 
 ## Tips
 

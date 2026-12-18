@@ -72,6 +72,8 @@ menubar_item   = { hover_color = "accent", hover_fg = "accent_fg" }
 panel_button   = { edge = "raised", hover_edge = "raised_hover", color = "darker(button, 0.06)", hover_color = "button_hover", selected_color = "button", selected_border = "border_hover", active_marker = "none" }
 
 [title_bar]
+color  = "accent"
+border = "accent"
 highlight      = 0.0   # light title bars (the default)
 highlight_dark = 0.0   # dark title bars, i.e. light title text
 
@@ -86,3 +88,6 @@ color = "darker(bg, 0.03)"
 [notification]
 kind = "flat"        # "line" (today's look), "flat" or "bordered"
 color = "accent"     # optional: the line or border colour
+
+[focus_ring]
+color = "text"   # what Details' Focus ring colour follows

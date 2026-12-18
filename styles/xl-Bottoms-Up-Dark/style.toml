@@ -84,6 +84,7 @@ sidebar_row    = { hover_edge = "accent_line", selected_border = "darker(accent,
 menu = "bg"
 
 [title_bar]
+border = "darker(saturate(base, 0.1), 0.05)"
 gradient_shape = "inverted"
 inverted_edge  = 0.12   # how far the bright top edge reaches down (and how soon the climb ends)
 inverted_glow  = 0.04    # how bright the top edge is (0 = the title bar's top colour, 1 = white)
@@ -101,3 +102,6 @@ menu_see_through   = true
 [notification]
 kind = "bordered"        # "line" (today's look), "flat" or "bordered"
 color = "accent"     # optional: the line or border colour
+
+[focus_ring]
+color = "text"   # what Details' Focus ring colour follows

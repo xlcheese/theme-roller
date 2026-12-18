@@ -81,6 +81,7 @@ panel_button   = { edge = "raised", hover_edge = "raised_hover", color = "darker
 scrollbar      = { color = "accent", hover_color = "accent_hover", pressed_color = "accent_press", border = "accent_press" }
 
 [title_bar]
+border = "darker(saturate(accent, -1), 0.02)"   # a grey of the accent
 highlight      = 0.15   # light title bars (the default)
 highlight_dark = 0.25   # dark title bars, i.e. light title text
 

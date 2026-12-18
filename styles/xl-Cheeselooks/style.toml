@@ -77,3 +77,6 @@ menu_category = "accent"     # the main menu's selected category
 [notification]
 kind = "bordered"        # "line" (today's look), "flat" or "bordered"
 color = "darker(bg, 0.2)"     # optional: the line or border colour
+
+[focus_ring]
+color = "lighter(bg, 0.12)"   # what Details' Focus ring colour follows

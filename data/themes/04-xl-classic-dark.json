@@ -15,7 +15,7 @@
       "panel_height": 34
     },
     "window_borders": {
-            "title_bar_height": 40,
+      "title_bar_height": 40,
       "title_gradient": 14,
       "window_roundness": 40,
       "button_style": "classic",
@@ -28,7 +28,6 @@
       },
       "focus_ring": {
         "custom": true,
-        "color": "#354E76",
         "style": "solid"
       }
     },

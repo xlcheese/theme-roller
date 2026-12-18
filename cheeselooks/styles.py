@@ -123,6 +123,10 @@ TITLE_BAR_KEYS = {"highlight": 0.15, "highlight_dark": 0.08,
                   # style's gradient_shape doesn't apply to title bars)
                   "gradient_shape": "smooth", "split_step": 0.4, "glass_return": 0.4,
                   **pal.INVERTED_DEFAULTS}
+# [focus_ring]: color, the keyboard focus ring's colour worked out from yours
+# (an expression, as [palette]). It's what Details' Focus ring colour follows
+# until you pick one; left out, your text at 25% (Mint-Y's quiet ring).
+FOCUS_RING_KEYS = ("color",)
 # [title_buttons]: the window buttons' colours. color / hover_color /
 # pressed_color / border / hover_border / glyph are for the button styles that
 # draw the style's own button (xl-Cheeselooks, Linked, Classic); close_hover is
@@ -235,6 +239,7 @@ class Style:
     notification: dict[str, Any] = field(default_factory=dict)
     title_bar: dict[str, Any] = field(default_factory=dict)
     title_buttons: dict[str, Any] = field(default_factory=dict)
+    focus_ring: dict[str, Any] = field(default_factory=dict)
     palette: dict[str, str] = field(default_factory=dict)
     dividers: str = ""                 # the lines between sections ("" = as Mint-Y: mixed toward the text)
     spin_gap: int = 0                  # px between a spin button's field and its − + (0 = joined, Mint-Y)
@@ -279,7 +284,7 @@ def check(data: dict[str, Any]) -> tuple[list[str], list[str]]:
                         "Style list (longer names are cut off there)")
     for key in data:
         if key not in ("name", "author", "description", "defaults", "edges", "widgets", "panel", "notification",
-                       "title_bar", "title_buttons", "palette", "dividers", "spin_gap",
+                       "title_bar", "title_buttons", "palette", "dividers", "spin_gap", "focus_ring",
                        "adapt_strength", "gradient_shape", "split_step", "glass_return",
                        *pal.INVERTED_DEFAULTS):
             warnings.append(f"unknown top-level key '{key}' is ignored")
@@ -386,6 +391,20 @@ def check(data: dict[str, Any]) -> tuple[list[str], list[str]]:
             elif isinstance(v, bool) or not isinstance(v, (int, float)) or \
                     not 0 <= v <= (0.5 if k == "inverted_edge" else 1):
                 errors.append(f"title_bar.{k} must be a number from 0 to {0.5 if k == 'inverted_edge' else 1:g}")
+
+    focus_ring = data.get("focus_ring", {})
+    if not isinstance(focus_ring, dict):
+        errors.append("'focus_ring' must be a table")
+    else:
+        for k, v in focus_ring.items():
+            if k not in FOCUS_RING_KEYS:
+                warnings.append(f"focus_ring.{k} is not a known focus ring setting and is ignored "
+                                f"(known: {', '.join(FOCUS_RING_KEYS)})")
+            elif not isinstance(v, str) or v.strip().startswith("#") or not _is_color_ref(v, names) \
+                    or v in ("none", "transparent"):
+                errors.append(f"focus_ring.color must be worked out from your colors, e.g. \"accent\" "
+                              f"or \"darker(accent, 0.4)\", not a fixed color (got {v!r}): a fixed one "
+                              f"wouldn't follow the color choosers")
 
     if "spin_gap" in data:
         v = data["spin_gap"]
@@ -567,6 +586,7 @@ def load(path: Path) -> Style:
         title_bar=copy.deepcopy(data.get("title_bar", {})),
         palette={k: v for k, v in (data.get("palette") or {}).items() if k in PALETTE_KEYS},
         title_buttons=copy.deepcopy(data.get("title_buttons", {})),
+        focus_ring={k: v for k, v in (data.get("focus_ring") or {}).items() if k in FOCUS_RING_KEYS},
         dividers=data.get("dividers", "") or "",
         spin_gap=int(data.get("spin_gap", 0)),
         extra_css=extra.read_text(encoding="utf-8") if extra.exists() else "",

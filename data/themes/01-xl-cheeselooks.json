@@ -43,10 +43,6 @@
       "switches": {
         "custom": true,
         "roundness": 80
-      },
-      "focus_ring": {
-        "custom": true,
-        "color": "#F3F3F3"
       }
     },
     "style": {

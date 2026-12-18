@@ -511,7 +511,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     # The default is subtle, like Mint-Y: 1px dashed, text colour at 25%. Each
     # setting changes only itself (a colour keeps the dashes; width 0 = off).
     custom = fr["custom"]
-    color = fr["color"] if custom else None
+    color = focus_color(fr, style, theme)
     width = fr["width"] if custom else 1
     ring_style = fr["style"] if custom else "dashed"
     t["focus.ring"] = pal.rgba(color, 1.0) if color else pal.rgba(theme["text"], 0.25)
@@ -828,6 +828,16 @@ def _invert_menu_hovers(t: dict[str, str], panel: dict, item_h: int) -> str:
             ".menu-category-button-selected, .menu-category-button-selected:hover,\n"
             ".appmenu-category-button-selected, .appmenu-category-button-selected:hover "
             f"{{ border-bottom-color: {lines['category']}; }}")
+
+
+def focus_color(fr: dict, style: sty.Style, theme: dict[str, str]) -> str | None:
+    """The focus ring's colour: yours (Details), else the style's [focus_ring]
+    color worked out from your colors, else None (your text at 25%)."""
+    if fr["custom"] and fr["color"]:
+        return fr["color"]
+    if style.focus_ring.get("color"):
+        return sty._resolve_color(style.focus_ring["color"], theme)
+    return None
 
 
 def title_colors(wb: dict, style: sty.Style, theme: dict[str, str]) -> tuple[str, str, str]:

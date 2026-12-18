@@ -84,6 +84,7 @@ panel_button   = { edge = "raised", hover_edge = "raised_hover", color = "darker
 scrollbar      = { color = "accent", hover_color = "accent_hover", pressed_color = "accent_press", border = "accent_press" }
 
 [title_bar]
+border = "darker(bg, 0.02)"
 highlight      = 0.15   # light title bars (the default)
 highlight_dark = 0.20   # dark title bars, i.e. light title text
 
@@ -93,3 +94,6 @@ color = "darker(bg, 0.03)"
 [notification]
 kind = "bordered"        # "line" (today's look), "flat" or "bordered"
 color = "accent"     # optional: the line or border colour
+
+[focus_ring]
+color = "darker(saturate(accent, 0.7), 0.44)"   # what Details' Focus ring colour follows

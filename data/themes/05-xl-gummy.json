@@ -16,8 +16,6 @@
       "panel_height": 34
     },
     "window_borders": {
-      "separate_colors": true,
-      "border": "#A5A5A5",
       "title_bar_height": 38,
       "window_roundness": 35,
       "button_style": "drawn",

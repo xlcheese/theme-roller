@@ -21,10 +21,6 @@
       }
     },
     "window_borders": {
-      "separate_colors": true,
-      "title_bar": "#D6CE7D",
-      "title_text": "#08686F",
-      "border": "#A4CA64",
       "title_bar_height": 40,
       "border_width": 5,
       "title_gradient": 36,
@@ -52,14 +48,10 @@
       "switches": {
         "custom": true,
         "roundness": 80
-      },
-      "focus_ring": {
-        "custom": true,
-        "color": "#F3F3F3"
       }
     },
     "style": {
-      "name": "xl-Cheeselooks"
+      "name": "xl-Organ-Harvest"
     }
   }
 }

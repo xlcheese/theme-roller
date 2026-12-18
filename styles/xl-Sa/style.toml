@@ -65,6 +65,8 @@ menubar_item   = { hover_color = "menubar_hover" }
 panel_button   = { edge = "panel_raised", hover_edge = "panel_hover", color = "darker(button, 0.04)", hover_color = "button", selected_color = "button", selected_border = "button", spacing = 3 }
 
 [title_bar]
+color  = "darker(bg, 0.1)"
+border = "darker(bg, 0.095)"
 highlight      = 0.15   # light title bars (the default)
 highlight_dark = 0.25   # dark title bars, i.e. light title text
 
@@ -75,3 +77,6 @@ menu_category = "saturate(spin(accent, 193), 1)"     # the main menu's selected 
 [notification]
 kind = "bordered"        # "line" (today's look), "flat" or "bordered"
 color = "darker(bg, 0.2)"     # optional: the line or border colour
+
+[focus_ring]
+color = "darker(saturate(spin(accent, 30), 1), 0.34)"   # what Details' Focus ring colour follows

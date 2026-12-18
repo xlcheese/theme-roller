@@ -23,8 +23,6 @@
       }
     },
     "window_borders": {
-      "separate_colors": true,
-      "border": "#3D5278",
       "title_bar_height": 40,
       "title_gradient": 1,
       "window_roundness": 100,
