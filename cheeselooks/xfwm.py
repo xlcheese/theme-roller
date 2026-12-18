@@ -85,29 +85,113 @@ class _Bar:
         return out
 
 
-def _corner(bar: _Bar, r: int, right: bool) -> tuple[int, str]:
+class _Round:
+    """The window's top corner, pixel by pixel. xfwm4 keeps a picture's pixel
+    only where it is fully opaque (anything less is a hole: its window shape is
+    a 1-bit mask), so the curve's outside edge can't be soft. It is drawn here
+    as the closest staircase (a pixel is in when at least half of it is
+    inside the curve), the border runs unbroken along it, and the border's
+    inner edge, inside the window, is smooth.
+
+    Coordinates are frame pixels from the corner: x from the window's side,
+    y from its top; the right corner is the mirror image."""
+
+    SAMPLES = 4
+
+    def __init__(self, r: int, bw: int):
+        self.r, self.bw = max(r, 0), bw
+        self.n = max(self.r, bw)
+        n = self.n
+        self.inside = [[self._cover(x, y, self.r, 0) >= 0.5 for x in range(n)] for y in range(n)]
+        # steps from the outside (past the top and the side too), for the border
+        far = 10 ** 6
+        dist = [[far] * n for _ in range(n)]
+        todo = []
+        for y in range(n):
+            for x in range(n):
+                if not self.inside[y][x]:
+                    dist[y][x] = 0
+                elif x == 0 or y == 0:
+                    dist[y][x] = 1
+                else:
+                    continue
+                todo.append((x, y))
+        while todo:
+            nxt = []
+            for x, y in todo:
+                for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if 0 <= nx < n and 0 <= ny < n and dist[ny][nx] > dist[y][x] + 1:
+                        dist[ny][nx] = dist[y][x] + 1
+                        nxt.append((nx, ny))
+            todo = nxt
+        self.weight = [[0.0] * n for _ in range(n)]
+        for y in range(n):
+            for x in range(n):
+                if not self.inside[y][x] or not bw:
+                    continue
+                if dist[y][x] <= bw:
+                    self.weight[y][x] = 1.0
+                else:
+                    self.weight[y][x] = round(1 - self._cover(x, y, self.r - bw, bw), 2)
+
+    def _cover(self, x: int, y: int, rad: float, inset: int) -> float:
+        """How much of pixel (x, y) is inside the rounded rectangle set in by
+        inset with its corner rounded to rad (its centre at (r, r))."""
+        k, hit = self.SAMPLES, 0
+        for i in range(k):
+            for j in range(k):
+                px, py = x + (i + 0.5) / k, y + (j + 0.5) / k
+                if px < inset or py < inset:
+                    continue
+                if px < self.r and py < self.r and rad > 0:
+                    hit += (px - self.r) ** 2 + (py - self.r) ** 2 <= rad * rad
+                elif px < self.r and py < self.r:
+                    hit += rad >= 0 and (px >= inset and py >= inset)
+                else:
+                    hit += 1
+        return hit / (k * k)
+
+    def pixel(self, x: int, y: int) -> tuple[bool, float]:
+        """(drawn at all, how much of it is border)."""
+        if x < self.n and y < self.n:
+            return self.inside[y][x], self.weight[y][x]
+        return True, 1.0 if (x < self.bw or y < self.bw) else 0.0
+
+
+def _runs(values: list) -> list[tuple[int, int, object]]:
+    """[(start, end, value)] for each run of equal values in a row."""
+    out, start = [], 0
+    for i in range(1, len(values) + 1):
+        if i == len(values) or values[i] != values[start]:
+            out.append((start, i, values[start]))
+            start = i
+    return out
+
+
+def _corner(bar: _Bar, rnd: _Round, right: bool) -> tuple[int, str]:
     """A top corner: as wide as the rounding (at least the border), the bar's
-    height; the border follows the curve, outside it is see-through."""
+    height; the bar, its light line, and the border along the curve."""
     h, bw = bar.h, bar.bw
-    w = max(r, bw, 1)
-    ri = max(r - bw, 0)
-
-    def shape(x: float, top: float, rad: float) -> str:
-        if rad <= 0:
-            return f"M{x:g} {h}V{top:g}H{w}V{h}Z"
-        return f"M{x:g} {h}V{top + rad:g}A{rad:g} {rad:g} 0 0 1 {x + rad:g} {top:g}H{w}V{h}Z"
-
-    body = f'<clipPath id="in"><path d="{shape(bw, bw, ri)}"/></clipPath>'
-    if bw:
-        body += f'<path d="{shape(0, 0, r)}" fill="{bar.border}"/>'
-    # the bar inside the border, clipped to the inner curve
-    inner = (f'<rect x="0" y="0" width="{w}" height="{h}" fill="{bar.fill}"/>'
-             + (f'<rect x="0" y="{bw}" width="{w}" height="1" fill="#FFFFFF" fill-opacity="{bar.hl:g}"/>'
-                if bar.hl > 0 else ""))
-    body += f'<g clip-path="url(#in)">{inner}</g>'
+    w = max(rnd.r, bw, 1)
+    body = []
+    for y in range(h):
+        px = [rnd.pixel(x, y) for x in range(w)]
+        for x0, x1, inside in _runs([p[0] for p in px]):
+            if inside:
+                body.append(f'<rect x="{x0}" y="{y}" width="{x1 - x0}" height="1" fill="{bar.fill}"/>')
+        if y == bw and bar.hl > 0:
+            for x0, x1, a in _runs([0.0 if not p[0] else round(bar.hl * (1 - p[1]), 3) for p in px]):
+                if a:
+                    body.append(f'<rect x="{x0}" y="{y}" width="{x1 - x0}" height="1" '
+                                f'fill="#FFFFFF" fill-opacity="{a:g}"/>')
+        for x0, x1, a in _runs([p[1] if p[0] else 0.0 for p in px]):
+            if a:
+                body.append(f'<rect x="{x0}" y="{y}" width="{x1 - x0}" height="1" fill="{bar.border}"'
+                            + (f' fill-opacity="{a:g}"' if a < 1 else "") + "/>")
+    body = "".join(body)
     if right:
         body = f'<g transform="translate({w} 0) scale(-1 1)">{body}</g>'
-    return w, _svg(w, h, bar.defs() + body)
+    return w, _svg(w, h, bar.defs() + f'<g shape-rendering="crispEdges">{body}</g>')
 
 
 def _nested(svg: str, x: float, y: float) -> str:
@@ -155,7 +239,58 @@ def _sized(svg: str, size: int) -> str:
     return f'{head} width="{size}" height="{size}">{rest}'
 
 
-def _buttons(t: dict[str, str], bars: dict[bool, _Bar]) -> dict[str, str]:
+# Window Borders' button side -> xfwm4's button_layout (xfwm4's own default is
+# O|SHMC; O menu, S shade, H hide,
+# M maximize, C close, | the title)
+XFWM_LAYOUTS = {"right": "O|SHMC", "left": "CHMS|O"}
+LETTERS = {"O": "menu", "T": "stick", "S": "shade", "H": "hide", "M": "maximize", "C": "close"}
+
+
+def button_layout(t: dict[str, str]) -> str:
+    return XFWM_LAYOUTS["left" if not t["wb.button_layout"].startswith(":") else "right"]
+
+
+def gap(t: dict[str, str]) -> int:
+    """Space between buttons: the style's own and Button spacing, as GTK has."""
+    style = t["wb.button_style"]
+    return tb.geometry(style, t).gap + tb.spacing(style, t)
+
+
+def _places(t: dict[str, str], g) -> dict[str, tuple[bool, int]]:
+    """xfwm4 button -> (on the right, frame pixels from that side to its outer edge)."""
+    bw, step = int(t["wb.border_width"]), g.w + gap(t)
+    left, right = button_layout(t).split("|")
+    out = {}
+    for i, ch in enumerate(left):
+        out[LETTERS[ch]] = (False, bw + g.edge + i * step)
+    for i, ch in enumerate(reversed(right)):
+        out[LETTERS[ch]] = (True, bw + g.edge + i * step)
+    return out
+
+
+def _cut(rnd: _Round, place: tuple[bool, int] | None, w: int, h: int, oy: int) -> str:
+    """A clip path leaving out the pixels of a button's picture that fall on
+    the window's border or outside its rounded corner: see-through there, so
+    the corner and the bar under the button show (xfwm4 shapes every button
+    by its picture). Maximized, the corners are hidden and the plain bar shows."""
+    if place is None:
+        return ""
+    right, u0 = place
+    holes = []
+    for j in range(h):
+        row = []
+        for i in range(w):
+            u = u0 + (w - 1 - i if right else i)
+            inside, weight = rnd.pixel(u, oy + j)
+            row.append(not inside or weight > 0)
+        holes += [f"M{x0} {j}h{x1 - x0}v1h{x0 - x1}Z" for x0, x1, v in _runs(row) if v]
+    if not holes:
+        return ""
+    return (f'<clipPath id="cut"><path clip-rule="evenodd" shape-rendering="crispEdges" '
+            f'd="M0 0H{w}V{h}H0Z{"".join(holes)}"/></clipPath>')
+
+
+def _buttons(t: dict[str, str], bars: dict[bool, _Bar], rnd: _Round) -> dict[str, str]:
     style = t["wb.button_style"]
     g = tb.geometry(style, t)
     fc = tb.faces(style, t)
@@ -163,8 +298,16 @@ def _buttons(t: dict[str, str], bars: dict[bool, _Bar]) -> dict[str, str]:
     h_bar = bars[True].h
     oy = (h_bar - g.h + 1) // 2           # where xfwm4 puts it: centred in the bar
     size = g.glyph or 16
+    places = _places(t, g)
+    order = [LETTERS[c] for c in button_layout(t).replace("|", "")]
+    xorder = [{"hide": "minimize"}.get(b, b) for b in order]
     files = {}
     for xb, (fn, toggled_fn) in BUTTONS.items():
+        place = places.get(xb)
+        cut = _cut(rnd, place, g.w, g.h, oy)
+        # gargantuan buttons fill the bar: the outer one's corner follows the window's
+        corner = ((("right" if place[0] else "left"), max(0, rnd.r - rnd.bw))
+                  if style == "gargantuan" and place and place[1] == rnd.bw + g.edge else (None, 0))
         for toggled in (False, True):
             f = toggled_fn if toggled else fn
             kind = tb._kind(f)
@@ -172,13 +315,21 @@ def _buttons(t: dict[str, str], bars: dict[bool, _Bar]) -> dict[str, str]:
                 bar = bars[focused]
                 face = fc[(kind, state)]
                 body = f'<g transform="translate(0 {-oy})">{bar.band(0, g.w)}</g>'
+                fx, fy = (g.w - g.fw) // 2, (g.h - g.fh) // 2
                 if face.shape != "none":
-                    body += _nested(tb.face_svg(face, g.fw, g.fh, (None, 0), shape),
-                                    (g.w - g.fw) / 2, (g.h - g.fh) / 2)
+                    joined = tb._joined(xorder, f) if style == "linked" else None
+                    if corner[0] or face.shape != "rect":
+                        body += _nested(tb.face_svg(face, g.fw, g.fh, corner, shape, joined), fx, fy)
+                    else:     # its highlight, shade, recess and drop shadow, as Muffin draws them
+                        svg, pad = tb.shadowed_face_svg(face, g.fw, g.fh, face.shadow3, shape, joined)
+                        body += _nested(svg, fx - pad, fy - pad)
                 if face.glyph is not None:
                     s = round(size * face.grow) if not tb._glyphs(t, style) else size
                     glyph = _sized(_glyph(t, style, f, face.glyph, s, face.grow), s)
-                    body += _nested(glyph, (g.w - s) / 2, (g.h - s) / 2)
+                    # on whole pixels: half a pixel blurs every straight line
+                    body += _nested(glyph, (g.w - s) // 2, (g.h - s) // 2)
+                if cut:
+                    body = f'{cut}<g clip-path="url(#cut)">{body}</g>'
                 name = f"{xb}-{'toggled-' if toggled else ''}{xs}"
                 files[name] = _svg(g.w, g.h, bar.defs() + body)
     return files
@@ -197,7 +348,7 @@ def themerc(t: dict[str, str]) -> str:
         "title_vertical_offset_active=0",
         "title_vertical_offset_inactive=0",
         f"button_offset={g.edge}",
-        f"button_spacing={g.gap}",
+        f"button_spacing={gap(t)}",
         "maximized_offset=0",
         "",
     ))
@@ -207,13 +358,14 @@ def files(t: dict[str, str]) -> dict[str, str]:
     """{picture name (no extension) or 'themerc': its text}."""
     bars = {True: _Bar(t, True), False: _Bar(t, False)}
     r, bw = int(t["wb.r"]), int(t["wb.border_width"])
+    rnd = _Round(r, bw)
     out = {"themerc": themerc(t)}
     for focused, state in ((True, "active"), (False, "inactive")):
         bar = bars[focused]
         for n in range(1, 6):
             out[f"title-{n}-{state}"] = _svg(TILE, bar.h, bar.defs() + bar.band(0, TILE))
         for right, name in ((False, "top-left"), (True, "top-right")):
-            _w, svg = _corner(bar, r, right)
+            _w, svg = _corner(bar, rnd, right)
             out[f"{name}-{state}"] = svg
         if bw:     # none at all for Border width 0: xfwm4 then draws no sides
             fill = f'fill="{bar.border}"'
@@ -222,7 +374,7 @@ def files(t: dict[str, str]) -> dict[str, str]:
             out[f"bottom-{state}"] = _svg(TILE, bw, f'<rect width="{TILE}" height="{bw}" {fill}/>')
             out[f"bottom-left-{state}"] = _svg(bw, bw, f'<rect width="{bw}" height="{bw}" {fill}/>')
             out[f"bottom-right-{state}"] = out[f"bottom-left-{state}"]
-    out.update(_buttons(t, bars))
+    out.update(_buttons(t, bars, rnd))
     return out
 
 

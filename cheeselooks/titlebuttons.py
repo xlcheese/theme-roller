@@ -539,7 +539,8 @@ def _shadow_layers(shadow: str) -> list[tuple[bool, float, float, float, float, 
 
 
 def shadowed_face_svg(face: Face, w: int, h: int, shadow: str,
-                      shape: tuple[str, float, float] = ("smooth", 0.4, 0.4)) -> tuple[str, int]:
+                      shape: tuple[str, float, float] = ("smooth", 0.4, 0.4),
+                      joined: str | None = None) -> tuple[str, int]:
     """The face with its box-shadow layers drawn in (recess, drop shadow, inner
     highlights), for Muffin, which draws a face only as a background image.
     Returns the SVG and the padding round the face it needs for the shadows."""
@@ -569,7 +570,7 @@ def shadowed_face_svg(face: Face, w: int, h: int, shadow: str,
         body.append(f'<rect {rect(pad + x - sp, pad + y - sp, w + 2 * sp, h + 2 * sp, r + sp)} '
                     f'fill="{cc}" fill-opacity="{a:g}"{blur_attr(b)}/>')
     body.append(f'<svg x="{pad}" y="{pad}" width="{w}" height="{h}">'
-                + face_svg(face, w, h, (None, 0), shape).split(">", 1)[1].rsplit("</svg>", 1)[0] + "</svg>")
+                + face_svg(face, w, h, (None, 0), shape, joined).split(">", 1)[1].rsplit("</svg>", 1)[0] + "</svg>")
     if inner:
         bw = 1 if face.border else 0
         parts.append(f'<clipPath id="in"><rect {rect(pad + bw, pad + bw, w - 2 * bw, h - 2 * bw, r - bw)}/></clipPath>')

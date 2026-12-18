@@ -992,10 +992,34 @@ class TokenTests(unittest.TestCase):
         t = tokens.build(data, style)
         f = xfwm.files(t)
         self.assertIn(f'width="{t["wb.r"]}"', f["top-left-active"])
-        self.assertRegex(f["top-left-active"], r"\dA\d")
+        self.assertNotIn('<rect x="0" y="0" ', f["top-left-active"])     # the top row starts inside the curve
         for k, v in f.items():
             if k != "themerc":
                 self.assertTrue(v.lstrip().startswith("<svg"), k)
+        # xfwm4 keeps only fully opaque pixels: the corner is whole pixels,
+        # and the border runs unbroken round the curve (xl_cheese)
+        rnd = xfwm._Round(14, 1)
+        for y in range(14):
+            row = [rnd.pixel(x, y) for x in range(14)]
+            first = next(x for x, (inside, _w) in enumerate(row) if inside)
+            self.assertEqual(row[first][1], 1.0)            # the outermost pixel is border
+        self.assertIn('shape-rendering="crispEdges"', f["top-left-active"])
+        # Button spacing: the style's gap and yours, as GTK has
+        data = themes.load("xl-Classic")
+        data["window_borders"]["button_spacing"] = 10
+        self.assertIn("button_spacing=10", xfwm.themerc(tokens.build(data, style)))
+        # gargantuan: the close button in the corner leaves the corner see-through,
+        # its glyph on whole pixels; drawn faces keep their highlight and shade
+        data = themes.load("xl-Pigeon")
+        style, _ = cli.style_or_stand_in(data)
+        f = xfwm.files(tokens.build(data, style))
+        self.assertIn('clipPath id="cut"', f["close-active"])
+        self.assertNotIn('clipPath id="cut"', f["maximize-active"])
+        self.assertIn('<svg x="11" y="7"', f["close-active"])
+        data = themes.load("xl-Gummy")
+        style, _ = cli.style_or_stand_in(data)
+        f = xfwm.files(tokens.build(data, style))
+        self.assertIn('fill-rule="evenodd"', f["hide-active"])          # an inset layer
 
     def test_built_in_themes_follow_their_colors(self):
         # title bars and focus rings come from each style, worked out from the
