@@ -41,6 +41,13 @@ OVERLAY_KEY = desktop.key("overlay_scrollbars", DESKTOP)
 # sees appear, links too, and kept them as broken duplicates of ours
 # (xl_cheese, Mint MATE 27 beta): there, switch to Mint-Y for a moment instead.
 USE_SWAP = DESKTOP == desktop.CINNAMON
+# How long a setting stays switched away. An app reads the setting when it
+# gets to it, not when it changed: one still busy when it's switched back
+# (reloading every icon, say) sees our name, unchanged, and keeps the old
+# colours (xl_cheese: Thunar on XFCE, Caja on MATE, now and then). Reproduced
+# with an app frozen for 0.7s: 0.3 missed, 1.0 caught it. Where the moment
+# away shows Mint-Y, a second of it; Cinnamon's hidden link shows our own.
+PAUSE = 0.3 if USE_SWAP else 1.0
 
 
 def available() -> bool:
@@ -359,10 +366,11 @@ def _remove_swap(swap) -> None:
 
 
 def apply(theme_name: str, button_layout: str | None = None, activate: bool = False,
-          pause: float = 0.3, theme_dir=None) -> list[str]:
+          pause: float | None = None, theme_dir=None) -> list[str]:
     """Reload (and optionally switch to) the theme. Returns what was done, for the log."""
     if not available():
         return ["gsettings not found: skipped reloading (not running on Cinnamon?)"]
+    pause = PAUSE if pause is None else pause
     log = []
     if button_layout is not None and LAYOUT_KEY is not None and get(*LAYOUT_KEY) != button_layout:
         if set_value(*LAYOUT_KEY, button_layout):

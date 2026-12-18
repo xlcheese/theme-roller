@@ -281,12 +281,13 @@ def enable(t: dict[str, str], icons: dict) -> list[str]:
     return log
 
 
-def _reload(pause: float = 0.3) -> bool:
+def _reload(pause: float | None = None) -> bool:
     """Already ours: apps keep the icons they loaded (Nemo showed the previous
     folder style until reopened). Switch to a link to the same theme under a
     hidden name and back, as Apply does for the GTK theme: apps reload, and
     nothing else shows meanwhile."""
     import time
+    pause = reload.PAUSE if pause is None else pause      # see reload.PAUSE
     swap = reload._make_swap(theme_dir(), THEME) if reload.USE_SWAP else None
     if swap is None:
         if reload.USE_SWAP:

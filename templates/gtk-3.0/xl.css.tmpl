@@ -83,10 +83,12 @@ button:disabled:checked, button:disabled:active {
    showed a faint box (GNOME Screenshot's Save and Copy; xl_cheese). Not a path
    bar's scroll arrows: Nemo keeps its ▶ at the end of the path, greyed out,
    when nothing is hidden, and it ends the row, so it keeps its face and border
-   as in Mint-Y (xl_cheese, 3 Dec 2026: flat, the row seemed to lose its end). */
-headerbar button:disabled:not(:checked):not(.suggested-action):not(.destructive-action):not(.slider-button),
-.primary-toolbar button:disabled:not(:checked):not(.suggested-action):not(.destructive-action):not(.slider-button),
-toolbar button:disabled:not(:checked):not(.slider-button) {
+   as in Mint-Y (xl_cheese, 3 Dec 2026: flat, the row seemed to lose its end).
+   Thunar's are .path-bar-button (its ▸ ended the row without a border,
+   xl_cheese, Mint 27 XFCE). */
+headerbar button:disabled:not(:checked):not(.suggested-action):not(.destructive-action):not(.slider-button):not(.path-bar-button),
+.primary-toolbar button:disabled:not(:checked):not(.suggested-action):not(.destructive-action):not(.slider-button):not(.path-bar-button),
+toolbar button:disabled:not(:checked):not(.slider-button):not(.path-bar-button) {
   border-color: {{w.toolbar_button.border}};
   background-color: transparent;
   background-image: none;
