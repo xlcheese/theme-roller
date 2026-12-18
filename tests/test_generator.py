@@ -1020,6 +1020,14 @@ class TokenTests(unittest.TestCase):
         style, _ = cli.style_or_stand_in(data)
         f = xfwm.files(tokens.build(data, style))
         self.assertIn('fill-rule="evenodd"', f["hide-active"])          # an inset layer
+        # Linked: each side of xfwm4's layout is one group (shade joins it),
+        # and a join has no right border, so the inner layers reach the edge
+        t = tokens.build(data | {"window_borders": data["window_borders"] | {"button_style": "linked"}}, style)
+        self.assertEqual(xfwm._joins(t), {"menu": "only", "shade": "first", "hide": "middle",
+                                          "maximize": "middle", "close": "last"})
+        face = titlebuttons.Face("rect", "#DDDDDD", "#CCCCCC", "#222222", 4)
+        svg, _pad = titlebuttons.shadowed_face_svg(face, 30, 24, "inset -2px 0 0 #000000", joined="first")
+        self.assertIn('width="29"', svg.split('<clipPath id="in">')[1])        # 30 - 2 borders + the open side
 
     def test_unfocused_title_gradient(self):
         # unfocused title bars keep their gradient, faded by Unfocused depth,

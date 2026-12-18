@@ -269,6 +269,17 @@ def _places(t: dict[str, str], g) -> dict[str, tuple[bool, int]]:
     return out
 
 
+def _joins(t: dict[str, str]) -> dict[str, str]:
+    """Linked: each side's buttons are one group (first / middle / last / only)."""
+    out = {}
+    for side in button_layout(t).split("|"):
+        names = [LETTERS[c] for c in side]
+        for i, b in enumerate(names):
+            out[b] = ("only" if len(names) == 1 else "first" if i == 0
+                      else "last" if i == len(names) - 1 else "middle")
+    return out
+
+
 def _cut(rnd: _Round, place: tuple[bool, int] | None, w: int, h: int, oy: int) -> str:
     """A clip path leaving out the pixels of a button's picture that fall on
     the window's border or outside its rounded corner: see-through there, so
@@ -300,8 +311,7 @@ def _buttons(t: dict[str, str], bars: dict[bool, _Bar], rnd: _Round) -> dict[str
     oy = (h_bar - g.h + 1) // 2           # where xfwm4 puts it: centred in the bar
     size = g.glyph or 16
     places = _places(t, g)
-    order = [LETTERS[c] for c in button_layout(t).replace("|", "")]
-    xorder = [{"hide": "minimize"}.get(b, b) for b in order]
+    joins = _joins(t)
     files = {}
     for xb, (fn, toggled_fn) in BUTTONS.items():
         place = places.get(xb)
@@ -318,7 +328,7 @@ def _buttons(t: dict[str, str], bars: dict[bool, _Bar], rnd: _Round) -> dict[str
                 body = f'<g transform="translate(0 {-oy})">{bar.band(0, g.w)}</g>'
                 fx, fy = (g.w - g.fw) // 2, (g.h - g.fh) // 2
                 if face.shape != "none":
-                    joined = tb._joined(xorder, f) if style == "linked" else None
+                    joined = joins.get(xb, "only") if style == "linked" else None
                     if corner[0] or face.shape != "rect":
                         body += _nested(tb.face_svg(face, g.fw, g.fh, corner, shape, joined), fx, fy)
                     else:     # its highlight, shade, recess and drop shadow, as Muffin draws them

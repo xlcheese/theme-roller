@@ -573,7 +573,10 @@ def shadowed_face_svg(face: Face, w: int, h: int, shadow: str,
                 + face_svg(face, w, h, (None, 0), shape, joined).split(">", 1)[1].rsplit("</svg>", 1)[0] + "</svg>")
     if inner:
         bw = 1 if face.border else 0
-        parts.append(f'<clipPath id="in"><rect {rect(pad + bw, pad + bw, w - 2 * bw, h - 2 * bw, r - bw)}/></clipPath>')
+        # a Linked button open to its right neighbour has no right border: its
+        # inner layers reach the edge, as the GTK group's do
+        open_right = bw if joined in ("first", "middle") else 0
+        parts.append(f'<clipPath id="in"><rect {rect(pad + bw, pad + bw, w - 2 * bw + open_right, h - 2 * bw, r - bw)}/></clipPath>')
         for _i, x, y, b, sp, c in inner:
             cc, a = _split_color(c)
             hole = (f"M{pad + bw + x + sp:g} {pad + bw + y + sp:g}h{w - 2 * bw - 2 * sp:g}"
