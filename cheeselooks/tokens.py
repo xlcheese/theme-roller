@@ -373,6 +373,8 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     t["menu.opacity"] = f"{p['menu_opacity'] / 100:g}"
     t["mate_panel.css"] += "\n" + matepanel.menu_css(t)
     t["xfce_panel.css"] += "\n" + matepanel.whisker_css(t)
+    t["mate_panel.css"] += "\n" + matepanel.popup_menus_css(t, matepanel.MATE)
+    t["xfce_panel.css"] += "\n" + matepanel.popup_menus_css(t, matepanel.XFCE)
     # notification popups: the style's kind of accent, your opacity
     t["notification.opacity"] = f"{p['notification_opacity'] / 100:g}"
     n = style.notification

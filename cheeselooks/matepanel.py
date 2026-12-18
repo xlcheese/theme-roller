@@ -239,6 +239,28 @@ def menu_css(t: dict[str, str]) -> str:
 """
 
 
+def popup_menus_css(t: dict[str, str], f: Flavor) -> str:
+    """The panel's popup menus at Menu roundness, as Cinnamon's applet menus."""
+    r = t["menu.r2"]
+    # GTK matches a menu's window as a child of the widget it's attached to, so
+    # a plugin's menu sits "in" the panel; MATE also gives an applet menu's own
+    # window the panel's classes (both: the first and second forms)
+    def both(part: str) -> str:
+        return ",\n".join(f"{bar}{part}, {bar} window{part}" for bar in f.bars)
+    menus = ",\n".join(f"{bar}.csd menu, {bar} .csd menu" for bar in f.bars)
+    return f"""/* the panel's popup menus (the clock, sound, the tray, an applet's or a
+   plugin's right-click menu) at Menu roundness, as Cinnamon's applet menus
+   (xl_cheese): they're GTK menus, which take Global's. A popup that isn't a
+   menu (XFCE's calendar) is a plain window, square whatever the theme. */
+{menus} {{
+  border-radius: {r}px; }}
+{both(".background.csd.popup")} {{
+  border-radius: {r}px; }}
+{",\n".join(f"{bar}.csd.popup decoration, {bar} window.csd.popup decoration" for bar in f.bars)} {{
+  border-radius: {r}px; }}
+"""
+
+
 def whisker_css(t: dict[str, str]) -> str:
     """XFCE's Whisker menu, from the menu tokens, as Cinnamon's main menu."""
     m = "#whiskermenu-window"

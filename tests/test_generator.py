@@ -3043,6 +3043,10 @@ class XfceTest(unittest.TestCase):
         self.assertLess(css.index(".xfce4-panel.panel button:hover"), css.index(".tasklist button:hover"))
         self.assertIn("#whiskermenu-window {", css)
         self.assertIn("border-radius: " + t["menu.r2"] + "px", css.split("#whiskermenu-window {")[1])
+        # the panel's popup menus take Menu roundness, as Cinnamon's applet menus
+        self.assertIn(".xfce4-panel.panel .csd menu", css)
+        self.assertIn("border-radius: " + t["menu.r2"] + "px", css.split(".xfce4-panel.panel .csd menu")[1])
+        self.assertIn(".mate-panel-menu-bar.csd menu", t["mate_panel.css"])
         # the edge is the inner frame's border, rounded with the window
         frame = css.split("#whiskermenu-window > frame > border {")[1].split("}")[0]
         self.assertIn("border-radius: " + t["menu.r2"] + "px", frame)
