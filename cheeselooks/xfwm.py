@@ -417,7 +417,11 @@ def themerc(t: dict[str, str]) -> str:
         "title_vertical_offset_inactive=0",
         f"button_offset={lay.offset}",
         f"button_spacing={lay.spacing}",
-        "maximized_offset=0",
+        # maximized, as Muffin and Marco: the buttons as far from the screen's
+        # edge as from a window's, and no border along the top (xfwm4 moves
+        # the title bar up by this much, past the screen's top)
+        f"maximized_offset={lay.offset}",
+        f"frame_border_top={lay.bw}",
         "",
     ))
 

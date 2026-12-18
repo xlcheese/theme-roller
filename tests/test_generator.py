@@ -1008,6 +1008,12 @@ class TokenTests(unittest.TestCase):
         data = themes.load("xl-Classic")
         data["window_borders"]["button_spacing"] = 10
         self.assertIn("button_spacing=10", xfwm.themerc(tokens.build(data, style)))
+        # maximized, as Muffin and Marco: no top border, buttons as far from the edge
+        data["window_borders"]["border_width"] = 3
+        rc = xfwm.themerc(tokens.build(data, style))
+        self.assertIn("frame_border_top=3", rc)
+        offset = rc.split("button_offset=")[1].split()[0]
+        self.assertIn(f"maximized_offset={offset}", rc)
         # gargantuan: the close button in the corner leaves the corner see-through,
         # its glyph on whole pixels; drawn faces keep their highlight and shade
         data = themes.load("xl-Pigeon")
