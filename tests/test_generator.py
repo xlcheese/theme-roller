@@ -2986,6 +2986,10 @@ class XfceTest(unittest.TestCase):
         self.assertLess(css.index(".xfce4-panel.panel button:hover"), css.index(".tasklist button:hover"))
         self.assertIn("#whiskermenu-window {", css)
         self.assertIn("border-radius: " + t["menu.r2"] + "px", css.split("#whiskermenu-window {")[1])
+        # the edge is the inner frame's border, rounded with the window
+        frame = css.split("#whiskermenu-window > frame > border {")[1].split("}")[0]
+        self.assertIn("border-radius: " + t["menu.r2"] + "px", frame)
+        self.assertIn(t["menu.border"], frame)
         self.assertIn("{{xfce_panel.css}}", (paths.templates_dir() / "gtk-3.0" / "xl.css.tmpl").read_text())
 
     def test_revert_brings_back_the_icon_theme(self):

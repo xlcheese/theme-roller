@@ -248,6 +248,11 @@ def whisker_css(t: dict[str, str]) -> str:
 {m} {{
   color: {t["menu.text"]};
   background-color: {t["menu.menu_bg"]};
+  border: none;
+  border-radius: {t["menu.r2"]}px; }}
+/* the edge: Whisker paints only the window's background, and its contents sit
+   in a frame whose border stayed square round a rounded menu (xl_cheese) */
+{m} > frame > border {{
   border: 1px solid {t["menu.border"]};
   border-radius: {t["menu.r2"]}px; }}
 {m} .launchers, {m} .launchers-pane, {m} scrolledwindow, {m} viewport,
