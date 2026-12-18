@@ -110,6 +110,14 @@ NOTIFICATION_KINDS = ("line", "flat", "bordered")
 NOTIFICATION_KEYS = ("kind", "color")
 # [title_bar]: the 1px light line along the top of header bars, as white at
 # this alpha (0 = none); highlight_dark on dark title bars (light title text)
+# color / text / border: the title bar's own colours, worked out from yours
+# (expressions such as "darker(accent, 0.1)"; a fixed #RRGGBB isn't allowed,
+# it wouldn't follow the color choosers). They're what Window Borders' colours
+# follow while on "Follow theme"; a colour you pick there wins. Left out: the
+# theme's header, text and strong border. text left out with color set: white
+# or the theme's text, whichever reads (pal.text_on). border can name
+# "title_bar" (the bar's colour, as worked out).
+TITLE_BAR_COLORS = ("color", "text", "border")
 TITLE_BAR_KEYS = {"highlight": 0.15, "highlight_dark": 0.08,
                   # the title bar's own gradient shape (smooth unless set; the
                   # style's gradient_shape doesn't apply to title bars)
@@ -248,7 +256,10 @@ def _is_color_ref(value: Any, palette_names: set[str]) -> bool:
     if "(" in value:
         from . import render
         try:
-            result = render.evaluate(value, pal.derive("#FA8562", "#F5F5F5", "#303030"))
+            sample = pal.derive("#FA8562", "#F5F5F5", "#303030")
+            # names a section adds to the palette (title_bar.border: "title_bar")
+            sample.update({n: "#808080" for n in palette_names if n not in sample})
+            result = render.evaluate(value, sample)
         except Exception:
             return False
         return pal.is_hex(result)
@@ -358,9 +369,17 @@ def check(data: dict[str, Any]) -> tuple[list[str], list[str]]:
         errors.append("'title_bar' must be a table")
     else:
         for k, v in title_bar.items():
-            if k not in TITLE_BAR_KEYS:
+            if k not in TITLE_BAR_KEYS and k not in TITLE_BAR_COLORS:
                 warnings.append(f"title_bar.{k} is not a known title bar setting and is ignored "
-                                f"(known: {', '.join(TITLE_BAR_KEYS)})")
+                                f"(known: {', '.join((*TITLE_BAR_COLORS, *TITLE_BAR_KEYS))})")
+            elif k in TITLE_BAR_COLORS:
+                ok = isinstance(v, str) and not v.strip().startswith("#") and \
+                    _is_color_ref(v, names | ({"title_bar"} if k == "border" else set())) and \
+                    v not in ("none", "transparent")
+                if not ok:
+                    errors.append(f"title_bar.{k} must be worked out from your colors, e.g. "
+                                  f"\"darker(accent, 0.1)\" or \"accent\", not a fixed color (got {v!r}): "
+                                  f"a fixed one wouldn't follow the color choosers")
             elif k == "gradient_shape":
                 if v not in pal.GRADIENT_SHAPES:
                     errors.append(f"title_bar.gradient_shape must be one of {', '.join(pal.GRADIENT_SHAPES)}")

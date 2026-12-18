@@ -71,6 +71,10 @@ menubar_item   = { hover_color = "accent", hover_fg = "accent_fg" }
 panel_button   = { edge = "raised", hover_edge = "raised_hover", color = "darker(button, 0.06)", hover_color = "button_hover", selected_color = "button", selected_border = "border_hover", active_marker = "line" }
 
 [title_bar]
+# the bar and the window's edge follow the accent (the accent a little deeper);
+# the title text is white or your text, whichever reads on it
+color  = "darker(saturate(accent, 0.2), 0.11)"
+border = "title_bar"
 highlight      = 0.15   # light title bars (the default)
 highlight_dark = 0.25   # dark title bars, i.e. light title text
 

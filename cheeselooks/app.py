@@ -1788,6 +1788,17 @@ frame.xl-prev-window > border {{ border: {t['wb.border_width']}px solid {t['wb.b
 
     def _effective_color(self, path: tuple[str, ...], theme: dict[str, str]) -> str:
         name = path[-1]
+        if path[0] == "window_borders" and name in ("title_bar", "title_text", "border"):
+            # what the style works out from your colors (xl-Classic: the accent)
+            g = self.data["global"]
+            try:
+                style, _missing = self._style(self.data)
+                styled = tokens._derive(style, g["accent"], g["bg"], g["text"], 1.0)
+                follow = tokens.title_colors({**self.data["window_borders"], "separate_colors": False},
+                                             style, styled)
+                return follow[("title_bar", "title_text", "border").index(name)]
+            except (styles.StyleError, KeyError, ValueError):
+                pass
         if name == "title_bar":
             return theme["header"]
         if name == "bg":

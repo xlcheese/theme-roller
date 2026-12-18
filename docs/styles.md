@@ -211,6 +211,9 @@ kind  = "line"      # "line" (an accent line on top), "flat" or "bordered"
 color = "accent"
 
 [title_bar]
+color  = "darker(saturate(accent, 0.2), 0.11)"   # the title bar (xl-Classic's follows the accent)
+text   = "white"           # its text; left out: white or your text, whichever reads
+border = "title_bar"       # the window's edge; "title_bar" is the bar's color
 highlight      = 0.15      # the light line along the top of header bars (0 = none)
 highlight_dark = 0.08      # the same on dark title bars
 gradient_shape = "smooth"  # smooth, split, glass or inverted, with their settings
@@ -226,6 +229,8 @@ close_hover   = "accent"   # every button style: "accent", "hover" (as the other
 ```
 
 The style's own `gradient_shape` doesn't apply to title bars: they're smooth unless `[title_bar]` says otherwise.
+
+`color`, `text` and `border` are what the Window Borders tab's colors follow while they're on **Follow theme**: a theme that uses the style gets a title bar that changes with its accent, and a color picked on that tab still wins. They're worked out from your colors, so a fixed `#RRGGBB` isn't allowed there. Left out, the title bar is the toolbar color, with your text and the window border.
 
 ## Tips
 

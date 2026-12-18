@@ -930,6 +930,29 @@ class TokenTests(unittest.TestCase):
         self.assertEqual(tokens.nearest_adw_accent("#3584E4"), "blue")
         self.assertEqual(tokens.nearest_adw_accent("#808080"), "slate")
 
+    def test_title_bar_follows_the_style(self):
+        # xl-Classic's blue title bar comes from the accent (xl_cheese): the
+        # theme leaves it on Follow theme, the style works it out
+        for name in ("xl-Classic", "xl-Classic Dark"):
+            data = themes.load(name)
+            self.assertIsNone(data["window_borders"]["title_bar"])
+            style, _ = cli.style_or_stand_in(data)
+            t = tokens.build(data, style)
+            self.assertLess(palette.contrast(t["wb.title"], "#5178B2"), 1.05)   # as it was fixed
+            self.assertEqual((t["wb.text"], t["wb.border"]), ("#FFFFFF", t["wb.title"]))
+            data["global"]["accent"] = "#E8D44D"                       # a yellow accent: a yellow bar,
+            t = tokens.build(data, style)
+            self.assertNotEqual(t["wb.text"], "#FFFFFF")                # dark text that reads on it
+            self.assertGreater(palette.contrast(t["wb.title"], t["wb.text"]), 4.5)
+            data["window_borders"].update(separate_colors=True, title_bar="#336633")
+            self.assertEqual(tokens.build(data, style)["wb.title"], "#336633")      # yours wins
+        # fixed colours aren't allowed: they wouldn't follow the color choosers
+        errors, _ = styles.check({"name": "x", "title_bar": {"color": "#123456"}})
+        self.assertTrue(any("title_bar.color" in e for e in errors))
+        errors, _ = styles.check({"name": "x", "title_bar": {"color": "accent",
+                                                             "border": "darker(title_bar, 0.1)"}})
+        self.assertEqual(errors, [])
+
 
 class RenderAndInstallTests(unittest.TestCase):
     def test_unknown_token_is_an_error(self):

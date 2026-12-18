@@ -385,10 +385,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
 
     # --- Window borders
     wb = settings["window_borders"]
-    sep = wb["separate_colors"]
-    title = (wb["title_bar"] if sep and wb["title_bar"] else theme["header"])
-    title_text = (wb["title_text"] if sep and wb["title_text"] else theme["text"])
-    border = (wb["border"] if sep and wb["border"] else theme["border_strong"])
+    title, title_text, border = title_colors(wb, style, theme)
     top, bottom = pal.title_gradient(title, wb["title_gradient"] / 100)
     unfocused = title  # unfocused: same color, gradient removed, so it matches menubar/toolbar
     _add_colors(t, "wb.", {
@@ -423,7 +420,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     # Title buttons and headerbar buttons sit on the title bar. With the title
     # bar's own colours, their faces come from a palette built on those (wbp.*),
     # so a hover face isn't light on a dark title bar; otherwise wbp = the theme.
-    if sep and (title != theme["header"] or title_text != theme["text"]):
+    if title != theme["header"] or title_text != theme["text"]:
         wb_pal = _derive(face_style, g["accent"], title, title_text, hover)
     else:
         wb_pal = theme
@@ -831,6 +828,32 @@ def _invert_menu_hovers(t: dict[str, str], panel: dict, item_h: int) -> str:
             ".menu-category-button-selected, .menu-category-button-selected:hover,\n"
             ".appmenu-category-button-selected, .appmenu-category-button-selected:hover "
             f"{{ border-bottom-color: {lines['category']}; }}")
+
+
+def title_colors(wb: dict, style: sty.Style, theme: dict[str, str]) -> tuple[str, str, str]:
+    """The title bar, its text and the window border: yours from Window
+    Borders, else what the style works out from your colors ([title_bar]
+    color / text / border: xl-Classic's bar follows the accent), else the
+    theme's header, text and strong border. A colour on "Follow theme"
+    follows the style, so a theme needn't fix one (xl_cheese)."""
+    sep = wb["separate_colors"]
+    tb = style.title_bar
+
+    def own(key: str) -> str | None:
+        return wb[key] if sep and wb[key] else None
+
+    title = own("title_bar") or (sty._resolve_color(tb["color"], theme) if tb.get("color") else theme["header"])
+    if own("title_text"):
+        text = own("title_text")
+    elif tb.get("text"):
+        text = sty._resolve_color(tb["text"], theme)
+    elif tb.get("color") and not own("title_bar"):
+        text = pal.text_on(title, theme["text"], theme["accent_fg"])   # the style's bar: text that reads
+    else:
+        text = theme["text"]
+    border = own("border") or (sty._resolve_color(tb["border"], {**theme, "title_bar": title})
+                               if tb.get("border") else theme["border_strong"])
+    return title, text, border
 
 
 def _title_gradient(t: dict[str, str], style: sty.Style) -> None:
