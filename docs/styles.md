@@ -215,6 +215,8 @@ color = "accent"
 color  = "darker(saturate(accent, 0.2), 0.11)"   # the title bar (xl-Classic's follows the accent)
 text   = "white"           # its text; left out: white or your text, whichever reads
 border = "title_bar"       # the window's edge; "title_bar" is the bar's color
+bottom_line = "darker(title_bar, 0.25)"   # a line where the bar meets the menu bar or toolbar;
+                           # left out: none (the bar blends into it). Good with glass
 highlight      = 0.15      # the light line along the top of header bars (0 = none)
 highlight_dark = 0.08      # the same on dark title bars
 gradient_shape = "smooth"  # smooth, split, glass or inverted, with their settings

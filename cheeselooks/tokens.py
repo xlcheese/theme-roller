@@ -422,6 +422,15 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
         "border": border, "unfocused": unfocused,
         "unfocused_text": pal.mix(title_text, unfocused, 0.4),
     })
+    # [title_bar] bottom_line: a line where the title bar meets the menu bar or
+    # toolbar (xl_cheese: a glass bar needs one); unfocused, faded toward the
+    # bar as its gradient is. "" = none
+    line = style.title_bar.get("bottom_line")
+    if line:
+        line = sty._resolve_color(line, {**theme, "title_bar": title})
+        t["wb.bottom_line"], t["wb.bottom_line_unfocused"] = line, pal.mix(unfocused, line, unfocused_depth_)
+    else:
+        t["wb.bottom_line"] = t["wb.bottom_line_unfocused"] = ""
     height = wb["title_bar_height"]
     btn_h = min(ctl, height - 10)
     t["wb.height"] = str(height)
@@ -459,6 +468,9 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     # the line under header bars: the style's dividers when it sets them (on
     # the title bar's own colors), else the window border color as before
     t["wb.line"] = (sty._resolve_color(style.dividers, wb_pal) if style.dividers else t["wb.border"])
+    t["wb.line_unfocused"] = t["wb.line"]
+    if t["wb.bottom_line"]:          # the style's bottom line, on header bars too
+        t["wb.line"], t["wb.line_unfocused"] = t["wb.bottom_line"], t["wb.bottom_line_unfocused"]
     for state in ("", "hover_", "pressed_"):
         _linked_ltr(t, "wbp.w.", state)
     # The suggested button on a header bar: its border and edge layers. When the
@@ -485,6 +497,9 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
         parts = [f"inset 0 {bw}px {colour}", f"inset {bw}px 0 {colour}", f"inset -{bw}px 0 {colour}"] if bw else []
         if hl > 0:
             parts.append(f"inset 0 {bw + 1}px {pal.rgba('#FFFFFF', hl)}")
+        line = t["wb.bottom_line" if name == "focused" else "wb.bottom_line_unfocused"]
+        if line:
+            parts.append(f"inset 0 -1px {line}")
         t[f"wb.ssd_title_{name}"] = ", ".join(parts) or "none"
     _title_button_colors(t, style, theme, amount)
     # the style's face shape, for title buttons drawn outside the CSS (SVG faces)
@@ -959,6 +974,9 @@ def _title_gradient(t: dict[str, str], style: sty.Style) -> None:
             t["wb.title_grad"], t["wb.title_stops"] = css, stops
         else:
             t["wb.unfocused_grad"], t["wb.unfocused_stops"] = css, stops
+        line = t.get("wb.bottom_line" if key == "focused" else "wb.bottom_line_unfocused")
+        if line:          # Marco: the bottom line over the bar's last row
+            ops += f'\n\t<rectangle color="{line}" x="0" y="height-1" width="width" height="1" filled="true"/>'
         t[f"wb.ops.titlebar_{key}"] = ops
 
 

@@ -1106,6 +1106,32 @@ class TokenTests(unittest.TestCase):
             hover = tokens._flat(t["menu.main_hover"], t["menu.menu_bg"])
             self.assertGreaterEqual(palette.contrast(hover, t["menu.main_hover_fg"]), 7, name)
 
+    def test_title_bar_bottom_line(self):
+        # [title_bar] bottom_line: where a glass title bar meets the menu bar
+        # (xl_cheese); drawn by Marco, Muffin, xfwm4 and on header bars
+        from cheeselooks import xfwm
+        errors, warns = styles.check({"name": "N", "title_bar": {"bottom_line": "darker(title_bar, 0.25)"}})
+        self.assertEqual((errors, warns), ([], []))
+        self.assertTrue(styles.check({"name": "N", "title_bar": {"bottom_line": "#000000"}})[0])
+        data = themes.load("xl-Gummy")
+        style, _ = cli.style_or_stand_in(data)
+        plain = tokens.build(data, style)
+        self.assertEqual(plain["wb.bottom_line"], "")
+        self.assertNotIn('y="height-1"', plain["wb.ops.titlebar_focused"])
+        style.title_bar["bottom_line"] = "darker(title_bar, 0.25)"
+        t = tokens.build(data, style)
+        line = palette.darker(t["wb.title"], 0.25)
+        self.assertEqual(t["wb.bottom_line"], line)
+        self.assertEqual(t["wb.line"], line)                                  # header bars
+        self.assertIn(f'<rectangle color="{line}" x="0" y="height-1"', t["wb.ops.titlebar_focused"])   # Marco
+        self.assertIn(f"inset 0 -1px {line}", t["wb.ssd_title_focused"])                               # Muffin
+        unf = t["wb.bottom_line_unfocused"]
+        self.assertNotEqual(unf, line)                                         # faded when unfocused
+        self.assertIn(f"inset 0 -1px {unf}", t["wb.ssd_title_unfocused"])
+        h = int(t["wb.height"])
+        self.assertIn(f'y="{h - 1}" width="10" height="1" fill="{line}"', xfwm._Bar(t, True).band(0, 10))    # xfwm4
+        self.assertEqual(t["wb.line_unfocused"], unf)                           # header bars, backdrop
+
     def test_marco_window_borders(self):
         # MATE's Marco (xl_cheese): the corner's border on Marco's own 1-bit
         # mask, the faces' recess and drop shadow, and Button spacing

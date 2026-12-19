@@ -60,6 +60,7 @@ class _Bar:
         self.h, self.bw = int(t["wb.height"]), int(t["wb.border_width"])
         self.border = t["wb.border"] if focused else t["wb.border_unfocused"]
         self.hl = float(t.get("wb.highlight_alpha", "0"))
+        self.line = t.get("wb.bottom_line" if focused else "wb.bottom_line_unfocused", "")
         # unfocused: the same gradient faded by Unfocused depth, ending on the same colour
         stops = _stops(t, "wb.title_stops" if focused else "wb.unfocused_stops")
         if len({c for _o, c in stops}) > 1:
@@ -83,6 +84,8 @@ class _Bar:
                     f'fill="#FFFFFF" fill-opacity="{self.hl:g}"/>')
         if self.bw:
             out += f'<rect x="{x0:g}" y="0" width="{w:g}" height="{self.bw}" fill="{self.border}"/>'
+        if self.line:      # [title_bar] bottom_line
+            out += f'<rect x="{x0:g}" y="{self.h - 1}" width="{w:g}" height="1" fill="{self.line}"/>'
         return out
 
 
@@ -182,7 +185,8 @@ def _corner(bar: _Bar, rnd: _Round, right: bool) -> tuple[int, str]:
         px = [rnd.pixel(x, y) for x in range(w)]
         for x0, x1, inside in _runs([p[0] for p in px]):
             if inside:
-                body.append(f'<rect x="{x0}" y="{y}" width="{x1 - x0}" height="1" fill="{bar.fill}"/>')
+                fill = bar.line if (bar.line and y == h - 1) else bar.fill
+                body.append(f'<rect x="{x0}" y="{y}" width="{x1 - x0}" height="1" fill="{fill}"/>')
         if y == bw and bar.hl > 0:
             for x0, x1, a in _runs([0.0 if not p[0] else round(bar.hl * (1 - p[1]), 3) for p in px]):
                 if a:

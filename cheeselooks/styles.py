@@ -117,7 +117,11 @@ NOTIFICATION_KEYS = ("kind", "color")
 # theme's header, text and strong border. text left out with color set: white
 # or the theme's text, whichever reads (pal.text_on). border can name
 # "title_bar" (the bar's colour, as worked out).
-TITLE_BAR_COLORS = ("color", "text", "border")
+# bottom_line: a 1px line along the title bar's bottom, where it meets the
+# menu bar or toolbar (left out: none on window managers' title bars, which
+# blend into what's under them; header bars keep their dividers line). Can
+# name "title_bar". Unfocused, faded toward the bar by Unfocused depth.
+TITLE_BAR_COLORS = ("color", "text", "border", "bottom_line")
 TITLE_BAR_KEYS = {"highlight": 0.15, "highlight_dark": 0.08,
                   # the title bar's own gradient shape (smooth unless set; the
                   # style's gradient_shape doesn't apply to title bars)
@@ -379,7 +383,7 @@ def check(data: dict[str, Any]) -> tuple[list[str], list[str]]:
                                 f"(known: {', '.join((*TITLE_BAR_COLORS, *TITLE_BAR_KEYS))})")
             elif k in TITLE_BAR_COLORS:
                 ok = isinstance(v, str) and not v.strip().startswith("#") and \
-                    _is_color_ref(v, names | ({"title_bar"} if k == "border" else set())) and \
+                    _is_color_ref(v, names | ({"title_bar"} if k in ("border", "bottom_line") else set())) and \
                     v not in ("none", "transparent")
                 if not ok:
                     errors.append(f"title_bar.{k} must be worked out from your colors, e.g. "

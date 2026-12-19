@@ -240,6 +240,9 @@ headerbar, .titlebar:not(headerbar) {
    bar (a more specific rule than the one above) */
 .csd headerbar, .csd .titlebar:not(headerbar) {
   border-color: {{wb.line}}; }
+headerbar:backdrop, .titlebar:not(headerbar):backdrop,
+.csd headerbar:backdrop, .csd .titlebar:not(headerbar):backdrop {
+  border-color: {{wb.line_unfocused}}; }
 headerbar:backdrop, .titlebar:not(headerbar):backdrop {
   color: {{wb.unfocused_text}};
   background-color: {{wb.unfocused}};
