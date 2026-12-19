@@ -597,7 +597,7 @@ xl-cheeselooks/
 | 9 | Panel label weight | **Yes**, v1 (Bold / Regular) |
 | 10 | Unfocused-window dimming slider | Skipped for now |
 | 11 | Built-in panels and menus follow Global | **No** (19 Dec 2026): every built-in style sets `panel_roundness`, `panel_gradient`, `menu_roundness` and `menu_item_roundness`, so Global's sliders never move the panel or its menus (main menu, applet and tray menus); a user's style that leaves them out still follows Global |
-| 12 | Main menu hover and Menu opacity | The hover's step from the menu colour grows below 99% opacity, to 2.8× at 30% (`tokens.menu_hover_boost`; a see-through hover's alpha grows instead): the desktop showing through washed it out (xl_cheese) |
+| 12 | Main menu hover and Menu opacity | The hover's step from the menu colour grows below 99% opacity, to 2.8× at 30% (`tokens.menu_hover_boost`; a see-through hover's alpha grows instead): the desktop showing through washed it out (xl_cheese). It stops where its text would fall below 7:1 contrast on it (`tokens._boost_hover`, `HOVER_TEXT_CONTRAST`; a hover already below that doesn't grow): at full strength the hover went dark under its text (xl_cheese) |
 
 **Settled:** the tab is named **Details**. No open questions remain.
 

@@ -1096,6 +1096,15 @@ class TokenTests(unittest.TestCase):
         self.assertGreater(palette.contrast(bg, t40["menu.main_hover"]),
                            palette.contrast(bg, t100["menu.main_hover"]) + 0.2)
         self.assertEqual(tokens._stretch("rgba(0, 0, 1, 0.15)", "#FFFFFF", 2), "rgba(0, 0, 1, 0.3)")
+        # but never so far that the hover crowds its text (xl_cheese: at 30%
+        # Minted's went dark under its text)
+        for name in ("Minted", "xl-Classic Dark", "xl-Cakewalk Dark"):
+            data = themes.load(name)
+            style, _ = cli.style_or_stand_in(data)
+            data["panel"]["menu_opacity"] = 30
+            t = tokens.build(data, style)
+            hover = tokens._flat(t["menu.main_hover"], t["menu.menu_bg"])
+            self.assertGreaterEqual(palette.contrast(hover, t["menu.main_hover_fg"]), 7, name)
 
     def test_whisker_app_list_on_the_view_colour(self):
         # Xfce's Whisker menu: the app list on the view colour, as Mint-Y's,

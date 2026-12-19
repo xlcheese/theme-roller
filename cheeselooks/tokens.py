@@ -327,12 +327,6 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
         mh, fav_h = mcolors["menu_hover"], mcolors["fav_hover"]
     if style.panel.get("menu_fav_hover"):
         fav_h = sty._resolve_color(style.panel["menu_fav_hover"], mcolors)
-    # a see-through menu shows the desktop through it, washing out a hover that
-    # is a small step from the menu's colour: below 99% Menu opacity the step
-    # grows, to 2.8 times at the lowest (30%) (xl_cheese)
-    boost = menu_hover_boost(p["menu_opacity"])
-    mh = _stretch(mh, mcolors["menu_bg"], boost)
-    fav_h = _stretch(fav_h, mcolors["fav_bg"], boost)
     if style.panel.get("menu_hover_fg"):
         mh_fg = sty._resolve_color(style.panel["menu_hover_fg"], mcolors)
     elif style.panel.get("menu_hover"):
@@ -340,6 +334,13 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
                  pal.text_on(mh, mcolors["text"], mcolors["accent_fg"]))
     else:
         mh_fg = mcolors["text"]
+    # a see-through menu shows the desktop through it, washing out a hover that
+    # is a small step from the menu's colour: below 99% Menu opacity the step
+    # grows, to 2.8 times at the lowest (30%) (xl_cheese), but never so far
+    # that the hover crowds its text (xl_cheese: at 30% it went dark under it)
+    boost = menu_hover_boost(p["menu_opacity"])
+    mh = _boost_hover(mh, mcolors["menu_bg"], mh_fg, boost)
+    fav_h = _boost_hover(fav_h, mcolors["fav_bg"], mh_fg, boost)
     t["menu.main_hover"], t["menu.main_hover_fg"], t["menu.fav_main_hover"] = mh, mh_fg, fav_h
     t["menu.main_hover_top"], t["menu.main_hover_bottom"] = pal.gradient(mh, m_grad / 100)
     # Cinnamon 6.4's sidebar (favorites with names, places, system buttons) has
@@ -628,6 +629,32 @@ def menu_hover_boost(opacity: int) -> float:
     """How much farther the main menu's hover steps from the menu's colour at
     this Menu opacity (%): 1 from 99% up, growing evenly to 2.8 at 30%."""
     return 1 + 1.8 * max(0.0, 0.99 - opacity / 100) / 0.69
+
+
+HOVER_TEXT_CONTRAST = 7.0     # a boosted hover keeps its text at least this readable (WCAG AAA)
+
+
+def _boost_hover(color: str, bg: str, fg: str, boost: float) -> str:
+    """The hover stretched up to `boost` times from `bg`, as far as its text
+    stays readable on it: HOVER_TEXT_CONTRAST, or the unboosted hover's
+    contrast if that was already lower."""
+    floor = min(HOVER_TEXT_CONTRAST, pal.contrast(_flat(color, bg), fg))
+    k = boost
+    while k > 1:
+        out = _stretch(color, bg, k)
+        if pal.contrast(_flat(out, bg), fg) >= floor:
+            return out
+        k = max(1.0, k - 0.05)
+    return color
+
+
+def _flat(color: str, bg: str) -> str:
+    """color as it shows on bg (an rgba colour blended over it)."""
+    m = re.match(r"rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)", color)
+    if not m:
+        return color
+    a, under = float(m.group(4)), pal.to_rgb(bg)
+    return pal.from_rgb(*(int(m.group(i + 1)) * a + under[i] * (1 - a) for i in range(3)))
 
 
 def _stretch(color: str, frm: str, k: float) -> str:
