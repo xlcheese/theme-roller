@@ -295,9 +295,15 @@ def whisker_css(t: dict[str, str]) -> str:
 {m} > frame > border {{
   border: 1px solid {t["menu.border"]};
   border-radius: {t["menu.r2"]}px; }}
-{m} .launchers, {m} .launchers-pane, {m} scrolledwindow, {m} viewport,
+{m} .launchers, {m} scrolledwindow, {m} viewport,
 {m} treeview.view, {m} iconview {{
   background-color: transparent; }}
+/* the app list: on the view colour, as Mint-Y's (lighter than the menu on
+   light themes), so its hover reads better than on the menu's own colour
+   (xl_cheese); the categories stay on the menu's. Whisker makes only the
+   window's background see-through, so the list takes Menu opacity itself */
+{m} .launchers-pane {{
+  background-color: rgba({t["menu.base_rgb"]}, {t["menu.opacity"]}); }}
 {m} entry {{
   border-radius: {t["menu.r"]}px; }}
 {m} .category-button, {m} .command-button {{

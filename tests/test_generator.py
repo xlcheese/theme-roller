@@ -1097,6 +1097,16 @@ class TokenTests(unittest.TestCase):
                            palette.contrast(bg, t100["menu.main_hover"]) + 0.2)
         self.assertEqual(tokens._stretch("rgba(0, 0, 1, 0.15)", "#FFFFFF", 2), "rgba(0, 0, 1, 0.3)")
 
+    def test_whisker_app_list_on_the_view_colour(self):
+        # Xfce's Whisker menu: the app list on the view colour, as Mint-Y's,
+        # at Menu opacity; the categories keep the menu's (xl_cheese)
+        data = themes.load("Minted")
+        style, _ = cli.style_or_stand_in(data)
+        t = tokens.build(data, style)
+        css = t["xfce_panel.css"]
+        self.assertIn(f".launchers-pane {{\n  background-color: rgba({t['menu.base_rgb']}, 0.94); }}", css)
+        self.assertNotIn(".launchers-pane, ", css)
+
     def test_follow_theme_border_uses_your_title_bar(self):
         # xl-Classic's border follows the title bar: one you pick takes the
         # border with it, and the Window Borders swatch says so (xl_cheese)
