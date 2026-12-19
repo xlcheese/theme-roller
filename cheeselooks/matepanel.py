@@ -56,8 +56,9 @@ def _stops(top: str, bottom: str, shape: str, style, panel: dict, alpha: float =
 class Flavor:
     """Where one desktop's GTK panel keeps its parts."""
 
-    def __init__(self, bars, task, other, intro, extra=""):
+    def __init__(self, bars, task, other, intro, extra="", one_row=False):
         self.bars = bars        # the panel's own classes
+        self.one_row = one_row  # the window list lays out rows by its buttons' height
         self.task = task        # a window list button
         self.other = other      # launchers, the menu button, applets
         self.intro = intro      # the comment over the rules
@@ -77,7 +78,7 @@ MATE = Flavor(
    alone is the bar, once. */
 #PanelPlug {
   background-color: transparent; }
-""")
+""", one_row=True)
 
 # xfce4-panel (4.18, 4.20): the panel window has .xfce4-panel.panel (and GTK's
 # .background); the window buttons are toggle buttons in the .tasklist plugin;
@@ -148,6 +149,11 @@ def _panel_css(t: dict[str, str], style, f: Flavor) -> str:
     def face(state: str) -> str:
         return _stops(t[f"{w}{state}_top"], t[f"{w}{state}_bottom"], button_shape, style, panel)
 
+    # MATE's window list (libwnck) stacks as many rows as the panel's height
+    # holds its buttons' minimum height (tasklist.c: n_rows = height /
+    # max_height), so a taller panel made two rows (xl_cheese); buttons over
+    # half its height keep one. XFCE's has its own Number of rows setting
+    one_row = f"\n  min-height: {int(t['panel.height']) // 2 + 1}px;" if f.one_row else ""
     return f"""/* {f.intro} */
 {", ".join(f.bars)} {{
   color: {t["panel.text"]};
@@ -195,7 +201,7 @@ def _panel_css(t: dict[str, str], style, f: Flavor) -> str:
 {sel(task)} {{
   color: {t[w + "color_fg"]};
   font-weight: {t["panel.label_weight"]};
-  padding: 0 {pad}px;
+  padding: 0 {pad}px;{one_row}
   border-style: solid;
   border-color: transparent;
   border-width: 0 {right}px 0 {left}px;
@@ -229,13 +235,78 @@ def _panel_css(t: dict[str, str], style, f: Flavor) -> str:
 
 def menu_css(t: dict[str, str]) -> str:
     """Mint's menu on MATE, from the menu tokens (built after the panel's)."""
+    m = "#mintmenu"
+    b = "menu.w.button."
     return f"""/* Mint's menu on MATE (mintmenu): its window is named mintmenu, its
-   entries are plain buttons; Menu-item roundness as on Cinnamon's menu. The
-   menu's own roundness and opacity can't come from a theme there: mintmenu's
-   window has no see-through (RGBA) visual, so corners and opacity would
-   paint solid. */
-#mintmenu button {{
-  border-radius: {t["menu.item_r"]}px; }}
+   entries are flat buttons (the selected category a raised one), so its
+   hovers look like buttons, as stock MATE's: here in the panel's colours,
+   as Cinnamon's and Whisker's menus take them (xl_cheese: it kept Global's).
+   Its roundness and opacity can't come from a theme: mintmenu's window has
+   no see-through (RGBA) visual, so corners and opacity would paint solid. */
+{m} {{
+  color: {t["menu.text"]};
+  background-color: {t["menu.menu_bg"]};
+  background-image: none; }}
+{m} viewport, {m} scrolledwindow, {m} notebook, {m} notebook > stack, {m} eventbox, {m} box, {m} grid {{
+  background-color: transparent;
+  background-image: none; }}
+{m} label {{
+  color: inherit; }}
+{m} separator {{
+  background-color: {pal.mix(t["menu.menu_bg"], t["menu.text"], 0.112)}; }}
+{m} entry {{
+  color: {t["menu.text"]};
+  background-color: {t["menu.base"]};
+  background-image: none;
+  border-color: {t["menu.w.entry.border"]}; }}
+{m} button {{
+  color: {t["menu.text"]};
+  border: 1px solid {t[b + "border"]};
+  border-radius: {t["menu.item_r"]}px;
+  background-color: {t["menu.button"]};
+  background-image: linear-gradient(to bottom, {t["menu.button_top"]}, {t["menu.button_bottom"]});
+  box-shadow: {t[b + "shadow"]}; }}
+{m} button.flat {{
+  border-color: transparent;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none; }}
+{m} button:hover, {m} button.flat:hover {{
+  color: {t[b + "hover_fg"]};
+  border-color: {t[b + "hover_border"]};
+  background-color: {t[b + "hover_color"]};
+  background-image: linear-gradient(to bottom, {t[b + "hover_top"]}, {t[b + "hover_bottom"]});
+  box-shadow: {t[b + "hover_shadow"]}; }}
+{m} button:active, {m} button.flat:active, {m} button:checked {{
+  color: {t["menu.text"]};
+  border-color: {t[b + "pressed_border"]};
+  background-color: {t["menu.pressed"]};
+  background-image: linear-gradient(to bottom, {t["menu.pressed_top"]}, {t["menu.pressed_bottom"]});
+  box-shadow: {t[b + "pressed_shadow"]}; }}
+"""
+
+
+def _menu_colors(t: dict[str, str], menus: list[str], items: list[str]) -> str:
+    """A GTK popup menu in the panel's menu colours, its hover the style's
+    menu item hover, as Cinnamon's applet menus (xl_cheese: on MATE and
+    XFCE they kept Global's colours)."""
+    def each(sels: list[str], suffix: str) -> str:
+        return ",\n".join(s + suffix for s in sels)
+    w = "menu.w.menu_item."
+    return f"""{each(menus, "")} {{
+  color: {t["menu.text"]};
+  background-color: {t["menu.menu_bg"]}; }}
+{each(menus, " separator")} {{
+  background-color: {pal.mix(t["menu.menu_bg"], t["menu.text"], 0.112)}; }}
+{each(items, "")} {{
+  color: {t["menu.text"]}; }}
+{each(items, ":hover")} {{
+  color: {t[w + "hover_fg"]};
+  background-color: {t[w + "hover_color"]};
+  background-image: linear-gradient(to bottom, {t[w + "hover_top"]}, {t[w + "hover_bottom"]});
+  box-shadow: {t.get(w + "hover_ring", "none")}; }}
+{each(items, ":disabled")} {{
+  color: {pal.rgba(t["menu.text"], 0.42)}; }}
 """
 
 
@@ -253,7 +324,8 @@ def menu_items(t: dict[str, str], menus: str, items: str) -> str:
 
 def xapp_menus_css(t: dict[str, str]) -> str:
     """Tray icons' menus from Mint's XApp (every desktop), as the panel's."""
-    return menu_items(t, ".xapp-status-icon-menu-window menu", ".xapp-status-icon-menu-window menu menuitem")
+    menu = ".xapp-status-icon-menu-window menu"
+    return menu_items(t, menu, menu + " menuitem") + _menu_colors(t, [menu], [menu + " menuitem"])
 
 
 def popup_menus_css(t: dict[str, str], f: Flavor) -> str:
@@ -276,7 +348,8 @@ def popup_menus_css(t: dict[str, str], f: Flavor) -> str:
   border-radius: {r}px; }}
 {",\n".join(f"{bar}.csd.popup decoration, {bar} window.csd.popup decoration" for bar in f.bars)} {{
   border-radius: {r}px; }}
-"""
+{_menu_colors(t, [s for bar in f.bars for s in (f"{bar} menu", f"{bar}.popup menu")],
+              [s for bar in f.bars for s in (f"{bar} menu menuitem", f"{bar}.popup menu menuitem")])}"""
 
 
 def whisker_css(t: dict[str, str]) -> str:

@@ -3446,8 +3446,21 @@ class MateTest(unittest.TestCase):
         for rule in css.split("#tasklist-button")[1:4]:
             shadow = rule.split("box-shadow:")[1].split(";")[0] if "box-shadow:" in rule.split("}")[0] else ""
             self.assertNotRegex(shadow, r"(^|, )-?\d+px -?\d+px \d+(px)? rgba")
-        # Mint's menu on MATE: the menu-item roundness
-        self.assertIn("#mintmenu button {\n  border-radius: " + gummy["menu.item_r"] + "px; }", css)
+        # Mint's menu on MATE: the menu-item roundness, and the panel's menu
+        # colours with button hovers (xl_cheese: it kept Global's colours)
+        mint = css.split("#mintmenu button {")[1].split("}")[0]
+        self.assertIn("border-radius: " + gummy["menu.item_r"] + "px;", mint)
+        self.assertIn(f"#mintmenu {{\n  color: {gummy['menu.text']};\n  background-color: {gummy['menu.menu_bg']};", css)
+        hover = css.split("#mintmenu button:hover, #mintmenu button.flat:hover {")[1].split("}")[0]
+        self.assertIn(f"background-color: {gummy['menu.w.button.hover_color']};", hover)
+        # MATE's window list keeps one row on a tall panel: libwnck stacks as
+        # many rows as the height holds its buttons' minimum (xl_cheese)
+        tall = tokens.build(defaults(), styles.load(REPO / "styles" / "xl-Gummy"), panel_height=60)
+        self.assertIn("  padding: 0 4px;\n  min-height: 31px;\n", tall["mate_panel.css"].split("#tasklist-button {")[1].split("}")[0] + "\n")
+        self.assertNotIn("min-height: 31px", tall["xfce_panel.css"])      # XFCE has its own rows setting
+        # the panel's popup menus too, as Cinnamon's applet menus
+        self.assertIn(f".mate-panel-menu-bar menu,\n.mate-panel-menu-bar.popup menu,", css)
+        self.assertIn(f"background-color: {gummy['menu.w.menu_item.hover_color']};", css.split(".popup menu menuitem:hover {")[1])
         self.assertNotIn("margin:", css.split("#tasklist-button {")[1].split("}")[0])
         # the focused window's marker: Gummy's glow, Classic's line, on top of the border
         checked = css.split(".mate-panel-menu-bar #tasklist-button:checked,")[1].split("}")[0]
