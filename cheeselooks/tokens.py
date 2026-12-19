@@ -18,10 +18,13 @@ import colorsys
 import dataclasses
 import re
 
+from . import desktop
 from . import palette as pal
 from . import render, shape
 from . import styles as sty
 from . import gtk4, matepanel, metacity, titlebuttons, panelmarker, spin, tabs, xfwm
+
+DESKTOP = desktop.current()      # the desktop the theme is for (MATE: menus follow Global)
 
 THEME_NAME = "Theme-Roller"   # the theme as Mint's Themes settings lists it, and its folder (xl_cheese,
                               # 24 Nov: it says which tool to open to change it)
@@ -269,8 +272,10 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     # menus: Menu roundness for the menu itself, Menu-item roundness for its
     # items (the main menu's; panel and tray menus' once Menu style is your
     # own, below), Global's gradient
-    m_round = g["roundness"] if ms["follow_global"] else ms["roundness"]
-    m_item_round = g["roundness"] if ms["follow_global"] else ms.get("item_roundness", ms["roundness"])
+    # on MATE, Menu style isn't shown and menus follow Global (app.MATE_SKIPPED)
+    follow = ms["follow_global"] or DESKTOP == desktop.MATE
+    m_round = g["roundness"] if follow else ms["roundness"]
+    m_item_round = g["roundness"] if follow else ms.get("item_roundness", ms["roundness"])
     m_grad = g["gradient"]
     ctl = shape.size_value(g["size"])
 

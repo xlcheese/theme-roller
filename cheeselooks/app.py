@@ -145,9 +145,11 @@ SECTION_NOTES = {
 GATES = {"separate_colors": True, "custom": True, "follow_global": False}  # value set when a sibling changes
 HIDDEN = set(GATES) | {"style_chosen"} | ({"round_bottom"} if not tokens.ROUND_BOTTOM_READY else set())
 # Mint's menu on MATE (mintmenu) opens a window with no see-through (RGBA)
-# visual: no theme can round it or make it see-through, so those two sliders
-# would do nothing there; Menu-item roundness still applies (matepanel.py)
-MATE_SKIPPED = {("panel", "menu_shape", "roundness"), ("panel", "menu_opacity")}
+# visual: no theme can round it or make it see-through. Menu style isn't
+# shown there at all: menus follow Global's roundness (tokens.build), as
+# MATE's menu hovers look like its buttons anyway (xl_cheese)
+MATE_SKIPPED = {("panel", "menu_shape", "roundness"), ("panel", "menu_shape", "item_roundness"),
+                ("panel", "menu_opacity")}
 APP_ID = "io.github.xlcheese.ThemeRoller"
 
 
@@ -538,6 +540,8 @@ class SettingsWindow(Gtk.ApplicationWindow):
             heading = dict(PANEL_LAYOUT)
             rules.sort(key=lambda r: order.index(r[0]) if r[0] in order else -1)   # colors first
         for path, kind, extra in rules:
+            if path in MATE_SKIPPED and reload.DESKTOP == desktop.MATE:
+                continue                            # Mint's menu on MATE can't take them
             under = heading.get(path, path[1] if len(path) == 3 else None)
             if under and under != group:
                 group = under
@@ -553,8 +557,6 @@ class SettingsWindow(Gtk.ApplicationWindow):
                 continue
             if path == ("terminal", "velocitty_opacity") and not velocitty.installed():
                 continue                            # only with Velocitty (Linux Mint 27's terminal)
-            if path in MATE_SKIPPED and reload.DESKTOP == desktop.MATE:
-                continue                            # Mint's menu on MATE can't take them
             if path == ("icons", "enabled"):
                 self.icons_switch_label = label     # "Custom folder style", "Yaru folder style"
             if path == ("icons", "second_color"):
@@ -1492,6 +1494,9 @@ class SettingsWindow(Gtk.ApplicationWindow):
     def _extra_css(self, t: dict[str, str]) -> str:
         """The drawn panel and the terminal sample, from the same tokens."""
         pb = "panel.w.panel_button."
+        # Mint's menu on MATE is square and solid whatever the theme (MATE_SKIPPED)
+        on_mate = reload.DESKTOP == desktop.MATE
+        mr, mo = ("0", "1") if on_mate else (t["menu.r2"], t["menu.opacity"])
         kind = t.get(pb + "active_marker", "none")
         marker = "none"
         if kind != "none":     # the focused window's marker, as the real panel draws it
@@ -1515,11 +1520,11 @@ class SettingsWindow(Gtk.ApplicationWindow):
   border-top: 1px solid {t['panel.border']}; border-bottom: 1px solid {t['panel.bar_line']};
   padding: 3px 4px; color: {t['panel.text']}; }}
 .xl-prev-panel label {{ color: {t['panel.text']}; font-weight: {t['panel.label_weight']}; }}
-.xl-prev-menu {{ color: {t['menu.text']}; background-color: rgba({t['menu.menu_bg_rgb']}, {t['menu.opacity']});
-  border: 1px solid {pal.rgba(t['menu.border'], 0.9)}; border-radius: {t['menu.r2']}px {t['menu.r2']}px 0 0;
+.xl-prev-menu {{ color: {t['menu.text']}; background-color: rgba({t['menu.menu_bg_rgb']}, {mo});
+  border: 1px solid {pal.rgba(t['menu.border'], 0.9)}; border-radius: {mr}px {mr}px 0 0;
   border-bottom-width: 0; padding: 8px; }}
 .xl-prev-menu label {{ color: {t['menu.text']}; }}
-.xl-prev-favs {{ background-color: {t['menu.fav_bg']}; border-radius: {t['menu.r2']}px; padding: 4px; }}
+.xl-prev-favs {{ background-color: {t['menu.fav_bg']}; border-radius: {mr}px; padding: 4px; }}
 .xl-prev-fav {{ min-width: 22px; min-height: 22px; color: {pal.rgba(t['menu.text'], 0.55)}; }}
 .xl-prev-mitem {{ padding: 4px 10px; min-width: 96px; border-radius: {t['menu.item_r']}px;
   border: 1px solid transparent; }}

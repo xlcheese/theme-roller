@@ -1106,6 +1106,25 @@ class TokenTests(unittest.TestCase):
             hover = tokens._flat(t["menu.main_hover"], t["menu.menu_bg"])
             self.assertGreaterEqual(palette.contrast(hover, t["menu.main_hover_fg"]), 7, name)
 
+    def test_mate_menus_follow_global(self):
+        # MATE hides Menu style (Mint's menu there can't be rounded, and its
+        # hovers look like buttons): menus follow Global's roundness (xl_cheese)
+        data = themes.load("xl-Classic")
+        style, _ = cli.style_or_stand_in(data)
+        data["global"]["roundness"] = 60
+        own = tokens.build(data, style)
+        old = tokens.DESKTOP
+        try:
+            tokens.DESKTOP = desktop.MATE
+            mate = tokens.build(data, style)
+        finally:
+            tokens.DESKTOP = old
+        data["panel"]["menu_shape"]["follow_global"] = True
+        follow = tokens.build(data, style)
+        for key in ("menu.r", "menu.r2", "menu.item_r"):
+            self.assertEqual(mate[key], follow[key], key)
+        self.assertNotEqual(own["menu.r2"], mate["menu.r2"])
+
     def test_whisker_app_list_on_the_view_colour(self):
         # Xfce's Whisker menu: the app list on the view colour, as Mint-Y's,
         # at Menu opacity; the categories keep the menu's (xl_cheese)
