@@ -21,6 +21,8 @@ dividers = "darker(bg, 0.35)"
 roundness = 40
 gradient = 30
 depth = 50
+panel_roundness = 10
+panel_gradient = 100
 
 [edges.raised]
 border    = "darker(bg, 0.40)"

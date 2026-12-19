@@ -1063,6 +1063,42 @@ class TokenTests(unittest.TestCase):
             else:
                 self.assertEqual(t["wb.unfocused_grad"], f"image({t['wb.unfocused']})")   # flat, as before
 
+    def test_built_in_panels_keep_their_own_shape(self):
+        # every built-in style gives the panel its own roundness and gradient,
+        # so Global's sliders don't move it (xl_cheese: xl-Gummy and xl-Classic
+        # followed Global, xl-Cheeselooks didn't)
+        styles_dir = Path(__file__).resolve().parent.parent / "styles"
+        for d in sorted(styles_dir.iterdir()):
+            text = (d / "style.toml").read_text(encoding="utf-8")
+            defaults = text.split("[defaults]", 1)[1].split("\n[", 1)[0]
+            for key in ("panel_roundness", "panel_gradient"):
+                self.assertRegex(defaults, rf"(?m)^{key}\s*=", f"{d.name}: {key}")
+        for name, _path, builtin in themes.list_themes():
+            if builtin:
+                self.assertFalse(themes.load(name)["panel"]["panel_shape"]["follow_global"], name)
+
+    def test_menu_hover_grows_as_the_menu_turns_see_through(self):
+        self.assertEqual(tokens.menu_hover_boost(94), 1)
+        self.assertAlmostEqual(tokens.menu_hover_boost(30), 2.8)
+        data = themes.load("xl-Cheeselooks")
+        style, _ = cli.style_or_stand_in(data)
+        t94 = tokens.build(data, style)
+        data["panel"]["menu_opacity"] = 40
+        t40 = tokens.build(data, style)
+        bg = t94["menu.menu_bg"]
+        self.assertGreater(palette.contrast(bg, t40["menu.main_hover"]),
+                           palette.contrast(bg, t94["menu.main_hover"]) + 0.2)
+        self.assertEqual(tokens._stretch("rgba(0, 0, 1, 0.15)", "#FFFFFF", 2), "rgba(0, 0, 1, 0.3)")
+
+    def test_follow_theme_border_uses_your_title_bar(self):
+        # xl-Classic's border follows the title bar: one you pick takes the
+        # border with it, and the Window Borders swatch says so (xl_cheese)
+        data = themes.load("xl-Classic")
+        style, _ = cli.style_or_stand_in(data)
+        theme = tokens._derive(style, data["global"]["accent"], data["global"]["bg"], data["global"]["text"], 1.0)
+        wb = {**data["window_borders"], "separate_colors": True, "title_bar": "#C92E2E", "border": None}
+        self.assertEqual(tokens.title_colors(wb, style, theme)[2], "#C92E2E")
+
     def test_built_in_themes_follow_their_colors(self):
         # title bars and focus rings come from each style, worked out from the
         # theme's colors, not fixed in the theme (xl_cheese)

@@ -16,6 +16,8 @@ adapt_strength = 0.6
 roundness = 20          # Mint-Y's 3px corners
 gradient = 0
 depth = 50
+panel_roundness = 0
+panel_gradient = 0
 
 # Mint-Y's button border (#C8C8CE on its #F8F8F9 window)
 [edges.raised]

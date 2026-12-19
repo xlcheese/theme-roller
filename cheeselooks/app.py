@@ -1794,7 +1794,10 @@ frame.xl-prev-window > border {{ border: {t['wb.border_width']}px solid {t['wb.b
             try:
                 style, _missing = self._style(self.data)
                 styled = tokens._derive(style, g["accent"], g["bg"], g["text"], 1.0)
-                follow = tokens.title_colors({**self.data["window_borders"], "separate_colors": False},
+                # yours left out for this one only: the others still count, as on
+                # the desktop (xl_cheese: xl-Classic's border follows the title
+                # bar, so a title bar you pick takes the border with it)
+                follow = tokens.title_colors({**self.data["window_borders"], name: None},
                                              style, styled)
                 return follow[("title_bar", "title_text", "border").index(name)]
             except (styles.StyleError, KeyError, ValueError):

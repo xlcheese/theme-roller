@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import colorsys
 import dataclasses
+import re
 
 from . import palette as pal
 from . import render, shape
@@ -326,6 +327,12 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
         mh, fav_h = mcolors["menu_hover"], mcolors["fav_hover"]
     if style.panel.get("menu_fav_hover"):
         fav_h = sty._resolve_color(style.panel["menu_fav_hover"], mcolors)
+    # a see-through menu shows the desktop through it, washing out a hover that
+    # is a small step from the menu's colour: below 90% Menu opacity the step
+    # grows, to 2.8 times at the lowest (30%) (xl_cheese)
+    boost = menu_hover_boost(p["menu_opacity"])
+    mh = _stretch(mh, mcolors["menu_bg"], boost)
+    fav_h = _stretch(fav_h, mcolors["fav_bg"], boost)
     if style.panel.get("menu_hover_fg"):
         mh_fg = sty._resolve_color(style.panel["menu_hover_fg"], mcolors)
     elif style.panel.get("menu_hover"):
@@ -615,6 +622,23 @@ def _near_colour(a: str, b: str) -> bool:
     hb, _lb, sb = colorsys.rgb_to_hls(*(v / 255 for v in pal.to_rgb(b)))
     dh = abs(((ha - hb + 0.5) % 1) - 0.5) * 360
     return sa > 0.15 and sb > 0.15 and dh < NEAR_HUE and c < NEAR_CONTRAST
+
+
+def menu_hover_boost(opacity: int) -> float:
+    """How much farther the main menu's hover steps from the menu's colour at
+    this Menu opacity (%): 1 from 90% up, 2.8 at 30%."""
+    return 1 + 3 * max(0.0, 0.9 - opacity / 100)
+
+
+def _stretch(color: str, frm: str, k: float) -> str:
+    """color's step from `frm`, k times as long, channel by channel (kept within 0-255)."""
+    if k == 1:
+        return color
+    m = re.match(r"rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)", color)
+    if m:          # a see-through hover (Minted's shade): k times as strong
+        return f"rgba({m.group(1)}, {m.group(2)}, {m.group(3)}, {min(1.0, float(m.group(4)) * k):.3g})"
+    c, a = pal.to_rgb(color), pal.to_rgb(frm)
+    return pal.from_rgb(*(round(min(255, max(0, a[i] + (c[i] - a[i]) * k))) for i in range(3)))
 
 
 def _shift(color: str, frm: str, to: str) -> str:

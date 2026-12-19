@@ -14,10 +14,6 @@
       "label_weight": "regular",
       "menu_opacity": 93,
       "panel_height": 34,
-      "panel_shape": {
-        "roundness": 20,
-        "gradient": 30
-      },
       "menu_shape": {
         "roundness": 20
       }

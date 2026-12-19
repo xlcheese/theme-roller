@@ -19,6 +19,8 @@ adapt_strength = 0.6
 roundness = 0
 gradient = 0
 depth = 50
+panel_roundness = 0
+panel_gradient = 0
 
 [edges.raised]
 border = "darker(bg, 0.25)"

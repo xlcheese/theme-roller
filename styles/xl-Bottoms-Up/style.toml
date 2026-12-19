@@ -19,6 +19,8 @@ inverted_shade = 0.03   # how dark the bottom edge is (0 = the bottom color, 1 =
 roundness = 40
 gradient = 30
 depth = 50
+panel_roundness = 10
+panel_gradient = 100
 
 [edges.raised]
 border    = "border_strong"

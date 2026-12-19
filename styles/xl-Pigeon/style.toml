@@ -18,6 +18,7 @@ gradient = 5
 depth = 50
 panel_opacity = 80
 panel_roundness = 0
+panel_gradient = 6
 
 [edges.raised]
 border    = "darker(bg, 0.08)"

@@ -29,6 +29,8 @@ glass_return = 0.8     # how far the bottom fades back up toward the top colour
 roundness = 20
 gradient = 30
 depth = 50
+panel_roundness = 25
+panel_gradient = 39
 
 [edges.raised]
 border    = "darker(bg, 0.40)"
