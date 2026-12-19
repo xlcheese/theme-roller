@@ -13,10 +13,7 @@
       "separate_colors": true,
       "label_weight": "regular",
       "menu_opacity": 93,
-      "panel_height": 34,
-      "menu_shape": {
-        "roundness": 20
-      }
+      "panel_height": 34
     },
     "window_borders": {
       "title_bar_height": 34,

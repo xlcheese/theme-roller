@@ -34,6 +34,8 @@ depth = 50
 panel_opacity = 94
 panel_roundness = 25
 panel_gradient = 4
+menu_roundness = 35
+menu_item_roundness = 35
 
 # Buttons: an ink outline, a faint glint along the top, a soft drop shadow
 [edges.raised]

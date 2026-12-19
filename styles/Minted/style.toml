@@ -18,6 +18,8 @@ gradient = 0
 depth = 50
 panel_roundness = 0
 panel_gradient = 0
+menu_roundness = 20
+menu_item_roundness = 20
 
 # Mint-Y's button border (#C8C8CE on its #F8F8F9 window)
 [edges.raised]

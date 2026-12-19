@@ -328,7 +328,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     if style.panel.get("menu_fav_hover"):
         fav_h = sty._resolve_color(style.panel["menu_fav_hover"], mcolors)
     # a see-through menu shows the desktop through it, washing out a hover that
-    # is a small step from the menu's colour: below 90% Menu opacity the step
+    # is a small step from the menu's colour: below 99% Menu opacity the step
     # grows, to 2.8 times at the lowest (30%) (xl_cheese)
     boost = menu_hover_boost(p["menu_opacity"])
     mh = _stretch(mh, mcolors["menu_bg"], boost)
@@ -626,8 +626,8 @@ def _near_colour(a: str, b: str) -> bool:
 
 def menu_hover_boost(opacity: int) -> float:
     """How much farther the main menu's hover steps from the menu's colour at
-    this Menu opacity (%): 1 from 90% up, 2.8 at 30%."""
-    return 1 + 3 * max(0.0, 0.9 - opacity / 100)
+    this Menu opacity (%): 1 from 99% up, growing evenly to 2.8 at 30%."""
+    return 1 + 1.8 * max(0.0, 0.99 - opacity / 100) / 0.69
 
 
 def _stretch(color: str, frm: str, k: float) -> str:

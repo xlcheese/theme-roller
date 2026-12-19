@@ -1065,29 +1065,36 @@ class TokenTests(unittest.TestCase):
 
     def test_built_in_panels_keep_their_own_shape(self):
         # every built-in style gives the panel its own roundness and gradient,
-        # so Global's sliders don't move it (xl_cheese: xl-Gummy and xl-Classic
-        # followed Global, xl-Cheeselooks didn't)
+        # and its menus their own roundness, so Global's sliders don't move
+        # them (xl_cheese: xl-Gummy and xl-Classic followed Global,
+        # xl-Cheeselooks didn't)
         styles_dir = Path(__file__).resolve().parent.parent / "styles"
         for d in sorted(styles_dir.iterdir()):
             text = (d / "style.toml").read_text(encoding="utf-8")
             defaults = text.split("[defaults]", 1)[1].split("\n[", 1)[0]
-            for key in ("panel_roundness", "panel_gradient"):
+            for key in ("panel_roundness", "panel_gradient", "menu_roundness", "menu_item_roundness"):
                 self.assertRegex(defaults, rf"(?m)^{key}\s*=", f"{d.name}: {key}")
         for name, _path, builtin in themes.list_themes():
             if builtin:
-                self.assertFalse(themes.load(name)["panel"]["panel_shape"]["follow_global"], name)
+                panel = themes.load(name)["panel"]
+                self.assertFalse(panel["panel_shape"]["follow_global"], name)
+                self.assertFalse(panel["menu_shape"]["follow_global"], name)
 
     def test_menu_hover_grows_as_the_menu_turns_see_through(self):
-        self.assertEqual(tokens.menu_hover_boost(94), 1)
+        # from 99% down (xl_cheese)
+        self.assertEqual(tokens.menu_hover_boost(100), 1)
+        self.assertEqual(tokens.menu_hover_boost(99), 1)
+        self.assertGreater(tokens.menu_hover_boost(98), 1)
         self.assertAlmostEqual(tokens.menu_hover_boost(30), 2.8)
         data = themes.load("xl-Cheeselooks")
         style, _ = cli.style_or_stand_in(data)
-        t94 = tokens.build(data, style)
+        data["panel"]["menu_opacity"] = 100
+        t100 = tokens.build(data, style)
         data["panel"]["menu_opacity"] = 40
         t40 = tokens.build(data, style)
-        bg = t94["menu.menu_bg"]
+        bg = t100["menu.menu_bg"]
         self.assertGreater(palette.contrast(bg, t40["menu.main_hover"]),
-                           palette.contrast(bg, t94["menu.main_hover"]) + 0.2)
+                           palette.contrast(bg, t100["menu.main_hover"]) + 0.2)
         self.assertEqual(tokens._stretch("rgba(0, 0, 1, 0.15)", "#FFFFFF", 2), "rgba(0, 0, 1, 0.3)")
 
     def test_follow_theme_border_uses_your_title_bar(self):
@@ -1870,20 +1877,22 @@ class RenderAndInstallTests(unittest.TestCase):
     def test_menu_hover_colour(self):
         base = styles.load(DEFAULT_STYLE)
         plain = styles.Style(**{**base.__dict__, "panel": {}})           # a style that doesn't set it
-        t = tokens.build(defaults(), plain)
+        solid = defaults()
+        solid["panel"]["menu_opacity"] = 100     # below 99% the hover grows (see the next tests)
+        t = tokens.build(solid, plain)
         self.assertEqual((t["menu.main_hover"], t["menu.main_hover_fg"]), (t["menu.menu_hover"], t["menu.text"]))
         self.assertEqual(t["menu.fav_main_hover"], t["menu.fav_hover"])
         accent = styles.Style(**{**base.__dict__, "panel": {"menu_hover": "accent"}})
-        t = tokens.build(defaults(), accent)
+        t = tokens.build(solid, accent)
         self.assertEqual((t["menu.main_hover"], t["menu.main_hover_fg"]), (t["menu.accent"], t["menu.accent_fg"]))
         # the favorites column is darker: its hover is too, by as much
         dm = palette.luminance(t["menu.menu_bg"]) - palette.luminance(t["menu.fav_bg"])
         self.assertGreater(dm, 0)
         self.assertLess(palette.luminance(t["menu.fav_main_hover"]), palette.luminance(t["menu.accent"]))
         fav = styles.Style(**{**base.__dict__, "panel": {"menu_hover": "accent", "menu_fav_hover": "#334455"}})
-        self.assertEqual(tokens.build(defaults(), fav)["menu.fav_main_hover"], "#334455")
+        self.assertEqual(tokens.build(solid, fav)["menu.fav_main_hover"], "#334455")
         own = styles.Style(**{**base.__dict__, "panel": {"menu_hover": "#DDEEFF", "menu_hover_fg": "#112233"}})
-        self.assertEqual(tokens.build(defaults(), own)["menu.main_hover_fg"], "#112233")
+        self.assertEqual(tokens.build(solid, own)["menu.main_hover_fg"], "#112233")
         errors, _w = styles.check({"name": "N", "panel": {"menu_hover": "accent", "menu_hover_fg": "accent_fg",
                                                           "menu_fav_hover": "accent"}})
         self.assertEqual(errors, [])

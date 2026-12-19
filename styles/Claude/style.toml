@@ -29,6 +29,8 @@ depth = 45
 panel_opacity = 92
 panel_roundness = 25
 panel_gradient = 6
+menu_roundness = 35
+menu_item_roundness = 35
 
 # Buttons: a faint light along the top, a whisper of shade below, and a drop
 # shadow you feel more than see

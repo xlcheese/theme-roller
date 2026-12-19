@@ -20,9 +20,6 @@
       "panel_height": 44,
       "panel_shape": {
         "gradient": 20
-      },
-      "menu_shape": {
-        "follow_global": false
       }
     },
     "window_borders": {

@@ -20,10 +20,6 @@
         "follow_global": false,
         "roundness": 10,
         "gradient": 100
-      },
-      "menu_shape": {
-        "roundness": 15,
-        "item_roundness": 15
       }
     },
     "window_borders": {

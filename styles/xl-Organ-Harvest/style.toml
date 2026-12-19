@@ -25,6 +25,8 @@ depth = 50
 panel_opacity = 70
 panel_roundness = 0
 panel_gradient = 20
+menu_roundness = 15
+menu_item_roundness = 15
 
 [edges.raised]
 border    = "darker(bg, 0.23)"

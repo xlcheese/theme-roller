@@ -21,6 +21,8 @@ gradient = 0
 depth = 50
 panel_roundness = 0
 panel_gradient = 0
+menu_roundness = 20
+menu_item_roundness = 20
 
 # Mint-Y Dark's button border (#202023 on its #2E2E33 window)
 # Mint-Y Dark's surfaces, worked out from your colors: the menu bar, toolbars
