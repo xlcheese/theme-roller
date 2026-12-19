@@ -953,7 +953,8 @@ def _title_gradient(t: dict[str, str], style: sty.Style) -> None:
              float(tb.get("glass_return", 0.4)),
              *(float(tb.get(k, v)) for k, v in pal.INVERTED_DEFAULTS.items()))
     for key, top in (("focused", t["wb.title_top"]), ("unfocused", t["wb.unfocused_top"])):
-        css, stops, ops = _title_run(top, t["wb.title_bottom"] if key == "focused" else t["wb.unfocused"], shape)
+        css, stops, ops = _title_run(top, t["wb.title_bottom"] if key == "focused" else t["wb.unfocused"], shape,
+                                     int(t.get("wb.border_width", 0)))
         if key == "focused":
             t["wb.title_grad"], t["wb.title_stops"] = css, stops
         else:
@@ -961,8 +962,12 @@ def _title_gradient(t: dict[str, str], style: sty.Style) -> None:
         t[f"wb.ops.titlebar_{key}"] = ops
 
 
-def _title_run(top: str, bottom: str, shape: tuple) -> tuple[str, str, str]:
-    """(CSS, "offset:colour" stops for xfwm.py, metacity draw ops) for one title bar gradient."""
+def _title_run(top: str, bottom: str, shape: tuple, bw: int = 0) -> tuple[str, str, str]:
+    """(CSS, "offset:colour" stops for xfwm.py, metacity draw ops) for one title bar gradient.
+    The draw ops start below the window's top border (bw), as a header bar's
+    does: Marco's title bar piece reaches the frame's top, and the border
+    drawn over it hid the gradient's first row (xl_cheese: Bottoms Up's bright
+    inverted edge all but disappeared)."""
     if top == bottom:
         stops = [(0.0, top), (1.0, bottom)]
         css = f"image({top})"
@@ -981,15 +986,19 @@ def _title_run(top: str, bottom: str, shape: tuple) -> tuple[str, str, str]:
     def grad(y: str, h: str, a: str, b: str) -> str:
         return (f'<gradient type="vertical" x="0" y="{y}" width="width" height="{h}">'
                 f'<color value="{a}"/><color value="{b}"/></gradient>')
-    if len(stops) > 2:
-        # metacity gradients have evenly spaced colours, so each stretch between
-        # two stops is a gradient of its own (a step: two stops at one place)
-        def at(o: float) -> str:
-            return "0" if o == 0 else "height" if o == 1 else f"height*{round(o * 100)}/100"
-        ops = "\n\t".join(grad(at(a), f"{at(b)}-{at(a)}" if a else at(b), ca, cb)
-                           for (a, ca), (b, cb) in zip(stops, stops[1:]) if b > a)
-    else:
-        ops = grad("0", "height", top, bottom)
+    def at(o: float) -> str:
+        span = f"(height-{bw})" if bw else "height"
+        if o == 0:
+            return str(bw)
+        if o == 1:
+            return "height"
+        return f"{bw}+{span}*{round(o * 100)}/100" if bw else f"height*{round(o * 100)}/100"
+    # metacity gradients have evenly spaced colours, so each stretch between
+    # two stops is a gradient of its own (a step: two stops at one place)
+    ops = "\n\t".join(grad(at(a), f"{at(b)}-({at(a)})" if at(a) != "0" else at(b), ca, cb)
+                       for (a, ca), (b, cb) in zip(stops, stops[1:]) if b > a)
+    if bw:      # the strip under the top border, in the top colour (it shows past the corners' curve)
+        ops = f'<rectangle color="{stops[0][1]}" x="0" y="0" width="width" height="{bw}" filled="true"/>\n\t' + ops
     return css, " ".join(f"{o:g}:{c}" for o, c in stops), ops
 
 

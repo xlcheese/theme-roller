@@ -1366,7 +1366,7 @@ class RenderAndInstallTests(unittest.TestCase):
         # tabs sit on their page: no dark bottom edge, the climb ends on the tab's own colour
         self.assertTrue(t["w.tab.hover_grad"].endswith(f"{t['w.tab.hover_bottom']})"))
         self.assertEqual(t["w.tab.hover_grad"].count("%"), 1)
-        self.assertIn("height*10/100", t["wb.ops.titlebar_focused"])      # the glow ends at 10%, then one climb
+        self.assertIn("(height-1)*10/100", t["wb.ops.titlebar_focused"])  # the glow ends at 10% (below the 1px border), then one climb
         self.assertEqual(t["wb.ops.titlebar_focused"].count("<gradient"), 2)
         # checked like glass's settings
         errs, warns = styles.check({"name": "X", "inverted_edge": 0.8})
