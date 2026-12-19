@@ -99,11 +99,14 @@ class _Round:
 
     SAMPLES = 4
 
-    def __init__(self, r: int, bw: int):
+    def __init__(self, r: int, bw: int, inside=None):
+        """inside: (x, y) -> drawn, for a window manager whose own mask is
+        known (Marco's, metacity.py); else a pixel at least half inside."""
         self.r, self.bw = max(r, 0), bw
         self.n = max(self.r, bw)
         n = self.n
-        self.inside = [[self._cover(x, y, self.r, 0) >= 0.5 for x in range(n)] for y in range(n)]
+        self.inside = [[inside(x, y) if inside else self._cover(x, y, self.r, 0) >= 0.5 for x in range(n)]
+                       for y in range(n)]
         # steps from the outside (past the top and the side too), for the border
         far = 10 ** 6
         dist = [[far] * n for _ in range(n)]

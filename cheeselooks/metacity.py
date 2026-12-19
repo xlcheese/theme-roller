@@ -7,15 +7,17 @@ conditionals:
 
     geometry   corner radius and side widths (button geometry and drawing
                come from cheeselooks/titlebuttons.py)
-    borders    0-6 px borders: filled bands on each side plus one arc per
-               pixel of width around the rounded top corners (nothing at all
-               at width 0)
+    borders    0-6 px borders: filled bands on each side, and the rounded
+               top corners pixel by pixel on Marco's mask (nothing at all at
+               width 0)
 
 The title bar, title text and buttons use the same tokens as GTK headerbars,
 so both kinds of window match.
 """
 
 from __future__ import annotations
+
+import math
 
 from . import palette as pal
 
@@ -24,15 +26,34 @@ def _band(x: str, y: str, w: str, h: str, color: str) -> str:
     return f'<rectangle color="{color}" x="{x}" y="{y}" width="{w}" height="{h}" filled="true"/>'
 
 
-def _arcs(radius: int, width: int, color: str) -> list[str]:
-    """Concentric 1px arcs around both rounded top corners, one per pixel of border."""
+def marco_cut(radius: int, y: int) -> int:
+    """How many pixels of row y Marco leaves out at a rounded top corner. Its
+    window shape is a 1-bit mask, rounded at radius + sqrt(radius) over the
+    top `radius` rows (marco src/ui/frames.c, get_visible_region)."""
+    if y >= radius:
+        return 0
+    big = math.sqrt(radius) + radius
+    return math.floor(0.5 + big - math.sqrt(big * big - (big - (y + 0.5)) ** 2))
+
+
+def _corner_px(radius: int, width: int, color: str) -> list[str]:
+    """Both rounded top corners, pixel by pixel on Marco's own mask: the
+    border runs unbroken along the edge Marco keeps, and its inner edge is
+    soft (xl_cheese: smooth arcs lost their outer pixels to the mask, and the
+    border thinned out round the corner)."""
+    from .xfwm import _Round, _runs
+    rnd = _Round(radius, width, inside=lambda x, y: x >= marco_cut(radius, y))
     out = []
-    for i in range(min(width, radius)):
-        d = 2 * (radius - i)
-        out.append(f'<arc color="{color}" x="{i}" y="{i}" width="{d}" height="{d}" '
-                   f'start_angle="270" extent_angle="90"/>')
-        out.append(f'<arc color="{color}" x="width-1-{i}-{d}" y="{i}" width="{d}" height="{d}" '
-                   f'start_angle="0" extent_angle="90"/>')
+    for y in range(rnd.n):
+        row = [rnd.pixel(x, y)[1] if rnd.pixel(x, y)[0] else 0.0 for x in range(rnd.n)]
+        for x0, x1, a in _runs(row):
+            if not a:
+                continue
+            for x in (str(x0), f"width-{x1}"):
+                if a >= 1:
+                    out.append(f'<rectangle color="{color}" x="{x}" y="{y}" width="{x1 - x0}" height="1" filled="true"/>')
+                else:
+                    out.append(f'<tint color="{color}" alpha="{a:g}" x="{x}" y="{y}" width="{x1 - x0}" height="1"/>')
     return out
 
 
@@ -53,7 +74,7 @@ def border_ops(color: str, width: int, radius: int, sides: str = "tlrb") -> str:
     if "b" in sides:
         ops.append(_band("0", f"height-{w}", "width", w, color))
     if rr:
-        ops += _arcs(rr, width, color)
+        ops += _corner_px(rr, width, color)
     return "\n\t".join(ops)
 
 

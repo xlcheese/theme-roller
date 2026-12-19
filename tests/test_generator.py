@@ -1106,6 +1106,36 @@ class TokenTests(unittest.TestCase):
             hover = tokens._flat(t["menu.main_hover"], t["menu.menu_bg"])
             self.assertGreaterEqual(palette.contrast(hover, t["menu.main_hover_fg"]), 7, name)
 
+    def test_marco_window_borders(self):
+        # MATE's Marco (xl_cheese): the corner's border on Marco's own 1-bit
+        # mask, the faces' recess and drop shadow, and Button spacing
+        from cheeselooks import metacity
+        self.assertEqual(metacity.marco_cut(10, 10), 0)
+        self.assertGreater(metacity.marco_cut(10, 0), metacity.marco_cut(10, 5))
+        ops = metacity.border_ops("#112233", 1, 10)
+        self.assertNotIn("<arc", ops)
+        for y in range(10):           # the first pixel Marco keeps on each row is border
+            x = metacity.marco_cut(10, y)
+            self.assertIn(f'<rectangle color="#112233" x="{x}" y="{y}" width="', ops)
+        self.assertIn(f'<rectangle color="#112233" x="width-', ops)          # the right corner too
+        data = themes.load("xl-Bottoms Up")
+        style, _ = cli.style_or_stand_in(data)
+        t = tokens.build(data, style)
+        st = t["wb.button_style"]
+        g = titlebuttons.geometry(st, t)
+        lay = titlebuttons.metacity_layout(st, t)
+        # the box grows into the gap by as much as the gap shrinks: nothing moves
+        self.assertGreater(lay["w"], g.w)
+        self.assertEqual(lay["w"] + lay["gap_left"] + lay["gap_right"],
+                         g.w + g.gap + titlebuttons.spacing(st, t))
+        self.assertEqual(lay["h"] + lay["pad_top"] + lay["pad_bottom"], g.h + g.pad_top + g.pad_bottom)
+        faces = [v for k, v in t.items() if k.startswith("file:metacity-1/tb-face-rect")]
+        self.assertTrue(any("<filter" in v for v in faces))        # the drop shadow, blurred
+        data["window_borders"]["button_spacing"] = 10
+        t10 = tokens.build(data, style)
+        lay10 = titlebuttons.metacity_layout(st, t10)
+        self.assertEqual(lay10["w"] + lay10["gap_left"] + lay10["gap_right"], g.w + g.gap + 10)
+
     def test_mate_menus_follow_global(self):
         # MATE hides Menu style (Mint's menu there can't be rounded, and its
         # hovers look like buttons): menus follow Global's roundness (xl_cheese)
