@@ -162,6 +162,41 @@ class SettingsTests(unittest.TestCase):
             self.assertIsNone(themes.last_folder())          # gone: the chooser's own default
 
 
+    def test_xl_pipette_for_the_swatches(self):
+        # a swatch opens xl-Pipette when it's installed: live colours, then
+        # the one chosen; Cancel (exit 1): None; won't start: GTK's editor
+        import os, stat
+        from unittest import mock
+        from gi.repository import GLib
+        from cheeselooks import pipette
+        self.assertEqual(pipette.command("#ABCDEF", "Global: Accent"),
+                         ["xl-pipette", "--helper", "--color", "#ABCDEF", "--title", "Global: Accent", "--live"])
+        bin_dir = Path(tempfile.mkdtemp())
+        fake = bin_dir / "xl-pipette"
+        fake.write_text("#!/bin/sh\ncase \"$PIPETTE_MODE\" in\n"
+                        "  pick) echo '#112233'; echo '#445566'; exit 0;;\n"
+                        "  cancel) echo '#112233'; exit 1;;\n"
+                        "  *) exit 2;;\nesac\n")
+        fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+        path = f"{bin_dir}:{os.environ.get('PATH', '')}"
+        for mode, want in (("pick", [("live", "#112233"), ("live", "#445566"), ("done", "#445566")]),
+                           ("cancel", [("live", "#112233"), ("done", None)]),
+                           ("broken", [("failed",)])):
+            with mock.patch.dict(os.environ, {"PATH": path, "PIPETTE_MODE": mode}):
+                self.assertTrue(pipette.available())
+                loop, got = GLib.MainLoop(), []
+                def end(*a):
+                    got.append(a)
+                    loop.quit()
+                pipette.Session("#ABCDEF", "x", live=lambda c: got.append(("live", c)),
+                                done=lambda c: end("done", c), failed=lambda: end("failed"))
+                GLib.timeout_add(5000, loop.quit)
+                loop.run()
+                self.assertEqual(got, want, mode)
+        with mock.patch.dict(os.environ, {"PATH": str(Path(tempfile.mkdtemp()))}):
+            self.assertFalse(pipette.available())
+
+
 class StyleTests(unittest.TestCase):
     def test_builtin_styles_are_clean(self):
         builtin = sorted((REPO / "styles").iterdir())

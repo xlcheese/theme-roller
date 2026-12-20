@@ -138,7 +138,7 @@ On Xfce, the panel takes its look from the theme when its own **Panel Preference
 
 ## Installing
 
-On Linux Mint 22 or 27, add Theme Roller's PPA and install it. Updates then come through the Update Manager:
+On Linux Mint 22 or 27, add Theme Roller's PPA and install it. Updates then come through the Update Manager, and [xl-Pipette](https://github.com/xlcheese/xlpipette), the color picker Theme Roller's color swatches open, comes along with it:
 
 ```bash
 sudo add-apt-repository ppa:xl-cheese/xl-apps
@@ -153,6 +153,8 @@ Or download `theme-roller_<version>_all.deb` from the [Releases page](https://gi
 ```bash
 sudo apt install ./theme-roller_*_all.deb
 ```
+
+A downloaded `.deb` doesn't bring xl-Pipette. Theme Roller works without it (the swatches open GTK's color editor, with an eyedropper button beside each), and the **Global** tab says where to get it: the PPA above, or the `.deb` from [xl-Pipette's Releases page](https://github.com/xlcheese/xlpipette/releases).
 
 Theme Roller is then in the menu under **Preferences**. Pick a theme, change what you like, and click **Apply**.
 
@@ -230,7 +232,7 @@ Theme Roller only writes inside your home folder:
 
 ## Requirements
 
-Linux Mint 22 or 27, with Cinnamon, MATE or Xfce. Everything uses the Python 3 and GTK that Mint already ships. For Qt apps to get your colors, install qt5ct (`sudo apt install qt5ct`).
+Linux Mint 22 or 27, with Cinnamon, MATE or Xfce. Everything uses the Python 3 and GTK that Mint already ships. For Qt apps to get your colors, install qt5ct (`sudo apt install qt5ct`). For the color picker with palettes and a magnifier, install xl-Pipette (from the PPA).
 
 ## For developers
 

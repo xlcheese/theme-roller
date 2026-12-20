@@ -29,7 +29,7 @@ import re
 import shutil
 import threading
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import gi
 
@@ -38,7 +38,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango  # noqa: E402
 
-from . import cli, desktop, editor, eyedropper, flatpak, imagecolors, palette as pal, panelmarker, paths, icons, qt, reload, render, settings, styles, themes, titlebuttons, tokens, velocitty, watch  # noqa: E402
+from . import cli, desktop, editor, eyedropper, flatpak, pipette, imagecolors, palette as pal, panelmarker, paths, icons, qt, reload, render, settings, styles, themes, titlebuttons, tokens, velocitty, watch  # noqa: E402
 from . import shape  # noqa: E402
 from .i18n import _, N_  # noqa: E402
 from .shape import DEFAULT_PANEL_HEIGHT  # noqa: E402
@@ -280,6 +280,23 @@ def _rgba(hex_color: str) -> Gdk.RGBA:
     c = Gdk.RGBA()
     c.parse(hex_color)
     return c
+
+
+class SwatchButton(Gtk.ColorButton):
+    """A colour button that opens xl-Pipette when it's installed (pipette.py),
+    and GTK's colour editor when it isn't, or when xl-Pipette won't start.
+    open_pipette(button) returns False when there's no xl-Pipette to open."""
+
+    def __init__(self, open_pipette: Callable[["SwatchButton"], bool]):
+        super().__init__(use_alpha=False, show_editor=True)        # straight to the editor
+        self.open_pipette = open_pipette
+
+    def do_clicked(self) -> None:
+        if not self.open_pipette(self):
+            Gtk.ColorButton.do_clicked(self)
+
+    def gtk_editor(self) -> None:
+        Gtk.ColorButton.do_clicked(self)
 
 
 def _same(a: dict, b: dict) -> bool:
@@ -589,6 +606,8 @@ class SettingsWindow(Gtk.ApplicationWindow):
                     row += 1
             if path == ("global", "text"):
                 row = self._image_colors_row(grid, row)
+                if not pipette.available():
+                    row = self._pipette_hint_row(grid, row)
         if section == "icons":
             row = self._icon_preview_row(grid, row)
         if section == "integration":
@@ -612,16 +631,18 @@ class SettingsWindow(Gtk.ApplicationWindow):
             return self._glyph_picker(path, extra)
         if kind in ("color", "color?"):
             box = Gtk.Box(spacing=10)
-            button = Gtk.ColorButton(use_alpha=False, show_editor=True)   # straight to the editor
+            button = SwatchButton(lambda b: self._open_pipette(b, path))
             button.connect("color-set", lambda b: self.changed(path, _hex(b.get_rgba())))
             value = Gtk.Label(xalign=0, selectable=True)
             box.pack_start(button, False, False, 0)
-            # GTK's editor lost its eyedropper on Mint 27 and MATE (see eyedropper.py)
-            dropper = Gtk.Button.new_from_icon_name("color-select-symbolic", Gtk.IconSize.BUTTON)
-            dropper.set_tooltip_text(_("Pick a color from the screen"))
-            dropper.connect("clicked", lambda b: eyedropper.pick(
-                b, lambda hexc: hexc and self.changed(path, hexc)))
-            box.pack_start(dropper, False, False, 0)
+            if not pipette.available():
+                # GTK's editor lost its eyedropper on Mint 27 and MATE (see
+                # eyedropper.py); xl-Pipette has its own
+                dropper = Gtk.Button.new_from_icon_name("color-select-symbolic", Gtk.IconSize.BUTTON)
+                dropper.set_tooltip_text(_("Pick a color from the screen"))
+                dropper.connect("clicked", lambda b: eyedropper.pick(
+                    b, lambda hexc: hexc and self.changed(path, hexc)))
+                box.pack_start(dropper, False, False, 0)
             box.pack_start(value, False, False, 0)
             if path == ("icons", "second_color"):
                 # xl-Big Baddy: takes the racing stripes off (shown while they're on)
@@ -670,6 +691,32 @@ class SettingsWindow(Gtk.ApplicationWindow):
         combo.connect("changed", lambda c: c.get_active_id() and self.changed(path, c.get_active_id()))
         self.controls[path] = (combo, kind)
         return combo
+
+    def _open_pipette(self, button: SwatchButton, path: tuple[str, ...]) -> bool:
+        """A swatch was clicked: pick in xl-Pipette, the preview following each
+        change; Cancel puts back what was there. False: not installed."""
+        if not pipette.available():
+            return False
+        if getattr(self, "_pipette", None) and self._pipette.running:
+            return True                         # one at a time: that window is still open
+        # Cancel puts back this colour's group (the colour, the switch it turned
+        # on, the folder colour it took along), not what else changed meanwhile
+        before = copy.deepcopy(_get(self.data, path[:-1]))
+        label = LABELS.get(path[-1], _(path[-1].replace("_", " ").capitalize()))
+        tab = dict(TABS).get(path[0])
+        title = f"{tab}: {label}" if tab else label
+
+        def done(color: str | None) -> None:
+            if color:
+                self.changed(path, color)
+            else:
+                _set(self.data, path[:-1], before)
+                self.after_change()
+
+        self._pipette = pipette.Session(_hex(button.get_rgba()), title,
+                                        live=lambda c: self.changed(path, c), done=done,
+                                        failed=button.gtk_editor)
+        return True
 
     GLYPHS_PER_ROW = 3
 
@@ -1039,6 +1086,16 @@ class SettingsWindow(Gtk.ApplicationWindow):
         button.set_tooltip_text(_("Removes Theme Roller's colors from all apps now. Your settings and the "
                                   "theme stay; the next Apply puts the colors back."))
         grid.attach(button, 0, row, 2, 1)
+        return row + 1
+
+    def _pipette_hint_row(self, grid: Gtk.Grid, row: int) -> int:
+        """Without xl-Pipette: a line saying where to get it (a Recommends, so
+        a .deb from GitHub doesn't bring it; the PPA does)."""
+        hint = Gtk.Label(xalign=0, wrap=True, max_width_chars=60, margin_top=2)
+        hint.set_markup(_("For a better color picker, with palettes and a magnifier, install "
+                          "<a href=\"{url}\">xl-Pipette</a>.").format(url=pipette.PPA))
+        hint.get_style_context().add_class("dim-label")
+        grid.attach(hint, 1, row, 1, 1)
         return row + 1
 
     def _image_colors_row(self, grid: Gtk.Grid, row: int) -> int:

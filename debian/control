@@ -18,7 +18,7 @@ Depends: ${misc:Depends},
          gir1.2-pango-1.0,
          libglib2.0-bin,
          procps
-Recommends: qt5ct
+Recommends: qt5ct, xl-pipette
 Suggests: flatpak
 Description: Good ol' fashioned Linux desktop theming for your Linux Mint Cinnamon desktop
  Theme Roller is a complete custom theme generation tool for your Linux
