@@ -147,6 +147,21 @@ class SettingsTests(unittest.TestCase):
                 settings.apply_preset(defaults(), json.loads(f.read_text()))
 
 
+    def test_import_export_folder_remembered(self):
+        # Import and Export open where you last were (xl_cheese)
+        import os
+        from unittest import mock
+        home = Path(tempfile.mkdtemp())
+        pack = home / "Downloads" / "pack"
+        pack.mkdir(parents=True)
+        with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": str(home / "cfg")}):
+            self.assertIsNone(themes.last_folder())
+            themes.remember_folder(pack / "xl-a.xltheme")
+            self.assertEqual(themes.last_folder(), pack.resolve())
+            pack.rmdir()
+            self.assertIsNone(themes.last_folder())          # gone: the chooser's own default
+
+
 class StyleTests(unittest.TestCase):
     def test_builtin_styles_are_clean(self):
         builtin = sorted((REPO / "styles").iterdir())

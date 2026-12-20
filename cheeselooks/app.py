@@ -2052,8 +2052,11 @@ frame.xl-prev-window > border {{ border: {t['wb.border_width']}px solid {t['wb.b
                                         action=Gtk.FileChooserAction.SAVE)
         chooser.set_current_name(f"{themes.slug(name)}{themes.EXTENSION}")
         chooser.set_do_overwrite_confirmation(True)
+        if themes.last_folder():
+            chooser.set_current_folder(str(themes.last_folder()))
         if chooser.run() == Gtk.ResponseType.ACCEPT:
             dest = Path(chooser.get_filename())
+            themes.remember_folder(dest)
             label = name if name != mine else dest.stem      # the name as typed (xl_cheese)
             try:
                 out = themes.export(label, self.data, dest)
@@ -2069,17 +2072,34 @@ frame.xl-prev-window > border {{ border: {t['wb.border_width']}px solid {t['wb.b
         f.set_name(_("Theme Roller themes"))
         f.add_pattern(f"*{themes.EXTENSION}")
         chooser.add_filter(f)
+        chooser.set_select_multiple(True)       # a theme pack at once
+        if themes.last_folder():
+            chooser.set_current_folder(str(themes.last_folder()))
         if chooser.run() == Gtk.ResponseType.ACCEPT:
-            try:
-                name, notes = themes.import_file(Path(chooser.get_filename()))
-                self.fill_theme_list()
+            files = [Path(p) for p in chooser.get_filenames()]
+            if files:
+                themes.remember_folder(files[0])
+            done, said, name = [], [], None
+            for file in files:
+                try:
+                    name, notes = themes.import_file(file)
+                    done.append(f"“{name}”")
+                    said += notes
+                except (themes.ThemeError, OSError, ValueError) as exc:
+                    said.append(_("Import failed: {problem}").format(problem=f"{file.name}: {exc}"))
+            if len(done) == 1:
+                said.insert(0, _("Imported “{theme}”.").format(theme=name))
+            elif done:
+                said.insert(0, _("Imported: {themes}").format(themes=", ".join(done)))
+            self.fill_theme_list()
+            if name:
                 for r in self.theme_list.get_children():
                     if r.theme_name == name:
                         self.theme_list.select_row(r)       # loads it into the preview
-                self.status.set_text(_("Imported “{theme}”.").format(theme=name) +
-                                     ("\n" + "\n".join(notes) if notes else ""))
-            except (themes.ThemeError, OSError, ValueError) as exc:
-                self.say(_("Import failed: {problem}").format(problem=exc), "error")
+            if len(files) == 1 and not name:
+                self.say(said[0], "error")
+            else:
+                self.status.set_text("\n".join(said))
         chooser.destroy()
 
     def on_apply(self, _button: Gtk.Button) -> None:

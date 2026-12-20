@@ -253,6 +253,27 @@ def delete(name: str) -> None:
 
 # ---------------------------------------------------------------- export / import
 
+def _folder_file() -> Path:
+    return paths.config_dir() / "last-theme-folder"
+
+
+def last_folder() -> Path | None:
+    """The folder you last imported from or exported to, if it's still there
+    (xl_cheese: Import opened the same folder every time)."""
+    try:
+        p = Path(_folder_file().read_text(encoding="utf-8").strip())
+    except OSError:
+        return None
+    return p if p.is_dir() else None
+
+
+def remember_folder(file: Path) -> None:
+    try:
+        _folder_file().parent.mkdir(parents=True, exist_ok=True)
+        _folder_file().write_text(str(Path(file).resolve().parent) + "\n", encoding="utf-8")
+    except OSError:
+        pass                        # only a convenience
+
 def export(name: str, data: dict, dest: Path) -> Path:
     """Write <dest> (.xltheme, a zip): theme.json, plus the style folder when the
     theme uses one of your own styles (built-in styles ship with the tool)."""
