@@ -7,7 +7,7 @@ Theme Roller makes a complete theme for your Linux Mint Cinnamon desktop from a 
 - **[Installing](../README.md#installing)**: from the PPA (updates come through the Update Manager) or the `.deb` on the Releases page.
 - **[A tour of the tabs](../README.md#a-tour-of-the-tabs)**: what each tab of the app does.
 - **[How far Theme Roller reaches](../README.md#how-far-theme-roller-reaches)**: which apps follow your theme, and which need a switch on the Integration tab.
-- **[Uninstalling](../README.md#uninstalling)**: take Theme Roller off your desktop first, then uninstall. If you already uninstalled, there's a one-line command and a list of what to tidy.
+- **[Uninstalling](../README.md#uninstalling)**: **Integration → Remove from my desktop…**, then uninstall. Skipped the first step? Nothing breaks; there's a one-line tidy-up.
 
 The app's own **Documentation** tab has a short note on each tab.
 

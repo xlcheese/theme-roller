@@ -1,6 +1,6 @@
 """Take Theme Roller off your desktop, before uninstalling it (or to start over).
 
-    theme-roller remove        (the app: About → Remove from my desktop…)
+    theme-roller remove        (the app: Integration → Remove from my desktop…)
 
 A package can't tidy what Theme Roller put in your home folder, so this does,
 for you:

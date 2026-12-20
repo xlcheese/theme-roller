@@ -612,6 +612,7 @@ class SettingsWindow(Gtk.ApplicationWindow):
             row = self._icon_preview_row(grid, row)
         if section == "integration":
             row = self._set_aside_row(grid, row)
+            row = self._remove_row(grid, row)
         if section not in ("integration", "about", "docs"):   # integration: Flatpak access is a system change
             box = Gtk.Box(spacing=8, halign=Gtk.Align.START, margin_top=14)
             reset = Gtk.Button(label=_("Reset {tab}").format(tab=dict(TABS)[section]))
@@ -1088,6 +1089,23 @@ class SettingsWindow(Gtk.ApplicationWindow):
         grid.attach(button, 0, row, 2, 1)
         return row + 1
 
+    def _remove_row(self, grid: Gtk.Grid, row: int) -> int:
+        """Before uninstalling: a package can't tidy your home folder, so this
+        does. On Integration, beside Set aside, where it's found (xl_cheese:
+        on About nobody looked for it)."""
+        head = Gtk.Label(xalign=0, margin_top=18)
+        head.set_markup(f"<b>{GLib.markup_escape_text(_('Uninstalling'))}</b>")
+        grid.attach(head, 0, row, 2, 1)
+        note = Gtk.Label(xalign=0, wrap=True, max_width_chars=70,
+                         label=_("Before uninstalling Theme Roller: puts Mint's default theme back and "
+                                 "takes Theme Roller's colors out of your apps"))
+        note.get_style_context().add_class("dim-label")
+        grid.attach(note, 0, row + 1, 2, 1)
+        remove = Gtk.Button(label=_("Remove from my desktop…"), halign=Gtk.Align.START, margin_top=6)
+        remove.connect("clicked", self.on_remove)
+        grid.attach(remove, 0, row + 2, 2, 1)
+        return row + 3
+
     def _pipette_hint_row(self, grid: Gtk.Grid, row: int) -> int:
         """Without xl-Pipette: a line saying where to get it (a Recommends, so
         a .deb from GitHub doesn't bring it; the PPA does)."""
@@ -1095,8 +1113,51 @@ class SettingsWindow(Gtk.ApplicationWindow):
         hint.set_markup(_("For a better color picker, with palettes and a magnifier, install "
                           "<a href=\"{url}\">xl-Pipette</a>.").format(url=pipette.PPA))
         hint.get_style_context().add_class("dim-label")
+        hint.connect("activate-link", lambda _l, _uri: self.show_pipette_install() or True)
         grid.attach(hint, 1, row, 1, 1)
         return row + 1
+
+    def show_pipette_install(self) -> None:
+        """How to install xl-Pipette, for the least effort: one line to copy
+        into a terminal, or the clicks in Software Sources (xl_cheese)."""
+        d = Gtk.Dialog(title=_("Install xl-Pipette"), transient_for=self, modal=True)
+        d.add_button(_("Close"), Gtk.ResponseType.CLOSE)
+        box = d.get_content_area()
+        box.set_spacing(10)
+        for side in ("start", "end", "top", "bottom"):
+            getattr(box, f"set_margin_{side}")(16)
+
+        def text(markup: str, dim: bool = False) -> None:
+            label = Gtk.Label(xalign=0, wrap=True, max_width_chars=64, selectable=True)
+            label.set_markup(markup)
+            if dim:
+                label.get_style_context().add_class("dim-label")
+            box.pack_start(label, False, False, 0)
+
+        text(GLib.markup_escape_text(_("xl-Pipette comes from the same PPA as Theme Roller. To install it, "
+                                       "copy this line into a terminal and press Enter:")))
+        row = Gtk.Box(spacing=6)
+        line = Gtk.Entry(text=pipette.install_command(), editable=False, hexpand=True)
+        line.get_style_context().add_class("monospace")
+        line.set_width_chars(len(line.get_text()))
+        copy = Gtk.Button(label=_("Copy"))
+
+        def copied(_b: Gtk.Button) -> None:
+            Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(line.get_text(), -1)
+            copy.set_label(_("Copied"))
+        copy.connect("clicked", copied)
+        row.pack_start(line, True, True, 0)
+        row.pack_start(copy, False, False, 0)
+        box.pack_start(row, False, False, 0)
+        text(_("Or, without a terminal: open <b>Software Sources</b>, choose <b>PPAs</b>, click <b>Add</b> and "
+               "enter <tt>{ppa}</tt>. Then find xl-Pipette in the <b>Software Manager</b> and install it.")
+             .format(ppa=pipette.PPA_NAME))
+        text(_("Theme Roller uses it as soon as it's installed."), dim=True)
+        box.pack_start(Gtk.LinkButton(uri=pipette.PPA, label=_("The PPA on Launchpad"), halign=Gtk.Align.START),
+                       False, False, 0)
+        d.show_all()
+        d.run()
+        d.destroy()
 
     def _image_colors_row(self, grid: Gtk.Grid, row: int) -> int:
         """Colors from a picture: the wallpaper or any image. Its main colors
@@ -1219,12 +1280,6 @@ class SettingsWindow(Gtk.ApplicationWindow):
             "This program comes with absolutely no warranty.\n"
             "See the <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU General Public License, "
             "version 3 or later</a> for details.")), top=4)
-        # before uninstalling: a package can't tidy your home folder, so this does
-        remove = Gtk.Button(label=_("Remove from my desktop…"), halign=Gtk.Align.CENTER, margin_top=10)
-        remove.set_tooltip_text(_("Before uninstalling Theme Roller: puts Mint's default theme back and "
-                                  "takes Theme Roller's colors out of your apps"))
-        remove.connect("clicked", self.on_remove)
-        box.pack_start(remove, False, False, 0)
         grid.attach(box, 0, 0, 1, 1)
         return grid
 

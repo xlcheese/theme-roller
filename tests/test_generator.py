@@ -195,6 +195,11 @@ class SettingsTests(unittest.TestCase):
                 self.assertEqual(got, want, mode)
         with mock.patch.dict(os.environ, {"PATH": str(Path(tempfile.mkdtemp()))}):
             self.assertFalse(pipette.available())
+        # the line to copy: adds the PPA only when it isn't there yet
+        sources = Path(tempfile.mkdtemp())
+        self.assertTrue(pipette.install_command(str(sources)).startswith("sudo add-apt-repository ppa:xl-cheese/xl-apps && "))
+        (sources / "xl-cheese-xl-apps-resolute.sources").write_text("")
+        self.assertEqual(pipette.install_command(str(sources)), "sudo apt update && sudo apt install xl-pipette")
 
 
 class StyleTests(unittest.TestCase):
