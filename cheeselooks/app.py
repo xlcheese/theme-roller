@@ -2054,7 +2054,7 @@ frame.xl-prev-window > border {{ border: {t['wb.border_width']}px solid {t['wb.b
         chooser.set_do_overwrite_confirmation(True)
         if chooser.run() == Gtk.ResponseType.ACCEPT:
             dest = Path(chooser.get_filename())
-            label = name if name != mine else dest.stem.replace("-", " ").title()
+            label = name if name != mine else dest.stem      # the name as typed (xl_cheese)
             try:
                 out = themes.export(label, self.data, dest)
                 self.status.set_text(_("Exported “{theme}” to {file}").format(theme=label, file=out))
