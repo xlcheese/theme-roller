@@ -1724,7 +1724,8 @@ class RenderAndInstallTests(unittest.TestCase):
                                  "xl-Gummy", "xl-Gummy Dark", "Claude", "Claude Dark", "xl-Pigeon",
                                  "xl-Cakewalk", "xl-Cakewalk Dark", "xl-Bottoms Up", "xl-Bottoms Up Dark",
                                  "Minted", "Minted Dark", "xl-Sa", "xl-Sa Cozy",
-                                 "xl-Vintage", "xl-Organ Harvest", "xl-Material Flat"])
+                                 "xl-Vintage", "xl-Organ Harvest", "xl-Material Flat",
+                                 "xl-CheeseGruv", "xl-CheeseGruv Green Dark"])
         claude = themes.load("Claude")
         self.assertEqual((claude["theme"], claude["style"]["name"], claude["global"]["accent"]),
                          ("Claude", "Claude", "#B85A38"))
