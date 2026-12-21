@@ -475,7 +475,7 @@ def icon_theme_glyph(fn: str, color: str) -> str | None:
     icon theme (or one it inherits) has no SVG for it."""
     from . import reload       # gsettings: which icon theme
     name = ICON_NAMES.get(fn)
-    theme = (reload.get("org.cinnamon.desktop.interface", "icon-theme") if reload.available() else None)
+    theme = (reload.get(*reload.ICON_KEY) if reload.available() else None)
     if not name or not theme:
         return None
     from pathlib import Path
@@ -539,7 +539,8 @@ def _shadow_layers(shadow: str) -> list[tuple[bool, float, float, float, float, 
 
 
 def shadowed_face_svg(face: Face, w: int, h: int, shadow: str,
-                      shape: tuple[str, float, float] = ("smooth", 0.4, 0.4)) -> tuple[str, int]:
+                      shape: tuple[str, float, float] = ("smooth", 0.4, 0.4),
+                      joined: str | None = None) -> tuple[str, int]:
     """The face with its box-shadow layers drawn in (recess, drop shadow, inner
     highlights), for Muffin, which draws a face only as a background image.
     Returns the SVG and the padding round the face it needs for the shadows."""
@@ -569,14 +570,18 @@ def shadowed_face_svg(face: Face, w: int, h: int, shadow: str,
         body.append(f'<rect {rect(pad + x - sp, pad + y - sp, w + 2 * sp, h + 2 * sp, r + sp)} '
                     f'fill="{cc}" fill-opacity="{a:g}"{blur_attr(b)}/>')
     body.append(f'<svg x="{pad}" y="{pad}" width="{w}" height="{h}">'
-                + face_svg(face, w, h, (None, 0), shape).split(">", 1)[1].rsplit("</svg>", 1)[0] + "</svg>")
+                + face_svg(face, w, h, (None, 0), shape, joined).split(">", 1)[1].rsplit("</svg>", 1)[0] + "</svg>")
     if inner:
         bw = 1 if face.border else 0
-        parts.append(f'<clipPath id="in"><rect {rect(pad + bw, pad + bw, w - 2 * bw, h - 2 * bw, r - bw)}/></clipPath>')
+        # a Linked button open to its right neighbour has no right border: its
+        # inner layers reach the edge, as the GTK group's do
+        open_right = bw if joined in ("first", "middle") else 0
+        parts.append(f'<clipPath id="in"><rect {rect(pad + bw, pad + bw, w - 2 * bw + open_right, h - 2 * bw, r - bw)}/></clipPath>')
         for _i, x, y, b, sp, c in inner:
             cc, a = _split_color(c)
-            hole = (f"M{pad + bw + x + sp:g} {pad + bw + y + sp:g}h{w - 2 * bw - 2 * sp:g}"
-                    f"v{h - 2 * bw - 2 * sp:g}h{-(w - 2 * bw - 2 * sp):g}Z")
+            hw = w - 2 * bw - 2 * sp + open_right       # the shade as wide as a closed side's
+            hole = (f"M{pad + bw + x + sp:g} {pad + bw + y + sp:g}h{hw:g}"
+                    f"v{h - 2 * bw - 2 * sp:g}h{-hw:g}Z")
             body.append(f'<path clip-path="url(#in)" fill-rule="evenodd" fill="{cc}" fill-opacity="{a:g}"'
                         f'{blur_attr(b)} d="M-50 -50H{W + 50}V{H + 50}H-50Z{hole}"/>')
     parts.append("</defs>")
@@ -668,6 +673,52 @@ def _joined(order: list[str], fn: str) -> str:
     return "first" if i == 0 else "last" if i == len(order) - 1 else "middle"
 
 
+def _reach(shadow: str) -> tuple[float, float, float, float]:
+    """How far a box-shadow's outer layers reach past the face: left, right, top, bottom."""
+    out = [0.0] * 4
+    for inset, x, y, b, sp, _c in _shadow_layers(shadow):
+        if not inset:
+            for i, v in enumerate((sp + b - x, sp + b + x, sp + b - y, sp + b + y)):
+                out[i] = max(out[i], v)
+    return tuple(out)
+
+
+def _metacity_shadow(style: str, face: Face, joined: str | None) -> str:
+    """A face's box-shadow as Marco draws it into the button's picture."""
+    if face.shape != "rect":
+        return "none"
+    if style == "linked":
+        # the group's recess as strips, its drop shadow under each piece
+        return _group_shadow(face.shadow3, joined or "only", lean=(0, 0))
+    return face.shadow3
+
+
+def metacity_layout(style: str, t: dict[str, str]) -> dict[str, int]:
+    """Marco's button box: the click area, plus room for the face's recess and
+    drop shadow where they reach past it. Marco clips a button's drawing to its
+    box (theme.c), so the box grows into the space round it (the gap to the
+    next button, the bar above and below) by as much, and that space shrinks
+    by the same: nothing moves (xl_cheese: no recess or shadow on MATE).
+    The gap is the style's and Button spacing, as in apps."""
+    g = geometry(style, t)
+    fc = faces(style, t)
+    order = _layout_order(t["wb.button_layout"])
+    total = g.gap + spacing(style, t)
+    gl, gr = total // 2, total - total // 2
+    mx, my = (g.w - g.fw) / 2, (g.h - g.fh) / 2
+    need_h = need_v = 0.0
+    if not g.full_height:
+        for fn in METACITY_ICONS:
+            joined = _joined(order, fn) if style == "linked" else None
+            for state in ("rest", "hover", "pressed", "backdrop"):
+                l, r, top, bottom = _reach(_metacity_shadow(style, fc[(_kind(fn), state)], joined))
+                need_h, need_v = max(need_h, l - mx, r - mx), max(need_v, top - my, bottom - my)
+    e = max(0, min(int(need_h + 0.999), gl, gr))
+    ev = max(0, min(int(need_v + 0.999), g.pad_top, g.pad_bottom))
+    return {"w": g.w + 2 * e, "h": g.h + 2 * ev, "gap_left": gl - e, "gap_right": gr - e,
+            "pad_top": g.pad_top - ev, "pad_bottom": g.pad_bottom - ev}
+
+
 def metacity(style: str, t: dict[str, str]) -> tuple[dict[str, str], dict[str, str]]:
     """(tokens, files): draw ops for every function x state, and the SVG files they use."""
     g = geometry(style, t)
@@ -688,7 +739,13 @@ def metacity(style: str, t: dict[str, str]) -> tuple[dict[str, str], dict[str, s
         name = _name("face", face.shape, face.top, face.bottom, face.border and _split_color(face.border)[0],
                      str(face.radius), face.bar, corner_[0], str(corner_[1]), str(face.size),
                      *(str(v) for v in shape), joined)
-        files[name] = face_svg(face, g.fw, g.fh, corner_, shape, joined)
+        if face.shape == "rect" and not corner_[0]:
+            # its highlight, shade, recess and drop shadow, as GTK draws them
+            shadow = _metacity_shadow(style, face, joined)
+            name = name[:-4] + "-" + hashlib.md5(shadow.encode()).hexdigest()[:8] + ".svg"
+            files[name] = shadowed_face_svg(face, g.fw, g.fh, shadow, shape, joined)[0]
+        else:
+            files[name] = face_svg(face, g.fw, g.fh, corner_, shape, joined)
         return f'\t<image filename="{name}" {CENTER}/>\n'
 
     def glyph_op(fn: str, color: str | None, grow: float = 1.0) -> str:
@@ -1261,10 +1318,11 @@ def tokens(t: dict[str, str]) -> dict[str, str]:
     CSS, and the SVG files they use (as "file:<path>" tokens)."""
     style = t["wb.button_style"]
     g = geometry(style, t)
+    lay = metacity_layout(style, t)
     out = {
-        "wb.tb_w": str(g.w), "wb.tb_h": str(g.h),
-        "wb.button_pad_top": str(g.pad_top), "wb.button_pad_bottom": str(g.pad_bottom),
-        "wb.button_gap": str(g.gap // 2),
+        "wb.tb_w": str(lay["w"]), "wb.tb_h": str(lay["h"]),
+        "wb.button_pad_top": str(lay["pad_top"]), "wb.button_pad_bottom": str(lay["pad_bottom"]),
+        "wb.button_gap_left": str(lay["gap_left"]), "wb.button_gap_right": str(lay["gap_right"]),
         "wb.edge": str(g.edge + int(t["wb.border_width"])),
     }
     ops, mfiles = metacity(style, t)

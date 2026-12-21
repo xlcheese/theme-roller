@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import copy
 import json
+import shutil
 import re
 import zipfile
 from pathlib import Path
@@ -253,6 +254,27 @@ def delete(name: str) -> None:
 
 # ---------------------------------------------------------------- export / import
 
+def _folder_file() -> Path:
+    return paths.config_dir() / "last-theme-folder"
+
+
+def last_folder() -> Path | None:
+    """The folder you last imported from or exported to, if it's still there
+    (xl_cheese: Import opened the same folder every time)."""
+    try:
+        p = Path(_folder_file().read_text(encoding="utf-8").strip())
+    except OSError:
+        return None
+    return p if p.is_dir() else None
+
+
+def remember_folder(file: Path) -> None:
+    try:
+        _folder_file().parent.mkdir(parents=True, exist_ok=True)
+        _folder_file().write_text(str(Path(file).resolve().parent) + "\n", encoding="utf-8")
+    except OSError:
+        pass                        # only a convenience
+
 def export(name: str, data: dict, dest: Path) -> Path:
     """Write <dest> (.xltheme, a zip): theme.json, plus the style folder when the
     theme uses one of your own styles (built-in styles ship with the tool)."""
@@ -275,49 +297,99 @@ def export(name: str, data: dict, dest: Path) -> Path:
     return dest
 
 
-def import_file(src: Path) -> tuple[str, list[str]]:
-    """Install a .xltheme: its style (if included) and the theme. Returns the
-    theme's name and plain-language notes (a newer format, renamed name...)."""
-    notes: list[str] = []
+def _read_xltheme(src: Path) -> tuple[dict, list[str]]:
     with zipfile.ZipFile(src) as z:
         names = z.namelist()
         if "theme.json" not in names:
             raise ThemeError(_("{file} isn't a Theme Roller theme file").format(file=Path(src).name))
-        doc = json.loads(z.read("theme.json"))
-        if doc.get("format", 1) > FORMAT:
-            notes.append(_("This theme was made with a newer Theme Roller ({version}). Some of it may "
-                           "not show as intended; updating Theme Roller is recommended.").format(
-                version=doc.get("tool_version", "?")))
-        style_name = doc["settings"].get("style", {}).get("name")
-        if doc.get("style_included") and style_name:
-            target = paths.style_dirs()[0] / slug(style_name)
-            if target.exists():
-                notes.append(_("You already have a style folder “{folder}”: kept yours, so the theme "
-                               "uses your copy of that style.").format(folder=target.name))
-            else:
-                for n in names:
-                    if n.startswith("style/") and not n.endswith("/"):
-                        rel = Path(n).relative_to("style")
-                        if ".." in rel.parts:
-                            raise ThemeError(_("the theme file contains an unsafe path"))
-                        out = target / rel
-                        out.parent.mkdir(parents=True, exist_ok=True)
-                        out.write_bytes(z.read(n))
-    name = doc["name"]
-    if len(name) > MAX_NAME:
-        notes.append(_("The theme's name was longer than {count} characters: shortened to “{theme}”.")
-                     .format(count=MAX_NAME, theme=name[:MAX_NAME].rstrip()))
-        name = name[:MAX_NAME].rstrip()
+        return json.loads(z.read("theme.json")), names
+
+
+def _short(name: str) -> str:
+    return name[:MAX_NAME].rstrip() if len(name) > MAX_NAME else name
+
+
+def _copy_name(name: str) -> str:
     existing = {n for n, _f, _b in list_themes()}
-    final = name
-    i = 2
+    final, i = name, 2
     while final in existing or final == CUSTOM:
         final = f"{name} ({i})"
         i += 1
-    if final != name:
-        notes.append(_("A theme called “{theme}” already exists: imported as “{copy}”.").format(
-            theme=name, copy=final))
-    f = user_dir() / f"{slug(final)}.json"
+    return final
+
+
+def name_clash(src: Path) -> tuple[str, str | None, str]:
+    """Before importing: (the theme's name, whose theme already has it, the
+    name a kept copy would get). Whose: None (no clash), "yours" (one of your
+    themes: it can be replaced) or "builtin" (built-in, or Custom: it can't)."""
+    doc, _names = _read_xltheme(src)
+    name = _short(doc["name"])
+    if name == CUSTOM:
+        return name, "builtin", _copy_name(name)
+    for n, _f, builtin in list_themes():
+        if n == name:
+            return name, "builtin" if builtin else "yours", _copy_name(name)
+    return name, None, name
+
+
+def import_file(src: Path, clash: str = "keep") -> tuple[str, list[str]]:
+    """Install a .xltheme: its style (if included) and the theme. Returns the
+    theme's name and plain-language notes (a newer format, renamed name...).
+
+    clash: what to do when you already have a theme by that name (the app asks,
+    name_clash()): "keep" both (the new one as "Name (2)"), or "replace" yours,
+    and its style with the one in the file, so an updated theme brings its
+    updated style (xl_cheese: an import kept the old style). A built-in theme
+    is never replaced: both are kept."""
+    notes: list[str] = []
+    doc, names = _read_xltheme(src)
+    if doc.get("format", 1) > FORMAT:
+        notes.append(_("This theme was made with a newer Theme Roller ({version}). Some of it may "
+                       "not show as intended; updating Theme Roller is recommended.").format(
+            version=doc.get("tool_version", "?")))
+    name = _short(doc["name"])
+    if name != doc["name"]:
+        notes.append(_("The theme's name was longer than {count} characters: shortened to “{theme}”.")
+                     .format(count=MAX_NAME, theme=name))
+    _given, whose, copy_name = name_clash(src)
+    replacing = whose == "yours" and clash == "replace"
+    style_name = doc["settings"].get("style", {}).get("name")
+    if doc.get("style_included") and style_name:
+        target = paths.style_dirs()[0] / slug(style_name)
+        if target.exists() and not replacing:
+            notes.append(_("You already have a style folder “{folder}”: kept yours, so the theme "
+                           "uses your copy of that style.").format(folder=target.name))
+        else:
+            with zipfile.ZipFile(src) as z:
+                files = {}
+                for n in names:
+                    if n.startswith("style/") and not n.endswith("/"):
+                        rel = Path(n).relative_to("style")
+                        if ".." in rel.parts or rel.is_absolute():
+                            raise ThemeError(_("the theme file contains an unsafe path"))
+                        files[rel] = z.read(n)
+            if files:
+                if target.exists():
+                    shutil.rmtree(target)          # replacing: the file's style, whole
+                for rel, data in files.items():
+                    out = target / rel
+                    out.parent.mkdir(parents=True, exist_ok=True)
+                    out.write_bytes(data)
+    if replacing:
+        final = name
+        f, _builtin = find(name)
+    else:
+        final = copy_name if whose else name
+        if final != name:
+            notes.append(_("A theme called “{theme}” already exists: imported as “{copy}”.").format(
+                theme=name, copy=final))
+        # a file name of its own: two names can share one (xl-GummyGruv and
+        # "Xl Gummygruv"), and the import mustn't write over the other theme
+        f = user_dir() / f"{slug(final)}.json"
+        i = 2
+        while f.exists():
+            f = user_dir() / f"{slug(final)}-{i}.json"
+            i += 1
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps({**doc, "name": final}, indent=2) + "\n", encoding="utf-8")
     try:

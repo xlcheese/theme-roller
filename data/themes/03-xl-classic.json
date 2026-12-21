@@ -15,11 +15,7 @@
       "panel_height": 34
     },
     "window_borders": {
-      "separate_colors": true,
-      "title_bar": "#5178B2",
-      "title_text": "#FFFFFF",
-      "border": "#5178B2",
-      "title_bar_height": 40,
+            "title_bar_height": 40,
       "title_gradient": 24,
       "window_roundness": 40,
       "button_style": "classic",

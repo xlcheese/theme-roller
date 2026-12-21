@@ -18,6 +18,9 @@ gradient = 5
 depth = 50
 panel_opacity = 80
 panel_roundness = 0
+panel_gradient = 6
+menu_roundness = 100
+menu_item_roundness = 100
 
 [edges.raised]
 border    = "darker(bg, 0.08)"
@@ -70,6 +73,7 @@ menubar_item   = { hover_color = "menubar_hover" }
 panel_button   = { edge = "panel_raised", hover_edge = "panel_hover", color = "darker(button, 0.04)", hover_color = "lift(button, 0.45)", active_marker = "none", selected_color = "darker(button, 0.25)", selected_border = "darker(button, 0.15)", spacing = 3 }
 
 [title_bar]
+border = "accent"
 highlight      = 0.15   # light title bars (the default)
 highlight_dark = 0.0   # dark title bars, i.e. light title text
 

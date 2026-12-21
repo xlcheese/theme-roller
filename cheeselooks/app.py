@@ -29,7 +29,7 @@ import re
 import shutil
 import threading
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import gi
 
@@ -38,7 +38,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango  # noqa: E402
 
-from . import cli, editor, flatpak, imagecolors, palette as pal, panelmarker, paths, icons, qt, reload, render, settings, styles, themes, titlebuttons, tokens, velocitty, watch  # noqa: E402
+from . import cli, desktop, editor, eyedropper, flatpak, pipette, imagecolors, palette as pal, panelmarker, paths, icons, qt, reload, render, settings, styles, themes, titlebuttons, tokens, velocitty, watch  # noqa: E402
 from . import shape  # noqa: E402
 from .i18n import _, N_  # noqa: E402
 from .shape import DEFAULT_PANEL_HEIGHT  # noqa: E402
@@ -58,7 +58,7 @@ ICON_NOTE = _("Folders recolored: the folder color (the front) follows your acce
               "Icons follows the theme again. Every other icon stays as in your current icon theme. Apply to "
               "use them.")
 REPO_URL = "https://github.com/xlcheese/theme-roller"
-DOCS_URL = REPO_URL + "/tree/HEAD/docs"     # HEAD: the default branch
+DOCS_URL = REPO_URL + "/blob/HEAD/docs/README.md"     # HEAD: the default branch
 TIP_URL = "https://www.paypal.com/donate/?hosted_button_id=SDDYDENKXPCWN"   # About: a tip for the author ("" hides it)
 # Documentation tab: short notes on each part of the app (the full docs are online)
 DOC_NOTES = [
@@ -144,6 +144,34 @@ SECTION_NOTES = {
 }
 GATES = {"separate_colors": True, "custom": True, "follow_global": False}  # value set when a sibling changes
 HIDDEN = set(GATES) | {"style_chosen"} | ({"round_bottom"} if not tokens.ROUND_BOTTOM_READY else set())
+# Mint's menu on MATE (mintmenu) opens a window with no see-through (RGBA)
+# visual: no theme can round it or make it see-through. Menu style isn't
+# shown there at all: menus follow Global's roundness (tokens.build), as
+# MATE's menu hovers look like its buttons anyway (xl_cheese)
+MATE_SKIPPED = {("panel", "menu_shape", "roundness"), ("panel", "menu_shape", "item_roundness"),
+                ("panel", "menu_opacity")}
+APP_ID = "io.github.xlcheese.ThemeRoller"
+
+
+def _set_window_icon() -> None:
+    """Every window's icon (MATE's window list shows only what a window sets;
+    Cinnamon finds it through the menu entry). Installed, from the icon theme;
+    run from a checkout, the repository's own pictures."""
+    if Gtk.IconTheme.get_default().has_icon(APP_ID):
+        Gtk.Window.set_default_icon_name(APP_ID)
+        return
+    pictures = paths.data_dir() / "data" / "icons"
+    files = sorted((pictures / "app").glob("*.png")) + [pictures / "xl-cheeselooks-256.png"]
+    icons_list = []
+    for f in files:
+        try:
+            icons_list.append(GdkPixbuf.Pixbuf.new_from_file(str(f)))
+        except GLib.Error:
+            pass
+    if icons_list:
+        Gtk.Window.set_default_icon_list(icons_list)
+
+
 def _integration_note(text: str) -> Gtk.Label:
     """The explanation under an Integration switch: indented under its title and
     as wide as the tab, so it takes a few lines rather than many."""
@@ -252,6 +280,23 @@ def _rgba(hex_color: str) -> Gdk.RGBA:
     c = Gdk.RGBA()
     c.parse(hex_color)
     return c
+
+
+class SwatchButton(Gtk.ColorButton):
+    """A colour button that opens xl-Pipette when it's installed (pipette.py),
+    and GTK's colour editor when it isn't, or when xl-Pipette won't start.
+    open_pipette(button) returns False when there's no xl-Pipette to open."""
+
+    def __init__(self, open_pipette: Callable[["SwatchButton"], bool]):
+        super().__init__(use_alpha=False, show_editor=True)        # straight to the editor
+        self.open_pipette = open_pipette
+
+    def do_clicked(self) -> None:
+        if not self.open_pipette(self):
+            Gtk.ColorButton.do_clicked(self)
+
+    def gtk_editor(self) -> None:
+        Gtk.ColorButton.do_clicked(self)
 
 
 def _same(a: dict, b: dict) -> bool:
@@ -512,6 +557,8 @@ class SettingsWindow(Gtk.ApplicationWindow):
             heading = dict(PANEL_LAYOUT)
             rules.sort(key=lambda r: order.index(r[0]) if r[0] in order else -1)   # colors first
         for path, kind, extra in rules:
+            if path in MATE_SKIPPED and reload.DESKTOP == desktop.MATE:
+                continue                            # Mint's menu on MATE can't take them
             under = heading.get(path, path[1] if len(path) == 3 else None)
             if under and under != group:
                 group = under
@@ -535,6 +582,13 @@ class SettingsWindow(Gtk.ApplicationWindow):
             ctl = self._control(path, kind, extra)
             grid.attach(ctl, 1, row, 1, 1)
             row += 1
+            if path == ("details", "scrollbars", "mode") and reload.DESKTOP == desktop.MATE:
+                # mate-session hands the overlay setting to apps at login only
+                note = Gtk.Label(label=_("On MATE, apps take a new Mode after you log out and back in."),
+                                 xalign=0, wrap=True, max_width_chars=60)
+                note.get_style_context().add_class("dim-label")
+                grid.attach(note, 0, row, 2, 1)
+                row += 1
             if path == ("details", "scrollbars", "width"):
                 # Cinnamon's own scrollbar width wins over every theme's
                 self.sb_override_note = Gtk.Label(xalign=0, wrap=True, max_width_chars=60, no_show_all=True)
@@ -552,10 +606,13 @@ class SettingsWindow(Gtk.ApplicationWindow):
                     row += 1
             if path == ("global", "text"):
                 row = self._image_colors_row(grid, row)
+                if not pipette.available():
+                    row = self._pipette_hint_row(grid, row)
         if section == "icons":
             row = self._icon_preview_row(grid, row)
         if section == "integration":
             row = self._set_aside_row(grid, row)
+            row = self._remove_row(grid, row)
         if section not in ("integration", "about", "docs"):   # integration: Flatpak access is a system change
             box = Gtk.Box(spacing=8, halign=Gtk.Align.START, margin_top=14)
             reset = Gtk.Button(label=_("Reset {tab}").format(tab=dict(TABS)[section]))
@@ -575,10 +632,18 @@ class SettingsWindow(Gtk.ApplicationWindow):
             return self._glyph_picker(path, extra)
         if kind in ("color", "color?"):
             box = Gtk.Box(spacing=10)
-            button = Gtk.ColorButton(use_alpha=False, show_editor=True)   # straight to the editor
+            button = SwatchButton(lambda b: self._open_pipette(b, path))
             button.connect("color-set", lambda b: self.changed(path, _hex(b.get_rgba())))
             value = Gtk.Label(xalign=0, selectable=True)
             box.pack_start(button, False, False, 0)
+            if not pipette.available():
+                # GTK's editor lost its eyedropper on Mint 27 and MATE (see
+                # eyedropper.py); xl-Pipette has its own
+                dropper = Gtk.Button.new_from_icon_name("color-select-symbolic", Gtk.IconSize.BUTTON)
+                dropper.set_tooltip_text(_("Pick a color from the screen"))
+                dropper.connect("clicked", lambda b: eyedropper.pick(
+                    b, lambda hexc: hexc and self.changed(path, hexc)))
+                box.pack_start(dropper, False, False, 0)
             box.pack_start(value, False, False, 0)
             if path == ("icons", "second_color"):
                 # xl-Big Baddy: takes the racing stripes off (shown while they're on)
@@ -627,6 +692,32 @@ class SettingsWindow(Gtk.ApplicationWindow):
         combo.connect("changed", lambda c: c.get_active_id() and self.changed(path, c.get_active_id()))
         self.controls[path] = (combo, kind)
         return combo
+
+    def _open_pipette(self, button: SwatchButton, path: tuple[str, ...]) -> bool:
+        """A swatch was clicked: pick in xl-Pipette, the preview following each
+        change; Cancel puts back what was there. False: not installed."""
+        if not pipette.available():
+            return False
+        if getattr(self, "_pipette", None) and self._pipette.running:
+            return True                         # one at a time: that window is still open
+        # Cancel puts back this colour's group (the colour, the switch it turned
+        # on, the folder colour it took along), not what else changed meanwhile
+        before = copy.deepcopy(_get(self.data, path[:-1]))
+        label = LABELS.get(path[-1], _(path[-1].replace("_", " ").capitalize()))
+        tab = dict(TABS).get(path[0])
+        title = f"{tab}: {label}" if tab else label
+
+        def done(color: str | None) -> None:
+            if color:
+                self.changed(path, color)
+            else:
+                _set(self.data, path[:-1], before)
+                self.after_change()
+
+        self._pipette = pipette.Session(_hex(button.get_rgba()), title,
+                                        live=lambda c: self.changed(path, c), done=done,
+                                        failed=button.gtk_editor)
+        return True
 
     GLYPHS_PER_ROW = 3
 
@@ -998,6 +1089,93 @@ class SettingsWindow(Gtk.ApplicationWindow):
         grid.attach(button, 0, row, 2, 1)
         return row + 1
 
+    def _remove_row(self, grid: Gtk.Grid, row: int) -> int:
+        """Before uninstalling: a package can't tidy your home folder, so this
+        does. On Integration, beside Set aside, where it's found (xl_cheese:
+        on About nobody looked for it)."""
+        head = Gtk.Label(xalign=0, margin_top=18)
+        head.set_markup(f"<b>{GLib.markup_escape_text(_('Uninstalling'))}</b>")
+        grid.attach(head, 0, row, 2, 1)
+        note = Gtk.Label(xalign=0, wrap=True, max_width_chars=70,
+                         label=_("Before uninstalling Theme Roller: puts Mint's default theme back and "
+                                 "takes Theme Roller's colors out of your apps"))
+        note.get_style_context().add_class("dim-label")
+        grid.attach(note, 0, row + 1, 2, 1)
+        remove = Gtk.Button(label=_("Remove from my desktop…"), halign=Gtk.Align.START, margin_top=6)
+        remove.connect("clicked", self.on_remove)
+        grid.attach(remove, 0, row + 2, 2, 1)
+        return row + 3
+
+    def _pipette_hint_row(self, grid: Gtk.Grid, row: int) -> int:
+        """Without xl-Pipette: a line saying where to get it (a Recommends, so
+        a .deb from GitHub doesn't bring it; the PPA does)."""
+        hint = Gtk.Label(xalign=0, wrap=True, max_width_chars=60, margin_top=2)
+        hint.set_markup(_("For a better color picker, with palettes and a magnifier, install "
+                          "<a href=\"{url}\">xl-Pipette</a>.").format(url=pipette.PPA))
+        hint.get_style_context().add_class("dim-label")
+        hint.connect("activate-link", lambda _l, _uri: self.show_pipette_install() or True)
+        grid.attach(hint, 1, row, 1, 1)
+        return row + 1
+
+    def show_pipette_install(self) -> None:
+        """How to install xl-Pipette, for the least effort: one line to copy
+        into a terminal, or the clicks in Software Sources (xl_cheese)."""
+        d = Gtk.Dialog(title=_("Install xl-Pipette"), transient_for=self, modal=True)
+        d.add_button(_("Close"), Gtk.ResponseType.CLOSE)
+        box = d.get_content_area()
+        box.set_spacing(10)
+        for side in ("start", "end", "top", "bottom"):
+            getattr(box, f"set_margin_{side}")(16)
+
+        def text(markup: str, dim: bool = False) -> None:
+            # width_chars too: wrapped labels otherwise ask for the height of
+            # their narrowest wrap, leaving the window a blank bottom
+            label = Gtk.Label(xalign=0, wrap=True, width_chars=56, max_width_chars=56, selectable=True)
+            label.set_markup(markup)
+            if dim:
+                label.get_style_context().add_class("dim-label")
+            box.pack_start(label, False, False, 0)
+
+        text(GLib.markup_escape_text(_("xl-Pipette comes from the same PPA as Theme Roller. To install it, "
+                                       "copy this into a terminal and press Enter:")))
+        row = Gtk.Box(spacing=6)
+        # a code box, as forums show commands: three lines that paste as one
+        # command (each ends in a backslash), so the PPA's "Press Enter"
+        # can't swallow the next line (xl_cheese: one line made it too wide)
+        code = Gtk.TextView(editable=False, cursor_visible=False, monospace=True,
+                            left_margin=8, right_margin=8, top_margin=6, bottom_margin=6)
+        code.get_buffer().set_text(pipette.INSTALL_COMMAND)
+        frame = Gtk.Frame(hexpand=True)
+        frame.add(code)
+        copy = Gtk.Button(label=_("Copy"), valign=Gtk.Align.START)
+
+        def copied(_b: Gtk.Button) -> None:
+            # Ctrl+Shift+V pastes the clipboard; a middle click pastes what's
+            # highlighted, so the text is selected too (a text view offers its
+            # selection for that); store(): the clipboard manager keeps it
+            # after Theme Roller closes
+            board = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
+            board.set_text(pipette.INSTALL_COMMAND, -1)
+            board.store()
+            buffer = code.get_buffer()
+            code.grab_focus()
+            buffer.select_range(buffer.get_start_iter(), buffer.get_end_iter())
+            copy.set_label(_("Copied"))
+        copy.connect("clicked", copied)
+        row.pack_start(frame, True, True, 0)
+        row.pack_start(copy, False, False, 0)
+        box.pack_start(row, False, False, 0)
+        text(GLib.markup_escape_text(_("In a terminal, paste with Ctrl+Shift+V or a middle click.")), dim=True)
+        text(_("Or, without a terminal: open <b>Software Sources</b>, choose <b>PPAs</b>, click <b>Add</b> and "
+               "enter <tt>{ppa}</tt>. Then find xl-Pipette in the <b>Software Manager</b> and install it.")
+             .format(ppa=pipette.PPA_NAME))
+        text(_("Theme Roller uses it as soon as it's installed."), dim=True)
+        box.pack_start(Gtk.LinkButton(uri=pipette.PPA, label=_("The PPA on Launchpad"), halign=Gtk.Align.START),
+                       False, False, 0)
+        d.show_all()
+        d.run()
+        d.destroy()
+
     def _image_colors_row(self, grid: Gtk.Grid, row: int) -> int:
         """Colors from a picture: the wallpaper or any image. Its main colors
         show as swatches, the best one becomes the accent; any swatch can be
@@ -1019,7 +1197,7 @@ class SettingsWindow(Gtk.ApplicationWindow):
         box.pack_start(pick, False, False, 0)
         # the picture's colors go under the buttons (beside them they widened the
         # window); hidden until there are some
-        self.image_swatches = Gtk.Box(spacing=3, halign=Gtk.Align.START)
+        self.image_swatches = Gtk.Box(halign=Gtk.Align.START)   # linked: no spacing, or the right borders go missing
         self.image_swatches.get_style_context().add_class("linked")
         self.image_swatches.set_no_show_all(True)
         column.pack_start(self.image_swatches, False, False, 0)
@@ -1119,12 +1297,6 @@ class SettingsWindow(Gtk.ApplicationWindow):
             "This program comes with absolutely no warranty.\n"
             "See the <a href='https://www.gnu.org/licenses/gpl-3.0.html'>GNU General Public License, "
             "version 3 or later</a> for details.")), top=4)
-        # before uninstalling: a package can't tidy your home folder, so this does
-        remove = Gtk.Button(label=_("Remove from my desktop…"), halign=Gtk.Align.CENTER, margin_top=10)
-        remove.set_tooltip_text(_("Before uninstalling Theme Roller: puts Mint's default theme back and "
-                                  "takes Theme Roller's colors out of your apps"))
-        remove.connect("clicked", self.on_remove)
-        box.pack_start(remove, False, False, 0)
         grid.attach(box, 0, 0, 1, 1)
         return grid
 
@@ -1451,6 +1623,9 @@ class SettingsWindow(Gtk.ApplicationWindow):
     def _extra_css(self, t: dict[str, str]) -> str:
         """The drawn panel and the terminal sample, from the same tokens."""
         pb = "panel.w.panel_button."
+        # Mint's menu on MATE is square and solid whatever the theme (MATE_SKIPPED)
+        on_mate = reload.DESKTOP == desktop.MATE
+        mr, mo = ("0", "1") if on_mate else (t["menu.r2"], t["menu.opacity"])
         kind = t.get(pb + "active_marker", "none")
         marker = "none"
         if kind != "none":     # the focused window's marker, as the real panel draws it
@@ -1474,11 +1649,11 @@ class SettingsWindow(Gtk.ApplicationWindow):
   border-top: 1px solid {t['panel.border']}; border-bottom: 1px solid {t['panel.bar_line']};
   padding: 3px 4px; color: {t['panel.text']}; }}
 .xl-prev-panel label {{ color: {t['panel.text']}; font-weight: {t['panel.label_weight']}; }}
-.xl-prev-menu {{ color: {t['menu.text']}; background-color: rgba({t['menu.menu_bg_rgb']}, {t['menu.opacity']});
-  border: 1px solid {pal.rgba(t['menu.border'], 0.9)}; border-radius: {t['menu.r2']}px {t['menu.r2']}px 0 0;
+.xl-prev-menu {{ color: {t['menu.text']}; background-color: rgba({t['menu.menu_bg_rgb']}, {mo});
+  border: 1px solid {pal.rgba(t['menu.border'], 0.9)}; border-radius: {mr}px {mr}px 0 0;
   border-bottom-width: 0; padding: 8px; }}
 .xl-prev-menu label {{ color: {t['menu.text']}; }}
-.xl-prev-favs {{ background-color: {t['menu.fav_bg']}; border-radius: {t['menu.r2']}px; padding: 4px; }}
+.xl-prev-favs {{ background-color: {t['menu.fav_bg']}; border-radius: {mr}px; padding: 4px; }}
 .xl-prev-fav {{ min-width: 22px; min-height: 22px; color: {pal.rgba(t['menu.text'], 0.55)}; }}
 .xl-prev-mitem {{ padding: 4px 10px; min-width: 96px; border-radius: {t['menu.item_r']}px;
   border: 1px solid transparent; }}
@@ -1747,6 +1922,20 @@ frame.xl-prev-window > border {{ border: {t['wb.border_width']}px solid {t['wb.b
 
     def _effective_color(self, path: tuple[str, ...], theme: dict[str, str]) -> str:
         name = path[-1]
+        if path[0] == "window_borders" and name in ("title_bar", "title_text", "border"):
+            # what the style works out from your colors (xl-Classic: the accent)
+            g = self.data["global"]
+            try:
+                style, _missing = self._style(self.data)
+                styled = tokens._derive(style, g["accent"], g["bg"], g["text"], 1.0)
+                # yours left out for this one only: the others still count, as on
+                # the desktop (xl_cheese: xl-Classic's border follows the title
+                # bar, so a title bar you pick takes the border with it)
+                follow = tokens.title_colors({**self.data["window_borders"], name: None},
+                                             style, styled)
+                return follow[("title_bar", "title_text", "border").index(name)]
+            except (styles.StyleError, KeyError, ValueError):
+                pass
         if name == "title_bar":
             return theme["header"]
         if name == "bg":
@@ -1758,6 +1947,15 @@ frame.xl-prev-window > border {{ border: {t['wb.border_width']}px solid {t['wb.b
         if path[:2] == ("details", "tooltips"):
             return theme["menu_bg"] if name == "bg" else theme["text"]
         if path[:2] == ("details", "focus_ring"):
+            g = self.data["global"]
+            try:
+                style, _missing = self._style(self.data)
+                styled = tokens._derive(style, g["accent"], g["bg"], g["text"], 1.0)
+                follow = tokens.focus_color({"custom": False}, style, styled)
+                if follow:
+                    return follow
+            except (styles.StyleError, KeyError, ValueError):
+                pass
             return pal.mix(theme["bg"], theme["text"], 0.25)     # the default: text at 25%
         if path == ("icons", "second_color"):                    # the default: a shade darker than the folder
             return icons.colours(theme, self.data["icons"])["backfolder"]
@@ -1983,9 +2181,12 @@ frame.xl-prev-window > border {{ border: {t['wb.border_width']}px solid {t['wb.b
                                         action=Gtk.FileChooserAction.SAVE)
         chooser.set_current_name(f"{themes.slug(name)}{themes.EXTENSION}")
         chooser.set_do_overwrite_confirmation(True)
+        if themes.last_folder():
+            chooser.set_current_folder(str(themes.last_folder()))
         if chooser.run() == Gtk.ResponseType.ACCEPT:
             dest = Path(chooser.get_filename())
-            label = name if name != mine else dest.stem.replace("-", " ").title()
+            themes.remember_folder(dest)
+            label = name if name != mine else dest.stem      # the name as typed (xl_cheese)
             try:
                 out = themes.export(label, self.data, dest)
                 self.status.set_text(_("Exported “{theme}” to {file}").format(theme=label, file=out))
@@ -2000,18 +2201,86 @@ frame.xl-prev-window > border {{ border: {t['wb.border_width']}px solid {t['wb.b
         f.set_name(_("Theme Roller themes"))
         f.add_pattern(f"*{themes.EXTENSION}")
         chooser.add_filter(f)
+        chooser.set_select_multiple(True)       # a theme pack at once
+        if themes.last_folder():
+            chooser.set_current_folder(str(themes.last_folder()))
         if chooser.run() == Gtk.ResponseType.ACCEPT:
-            try:
-                name, notes = themes.import_file(Path(chooser.get_filename()))
-                self.fill_theme_list()
+            files = [Path(p) for p in chooser.get_filenames()]
+            if files:
+                themes.remember_folder(files[0])
+            done, said, name, failed = [], [], None, False
+            remembered: dict[str, str] = {}     # "yours" / "builtin" -> the answer for the rest
+            for i, file in enumerate(files):
+                try:
+                    given, whose, copy_name = themes.name_clash(file)
+                    clash = "keep"
+                    if whose:
+                        # a theme by that name already: ask (xl_cheese: imports
+                        # quietly became "Name (2)", or kept an old style)
+                        clash = remembered.get(whose) or ""
+                        if not clash:
+                            more = any(themes.name_clash(f)[1] == whose for f in files[i + 1:])
+                            clash, rest = self._ask_name_clash(given, whose, copy_name, more)
+                            if rest:
+                                remembered[whose] = clash
+                        if clash == "skip":
+                            said.append(_("Skipped “{theme}”.").format(theme=given))
+                            continue
+                    imported, notes = themes.import_file(file, clash)
+                    name = imported
+                    done.append(f"“{imported}”")
+                    if clash == "replace":
+                        said.append(_("Replaced your “{theme}”, and its style.").format(theme=imported))
+                        notes = [n for n in notes if "already exists" not in n]
+                    elif whose:
+                        notes = [n for n in notes if imported not in n]     # they chose it: no need to say
+                    said += notes
+                except (themes.ThemeError, OSError, ValueError) as exc:
+                    said.append(_("Import failed: {problem}").format(problem=f"{file.name}: {exc}"))
+                    failed = True
+            if len(done) == 1:
+                said.insert(0, _("Imported “{theme}”.").format(theme=name))
+            elif done:
+                said.insert(0, _("Imported: {themes}").format(themes=", ".join(done)))
+            self.fill_theme_list()
+            if name:
                 for r in self.theme_list.get_children():
                     if r.theme_name == name:
                         self.theme_list.select_row(r)       # loads it into the preview
-                self.status.set_text(_("Imported “{theme}”.").format(theme=name) +
-                                     ("\n" + "\n".join(notes) if notes else ""))
-            except (themes.ThemeError, OSError, ValueError) as exc:
-                self.say(_("Import failed: {problem}").format(problem=exc), "error")
+            if len(files) == 1 and failed:
+                self.say(said[0], "error")
+            else:
+                self.status.set_text("\n".join(said))
         chooser.destroy()
+
+    def _ask_name_clash(self, name: str, whose: str, copy_name: str, more: bool) -> tuple[str, bool]:
+        """You already have a theme called that: replace it (yours only),
+        keep both, or skip this one. Returns (answer, for the rest too)."""
+        if whose == "builtin":
+            text = _("“{theme}” is one of Theme Roller's built-in themes.").format(theme=name)
+            detail = _("Built-in themes can't be replaced. Keep both (the one you're importing is "
+                       "saved as “{copy}”), or skip it.").format(copy=copy_name)
+        else:
+            text = _("You already have a theme called “{theme}”.").format(theme=name)
+            detail = _("Replace yours with the one you're importing (its style too), or keep both: "
+                       "the new one is saved as “{copy}”.").format(copy=copy_name)
+        d = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
+                              text=text)
+        d.format_secondary_text(detail)
+        d.add_button(_("Skip"), Gtk.ResponseType.REJECT)
+        d.add_button(_("Keep Both"), Gtk.ResponseType.NO)
+        if whose != "builtin":
+            d.add_button(_("Replace"), Gtk.ResponseType.YES)
+        d.set_default_response(Gtk.ResponseType.NO)
+        rest = Gtk.CheckButton(label=_("Do the same for the other themes with names you already have"))
+        if more:
+            d.get_message_area().pack_start(rest, False, False, 6)
+            rest.show()
+        answer = d.run()
+        for_rest = more and rest.get_active()
+        d.destroy()
+        choice = {Gtk.ResponseType.YES: "replace", Gtk.ResponseType.NO: "keep"}.get(answer, "skip")
+        return choice, for_rest
 
     def on_apply(self, _button: Gtk.Button) -> None:
         self.apply_btn.set_sensitive(False)
@@ -2124,7 +2393,11 @@ frame.xl-prev-window > border {{ border: {t['wb.border_width']}px solid {t['wb.b
 
 class SettingsApp(Gtk.Application):
     def __init__(self):
-        super().__init__(application_id="io.github.xlcheese.ThemeRoller")
+        super().__init__(application_id=APP_ID)
+
+    def do_startup(self) -> None:
+        Gtk.Application.do_startup(self)
+        _set_window_icon()
 
     def do_activate(self) -> None:
         win = self.props.active_window or SettingsWindow(self)

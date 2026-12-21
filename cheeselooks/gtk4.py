@@ -27,7 +27,7 @@ END = "/* xl-cheeselooks end */"
 # so a leftover is plain to anyone who finds it (a user uninstalled without
 # taking Theme Roller off the desktop first; xl_cheese, 3 Dec 2026)
 NOTE = ("/* Theme Roller's colours for GTK 4 and libadwaita apps.\n"
-        "   To take them out: Theme Roller's About tab, Remove from my desktop (or run\n"
+        "   To take them out: Theme Roller's Integration tab, Remove from my desktop (or run\n"
         "   theme-roller remove). If Theme Roller is already uninstalled, delete everything\n"
         "   from the 'xl-cheeselooks begin' line to the 'xl-cheeselooks end' line, or this\n"
         "   whole file if nothing else is in it, then reopen your apps. */\n")

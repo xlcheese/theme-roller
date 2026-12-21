@@ -20,14 +20,9 @@
       "panel_height": 44,
       "panel_shape": {
         "gradient": 20
-      },
-      "menu_shape": {
-        "follow_global": false
       }
     },
     "window_borders": {
-      "separate_colors": true,
-      "border": "#B4D495",
       "title_bar_height": 40,
       "title_gradient": 0,
       "button_roundness": 100,
@@ -53,10 +48,6 @@
       },
       "switches": {
         "custom": true
-      },
-      "focus_ring": {
-        "custom": true,
-        "color": "#6B9E53"
       }
     },
     "icons": {

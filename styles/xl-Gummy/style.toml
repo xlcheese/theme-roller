@@ -27,6 +27,10 @@ glass_return = 0.7     # how far the bottom fades back up toward the top colour
 roundness = 20
 gradient = 30
 depth = 50
+panel_roundness = 25
+panel_gradient = 38
+menu_roundness = 25
+menu_item_roundness = 25
 
 [edges.raised]
 border    = "border_strong"
@@ -81,6 +85,7 @@ panel_button   = { edge = "raised", hover_edge = "raised_hover", color = "darker
 scrollbar      = { color = "accent", hover_color = "accent_hover", pressed_color = "accent_press", border = "accent_press" }
 
 [title_bar]
+border = "darker(saturate(accent, -1), 0.02)"   # a grey of the accent
 highlight      = 0.15   # light title bars (the default)
 highlight_dark = 0.25   # dark title bars, i.e. light title text
 

@@ -18,10 +18,6 @@
         "follow_global": false,
         "roundness": 10,
         "gradient": 100
-      },
-      "menu_shape": {
-        "roundness": 15,
-        "item_roundness": 15
       }
     },
     "window_borders": {
@@ -57,7 +53,6 @@
       },
       "focus_ring": {
         "custom": true,
-        "color": "#9487A8",
         "style": "dotted"
       }
     },

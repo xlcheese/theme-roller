@@ -21,6 +21,9 @@ gradient = 0
 depth = 50
 panel_opacity = 70
 panel_roundness = 0
+panel_gradient = 0
+menu_roundness = 83
+menu_item_roundness = 47
 
 [edges.raised]
 border    = "darker(button, 0.07)"
@@ -68,6 +71,9 @@ panel_button   = { edge = "panel_raised", hover_edge = "panel_hover", color = "d
 menu = "lighter(bg, 0.3)"
 
 [title_bar]
+color  = "header"
+text   = "darker(text, 0.9)"   # near-black, as the dark teal text deepened
+border = "darker(saturate(bg, 0.2), 0.25)"
 highlight      = 0.15   # light title bars (the default)
 highlight_dark = 0.25   # dark title bars, i.e. light title text
 
@@ -78,3 +84,6 @@ menu_category = "saturate(lighter(spin(accent, 189), 0.35), 0.98)"     # the mai
 [notification]
 kind = "bordered"        # "line" (today's look), "flat" or "bordered"
 color = "darker(bg, 0.2)"     # optional: the line or border colour
+
+[focus_ring]
+color = "darker(saturate(spin(accent, 27), 0.9), 0.08)"   # what Details' Focus ring colour follows

@@ -61,7 +61,7 @@ def main() -> int:
         removed += int(m_del.group(1)) if m_del else 0
     py = sum(len((ROOT / f).read_text(errors="replace").splitlines())
              for f in git("ls-files", "*.py").split())
-    spec = len((ROOT / "docs" / "design-spec.md").read_text().splitlines())
+    spec = len((ROOT / "docs" / "dev" / "design-spec.md").read_text().splitlines())
     r = subprocess.run([sys.executable, "-m", "unittest", "tests.test_generator"], cwd=ROOT,
                        capture_output=True, text=True)
     tests = re.search(r"Ran (\d+) tests", r.stderr)

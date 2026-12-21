@@ -121,6 +121,19 @@
 .window-list-item-box.top, .window-list-item-box.bottom,
 .window-list-item-box.left, .window-list-item-box.right {
   border-width: 1px; }
+/* Side panels: nothing across the panel, neither padding nor the left and
+   right borders. Cinnamon sizes a button there to the panel's width already,
+   so with an icon set to "Scale to panel size exactly" either one made the
+   button wider than the panel (xl_cheese). The top and bottom borders
+   still mark it. */
+.grouped-window-list-item-box.left, .grouped-window-list-item-box.right,
+.grouped-window-list-item-box.left:active, .grouped-window-list-item-box.right:active,
+.grouped-window-list-item-box.left:checked, .grouped-window-list-item-box.right:checked,
+.window-list-item-box.left, .window-list-item-box.right {
+  padding-left: 0;
+  padding-right: 0;
+  border-left-width: 0;
+  border-right-width: 0; }
 
 .grouped-window-list-item-box:hover, .window-list-item-box:hover, .window-list-item-box:groupFocus {
   color: {{panel.text}};
@@ -182,6 +195,27 @@
   background-gradient-start: {{panel.w.panel_button.hover_top}};
   background-gradient-end: {{panel.w.panel_button.hover_bottom}};
   transition-duration: {{hover_in_ms}}; }
+
+/* Side panels: nothing across the panel for applets either. A vertical
+   panel's part grows to its widest applet and gives that width to every
+   applet in it, so the launchers' 2px padding each side and the applet
+   box's 1px border made them 6px wider than the panel with icons set to
+   "Scale to panel size exactly", and the window list beside them with them
+   (xl_cheese, found in Looking Glass). */
+.applet-box.vertical {
+  border-left-width: 0;
+  border-right-width: 0; }
+.panel-launchers.vertical .launcher {
+  padding-left: 0;
+  padding-right: 0; }
+
+/* Top and bottom panels, the same: Mint-Y's 2px under each launcher and
+   the launchers applet's 1px border (it never shows a hover of its own:
+   each launcher does) made it 4px taller than the panel, and the window
+   list beside it was given that height, its buttons 1px lower than the
+   panel's top edge would allow (xl_cheese, found in Looking Glass). */
+.panel-launchers .launcher { padding-bottom: 0; }
+.panel-launchers-cinnamon-org-applet { border-width: 0; }
 
 /* Workspace switcher: current workspace in the accent */
 .workspace-button { border-radius: {{panel.r}}px; }

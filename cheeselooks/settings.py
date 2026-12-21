@@ -1,7 +1,7 @@
 """User settings: defaults, loading, validation and presets.
 
 Stored as JSON in ~/.config/theme-roller/settings.json. A value of None
-means "follow Global" (docs/design-spec.md, section 2).
+means "follow Global" (docs/dev/design-spec.md, section 2).
 """
 
 from __future__ import annotations

@@ -22,6 +22,9 @@ gradient = 5
 depth = 50
 panel_opacity = 80
 panel_roundness = 0
+panel_gradient = 20
+menu_roundness = 34
+menu_item_roundness = 34
 
 [edges.raised]
 border    = "darker(bg, 0.23)"
@@ -96,3 +99,6 @@ menu_category = "mix(menu_bg, accent, 0.35)"   # the main menu's selected catego
 [notification]
 kind = "bordered"        # "line" (Mint-Y's look), "flat" or "bordered"
 color = "darker(bg, 0.2)"     # optional: the line or border colour
+
+[focus_ring]
+color = "accent"   # what Details' Focus ring colour follows

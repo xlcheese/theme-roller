@@ -31,6 +31,6 @@ styling for them as an opt-in, written to work across libadwaita versions.
 
 ## Details people won't notice (the "Details" section)
 
-See docs/design-spec.md, roadmap: "Release checklist: the README's Details
+See docs/dev/design-spec.md, roadmap: "Release checklist: the README's Details
 section" (before-and-after crops, and the numbers from
 `tools/project-stats.py`).

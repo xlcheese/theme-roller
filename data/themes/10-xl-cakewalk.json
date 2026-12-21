@@ -47,10 +47,6 @@
       },
       "switches": {
         "custom": true
-      },
-      "focus_ring": {
-        "custom": true,
-        "color": "#AFD988"
       }
     },
     "icons": {

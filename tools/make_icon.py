@@ -6,7 +6,7 @@
 Reads data/icons/icon-source.webp (xl_cheese, 3 Dec 2026: a more vivid
 swirl) and writes data/icons/xl-cheeselooks.svg. The PNGs are rendered from
 the SVG by tools/make_icon.sh. Static on purpose: the brand, not a preview of
-the current colours (docs/design-spec.md).
+the current colours (docs/dev/design-spec.md).
 
 The painting's top corners are rounded and transparent, so the largest square
 that fills the icon's rounded square (8..248, rx 52) without reaching them is

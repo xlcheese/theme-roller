@@ -18,6 +18,9 @@ What goes where:
   /usr/share/applications/io.github.xlcheese.ThemeRoller.desktop     the menu entry
   /usr/share/icons/hicolor/*/apps/io.github.xlcheese.ThemeRoller.*   its icon
   /usr/share/metainfo/io.github.xlcheese.ThemeRoller.metainfo.xml    for Software Manager
+  /usr/share/pixmaps/theme-roller.png           its icon again, by the package's name: Software
+                                                Manager looks for an apt package's icon only there
+                                                or in the icon theme under the package's name
   /etc/xdg/autostart/theme-roller-watch.desktop the theme watcher, at login (it does
                                                 nothing for people who never applied; not a
                                                 conffile, so uninstalling removes it, not only purging)
@@ -235,6 +238,8 @@ def stage(pkg: Path, docs: bool = True) -> None:
     shutil.copy2(ROOT / "data/icons/xl-cheeselooks-256.png", icons / f"256x256/apps/{APP_ID}.png")
     (icons / "scalable/apps").mkdir(parents=True)
     shutil.copy2(ROOT / "data/icons/xl-cheeselooks.svg", icons / f"scalable/apps/{APP_ID}.svg")
+    (pkg / "usr/share/pixmaps").mkdir(parents=True)
+    shutil.copy2(ROOT / "data/icons/xl-cheeselooks-256.png", pkg / f"usr/share/pixmaps/{PACKAGE}.png")
     if docs:
         doc = pkg / "usr/share/doc" / PACKAGE
         write(doc / "copyright", copyright_file())

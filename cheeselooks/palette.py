@@ -1,7 +1,7 @@
 """Color math and palette derivation.
 
 Every color in the theme is worked out here from three picks: accent,
-background and text. The rules match docs/design-spec.md, section 3.
+background and text. The rules match docs/dev/design-spec.md, section 3.
 """
 
 from __future__ import annotations

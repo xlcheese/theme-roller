@@ -10,7 +10,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import __version__, editor, velocitty, palette, flatpak, gtk4, icons, install, paths, qt, reload, watch, settings, styles, themes, tokens
+from . import __version__, desktop, editor, velocitty, palette, flatpak, gtk4, icons, install, paths, qt, reload, watch, settings, styles, themes, tokens
 from .shape import DEFAULT_PANEL_HEIGHT
 
 
@@ -185,11 +185,11 @@ def _flatpak_access(on: bool) -> list[str]:
     return []
 
 
-PANEL_HEIGHT_FILE = "panels-height"   # in the last-good folder: Cinnamon's height before Apply
+PANEL_HEIGHT_FILE = "panels-height"   # in the last-good folder: the panel heights before Apply
 
 
 def _panel_height(data: dict, live: bool = True) -> int:
-    """The height to build for: yours, else Cinnamon's current one."""
+    """The height to build for: yours, else the desktop panel's current one."""
     chosen = data["panel"]["panel_height"]
     if chosen is not None:
         return chosen
@@ -197,7 +197,7 @@ def _panel_height(data: dict, live: bool = True) -> int:
 
 
 def _apply_panel_height(data: dict, last_good: Path) -> list[str]:
-    """Set Cinnamon's panel height when you chose one, keeping the old value
+    """Set the panel height (Cinnamon or MATE) when you chose one, keeping the old value
     in the last-good folder for Revert."""
     chosen = data["panel"]["panel_height"]
     raw = reload.panel_heights_raw()
@@ -212,11 +212,60 @@ def _apply_panel_height(data: dict, last_good: Path) -> list[str]:
 
 def _restore_panel_height(last_good: Path) -> list[str]:
     f = last_good / PANEL_HEIGHT_FILE
+    log = []
+    if f.exists():
+        line = reload.restore_panel_heights(f.read_text(encoding="utf-8").strip())
+        f.unlink()
+        log += [line] if line else []
+    return log + _restore_whisker_opacity(last_good)
+
+
+WHISKER_FILE = "whisker-opacity"     # in the last-good folder: Whisker menus' opacity before Apply
+
+
+def whisker_opacity(data: dict, table: dict[str, str]) -> int:
+    """XFCE's Whisker menu at Menu opacity. Its corners are see-through only
+    below 100% (at 100 it draws on a window without see-through pixels, and
+    rounded corners would show black), so a rounded menu stays at 99 at most."""
+    opacity = data["panel"]["menu_opacity"]
+    return min(opacity, 99) if int(table["menu.r2"]) > 0 else opacity
+
+
+def _apply_whisker_opacity(data: dict, table: dict[str, str], last_good: Path) -> list[str]:
+    """XFCE: the Whisker menus to Menu opacity, the old values kept for Revert."""
+    raw = reload.whisker_opacities_raw()
+    if raw is None:
+        return []
+    pairs = reload._PANEL_PAIR.findall(raw)
+    want = str(whisker_opacity(data, table))
+    if all(v == want for _i, v in pairs):
+        return []
+    last_good.mkdir(parents=True, exist_ok=True)
+    (last_good / WHISKER_FILE).write_text(raw + "\n", encoding="utf-8")   # as panel height
+    if not reload.set_whisker_opacities([(i, want) for i, _v in pairs]):
+        return []
+    return [f"Whisker menu opacity set to {want}% (Menu opacity)"]
+
+
+def _xfce_panel_note() -> list[str]:
+    ids = reload.xfce_panels_own_background()
+    if not ids:
+        return []
+    which = "panel " + ", ".join(ids) if len(ids) > 1 else f"panel {ids[0]}"
+    return [f"note: XFCE {which} draws a background of its own: for Theme Roller's, set "
+            "Panel Preferences > Appearance > Background > Style to None (use system style)"]
+
+
+def _restore_whisker_opacity(last_good: Path) -> list[str]:
+    f = last_good / WHISKER_FILE
     if not f.exists():
         return []
-    line = reload.restore_panel_heights(f.read_text(encoding="utf-8").strip())
+    raw = f.read_text(encoding="utf-8").strip()
     f.unlink()
-    return [line] if line else []
+    pairs = reload._PANEL_PAIR.findall(raw)
+    if pairs and reload.set_whisker_opacities(pairs):
+        return [f"Whisker menu opacity put back ({raw})"]
+    return []
 
 
 def apply_to_desktop(data: dict, style: styles.Style, activate: bool = False,
@@ -242,10 +291,16 @@ def _apply_to_desktop(data: dict, style: styles.Style, activate: bool,
     height = _panel_height(data)
     table = tokens.build(data, style, panel_height=height,
                          overlay_scrollbars=reload.overlay_scrollbars())
+    # whether the desktop is on our theme, and its own settings, before
+    # anything below switches one (the icon theme goes first)
+    was_ours = reload.available() and watch.is_ours(reload.get(*THEME_KEY))
+    desktop_before = _desktop_now() if activate and reload.available() and not was_ours else None
     theme_dir = paths.theme_dir()
     _adopt_old_theme(theme_dir)            # 0.9.0's xl-Cheeselooks: Revert's previous theme
     written = install.install(paths.templates_dir(), table, theme_dir, paths.last_good_dir(), data)
     log += _apply_panel_height(data, paths.last_good_dir())
+    log += _apply_whisker_opacity(data, table, paths.last_good_dir())
+    log += _xfce_panel_note()
     if save:
         settings.save(data, paths.settings_file())
     log.append(f"Wrote {len(written)} files to {theme_dir}")
@@ -253,15 +308,14 @@ def _apply_to_desktop(data: dict, style: styles.Style, activate: bool,
     log += [f"note: {n}" for n in tokens.warnings(data)]
     log += _libadwaita(data, table)
     log += _icons(data, table)
-    layout = table["wb.button_layout"] if (theme_dir / "metacity-1").is_dir() else None
+    layout = _button_layout(table, theme_dir)
     sb = data["details"]["scrollbars"]
     if sb["custom"]:
         line = reload.set_overlay_scrollbars(sb["mode"] == "overlay")
         if line:
             log.append(line)
-    was_ours = reload.available() and watch.is_ours(reload.get(*THEME_KEY))
-    if activate and reload.available() and not was_ours:
-        _remember_desktop(paths.last_good_dir())    # Revert goes back to it (Mint-Y, say)
+    if desktop_before is not None:
+        _remember_desktop(paths.last_good_dir(), desktop_before)   # Revert goes back to it (Mint-Y, say)
     log += _to_new_name()
     log += reload.apply(tokens.THEME_NAME, layout, activate=activate, theme_dir=theme_dir)
     log += _remove_old_theme()
@@ -275,7 +329,7 @@ def _apply_to_desktop(data: dict, style: styles.Style, activate: bool,
 # apps, not the borders (xl_cheese tested: only a Cinnamon restart did). So
 # Apply restarts Cinnamon itself, only when something Muffin draws changed:
 # a fingerprint of the title bar, border and title button values, remembered.
-THEME_KEY = ("org.cinnamon.desktop.interface", "gtk-theme")
+THEME_KEY = reload.GTK_THEME_KEY      # Cinnamon's or MATE's (desktop.py)
 WINDOW_BORDER_KEYS = ("wb.", "tbtn.", "titlebuttons.", "file:gtk-3")
 
 
@@ -291,8 +345,9 @@ def _window_borders(table: dict[str, str], was_ours: bool, force: bool = False) 
     """Restart Cinnamon if its window borders need it: what they draw changed
     since the last Apply (or, the first time, our theme was already in use, so
     an old copy may be loaded). Switching to the theme from another needs no
-    restart: Muffin loads it fresh."""
-    if not reload.available():
+    restart: Muffin loads it fresh. Not on MATE: Marco reloads its theme when
+    Apply switches it away and back."""
+    if not reload.available() or reload.DESKTOP != desktop.CINNAMON:
         return []
     f = paths.config_dir() / "window-borders"
     try:
@@ -379,9 +434,10 @@ def _cmd_apply(args: argparse.Namespace) -> int:
             print(f"  {line}")
         qt.notice_shown()          # its "previous Qt setup is saved" line was just printed
     if not args.no_reload and not args.theme_dir:
-        for line in _apply_panel_height(data, last_good):
+        for line in (_apply_panel_height(data, last_good) + _apply_whisker_opacity(data, table, last_good)
+                     + _xfce_panel_note()):
             print(f"  {line}")
-        layout = table["wb.button_layout"] if (theme_dir / "metacity-1").is_dir() else None
+        layout = _button_layout(table, theme_dir)
         sb = data["details"]["scrollbars"]
         if sb["custom"]:
             line = reload.set_overlay_scrollbars(sb["mode"] == "overlay")
@@ -393,6 +449,14 @@ def _cmd_apply(args: argparse.Namespace) -> int:
         for line in _window_borders(table, was_ours, force=getattr(args, "restart", False)):
             print(f"  {line}")
     return 0
+
+
+def _button_layout(table: dict[str, str], theme_dir: Path) -> str | None:
+    """The button layout Apply sets: Metacity's for Cinnamon and MATE, xfwm4's
+    letters for XFCE; none while the theme has no window border theme for it."""
+    if reload.DESKTOP == desktop.XFCE:
+        return table.get("xfwm.button_layout") if (theme_dir / "xfwm4").is_dir() else None
+    return table["wb.button_layout"] if (theme_dir / "metacity-1").is_dir() else None
 
 
 def _adopt_old_theme(theme_dir: Path) -> None:
@@ -443,15 +507,25 @@ DESKTOP_FILE = "desktop.json"      # in the last-good folder: the theme the desk
 
 
 def _desktop_keys() -> list[tuple[str, str]]:
-    return [(schema, key) for schema, key, _f, _p in reload.THEME_KEYS] + [icons.KEY]
+    keys = [(schema, key) for schema, key, _f, _p in reload.THEME_KEYS] + [icons.KEY]
+    if reload.DESKTOP == desktop.XFCE and reload.LAYOUT_KEY:
+        keys.append(reload.LAYOUT_KEY)     # xfwm4's layout is yours until Apply writes ours
+    return keys
 
 
-def _remember_desktop(last_good: Path) -> None:
+def _desktop_now() -> dict[str, str]:
+    """The desktop's theme settings that aren't ours yet. Read before Apply
+    changes any (xl_cheese, XFCE: the Icons tab switched the icon theme to
+    ours first, so Revert never knew the one before and left ours)."""
+    before = {f"{schema} {key}": reload.get(schema, key) for schema, key in _desktop_keys()}
+    return {k: v for k, v in before.items() if v and not watch.is_ours(v)}
+
+
+def _remember_desktop(last_good: Path, before: dict[str, str] | None = None) -> None:
     """The desktop's theme settings just before an Apply switches them to ours
     (xl_cheese, 23 Nov: Revert after the first Apply should bring Mint-Y back,
     not an earlier Theme Roller theme)."""
-    before = {f"{schema} {key}": reload.get(schema, key) for schema, key in _desktop_keys()}
-    before = {k: v for k, v in before.items() if v and not watch.is_ours(v)}
+    before = _desktop_now() if before is None else before
     if before:
         last_good.mkdir(parents=True, exist_ok=True)
         (last_good / DESKTOP_FILE).write_text(json.dumps(before, indent=2) + "\n", encoding="utf-8")
@@ -465,12 +539,21 @@ def _back_to_desktop(last_good: Path) -> list[str] | None:
     if not f.exists():
         return None
     before = json.loads(f.read_text(encoding="utf-8"))
+    icon_key = f"{icons.KEY[0]} {icons.KEY[1]}"
+    previous_icons = icons._load_state().get("previous")
+    if icon_key not in before and previous_icons:
+        # an Apply from before this was fixed recorded the desktop after the
+        # icon theme was already ours: the Icons tab remembers the one before
+        before[icon_key] = previous_icons
     log = _restore_panel_height(last_good)
     if reload.available():
         with watch.applying():
             for name, value in before.items():
                 schema, key = name.split(" ", 1)
-                if watch.is_ours(reload.get(schema, key)) and reload.set_value(schema, key, value):
+                now = reload.get(schema, key)
+                # a layout isn't a theme name: it goes back whenever Apply changed it
+                ours = watch.is_ours(now) or ((schema, key) == reload.LAYOUT_KEY and now != value)
+                if ours and reload.set_value(schema, key, value):
                     log.append(f"{schema} {key}: back to {value}")
     log += watch.set_aside()
     f.unlink()
@@ -496,6 +579,9 @@ def revert_desktop() -> tuple[dict | None, list[str]]:
             style = _load_style(data["style"]["name"], None)
             table = tokens.build(data, style, panel_height=_panel_height(data))
             log += _libadwaita(data, table)
+            # the folder icons too: they're built from the settings, not kept
+            # with the theme, and stayed in the newest colours (xl_cheese, XFCE)
+            log += _icons(data, table)
         except styles.StyleError as exc:
             log.append(f"libadwaita colors left as they were: {exc}")
     with watch.applying():
@@ -648,7 +734,7 @@ def cmd_export_theme(args: argparse.Namespace) -> int:
 
 def cmd_import_theme(args: argparse.Namespace) -> int:
     try:
-        name, notes = themes.import_file(Path(args.file))
+        name, notes = themes.import_file(Path(args.file), "replace" if args.replace else "keep")
     except (themes.ThemeError, OSError, ValueError) as exc:
         _err(str(exc))
         return 1
@@ -750,6 +836,8 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("import-theme", help="install a theme from a .xltheme file")
     p.add_argument("file")
+    p.add_argument("--replace", action="store_true",
+                   help="replace your theme of the same name, and its style (default: keep both)")
     p.set_defaults(func=cmd_import_theme)
 
     p = sub.add_parser("presets", help="list available presets")

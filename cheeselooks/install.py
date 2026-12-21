@@ -70,11 +70,53 @@ def _keep_login_assets(old: Path, new: Path) -> None:
         marker.write_text(session + "\n", encoding="utf-8")
 
 
+def _same(a: Path, b: Path) -> bool:
+    try:
+        return a.stat().st_size == b.stat().st_size and a.read_bytes() == b.read_bytes()
+    except OSError:
+        return False
+
+
+def sync_into(src: Path, dst: Path) -> None:
+    """Make dst hold exactly what src holds, changing files where they are:
+    new and changed files written in place, files src doesn't have removed.
+    dst itself stays. MATE's Appearance watches the files inside each theme
+    folder; swapping the folder made it see the theme deleted ("the required
+    GTK+ theme 'Theme-Roller' is not installed") and drop it from Custom
+    (xl_cheese, Mint MATE 27 beta)."""
+    dst.mkdir(parents=True, exist_ok=True)
+    for item in sorted(src.rglob("*")):
+        rel = item.relative_to(src)
+        target = dst / rel
+        if item.is_symlink():
+            if not (target.is_symlink() and os.readlink(target) == os.readlink(item)):
+                _remove(target)
+                target.symlink_to(os.readlink(item))
+        elif item.is_dir():
+            if target.exists() and not target.is_dir():
+                _remove(target)
+            target.mkdir(exist_ok=True)
+        elif not _same(item, target):
+            if target.is_dir() or target.is_symlink():
+                _remove(target)
+            shutil.copyfile(item, target)     # rewritten in place, not replaced
+    for item in sorted(dst.rglob("*"), reverse=True):    # deepest first
+        if not (item.is_symlink() or item.exists()):
+            continue
+        if not (src / item.relative_to(dst)).exists() and not (src / item.relative_to(dst)).is_symlink():
+            _remove(item)
+
+
 def install(template_dir: Path, tokens: dict[str, str], theme_dir: Path,
             last_good: Path, settings: dict | None = None) -> list[Path]:
     """Generate and swap in the theme. Returns the files written."""
     theme_dir.parent.mkdir(parents=True, exist_ok=True)
     staging = theme_dir.with_name(f".{theme_dir.name}.new")
+    if not reload.USE_SWAP:
+        # MATE lists any theme folder that appears in ~/.themes, hidden or not:
+        # build it out of sight (it's copied in, not renamed, there)
+        staging = last_good.parent / f"{theme_dir.name}.new"
+        staging.parent.mkdir(parents=True, exist_ok=True)
     old = theme_dir.with_name(f".{theme_dir.name}.old")
     _remove(staging)
     _remove(old)
@@ -91,10 +133,16 @@ def install(template_dir: Path, tokens: dict[str, str], theme_dir: Path,
         previous = theme_dir.parent / f".{theme_dir.name}.settings.json"
         if previous.exists():
             shutil.copy2(previous, last_good / "settings.json")
-        theme_dir.rename(old)
-    staging.rename(theme_dir)
-    _keep_login_assets(old, theme_dir)
-    _remove(old)
+    if theme_dir.is_dir() and not reload.USE_SWAP:
+        # MATE: the files changed where they are (see sync_into)
+        sync_into(staging, theme_dir)
+        _remove(staging)
+    else:
+        if theme_dir.exists():
+            theme_dir.rename(old)
+        staging.rename(theme_dir)
+        _keep_login_assets(old, theme_dir)
+        _remove(old)
 
     if settings is not None:
         (theme_dir.parent / f".{theme_dir.name}.settings.json").write_text(
@@ -109,10 +157,13 @@ def revert(theme_dir: Path, last_good: Path) -> dict | None:
         raise InstallError("there is no earlier theme to go back to yet")
     old = theme_dir.with_name(f".{theme_dir.name}.old")
     _remove(old)
-    if theme_dir.exists():
-        theme_dir.rename(old)
-    shutil.copytree(saved, theme_dir, symlinks=True)
-    _remove(old)
+    if theme_dir.is_dir() and not reload.USE_SWAP:
+        sync_into(saved, theme_dir)          # MATE: in place (see sync_into)
+    else:
+        if theme_dir.exists():
+            theme_dir.rename(old)
+        shutil.copytree(saved, theme_dir, symlinks=True)
+        _remove(old)
     settings_path = last_good / "settings.json"
     if settings_path.exists():
         data = json.loads(settings_path.read_text(encoding="utf-8"))

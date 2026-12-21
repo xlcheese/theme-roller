@@ -42,7 +42,7 @@ w('''<?xml version="1.0"?>
 \t<distance name="right_titlebar_edge" value="{{wb.edge}}"/>
 \t<distance name="title_vertical_pad" value="0"/>
 \t<border name="title_border" left="12" right="12" top="0" bottom="0"/>
-\t<border name="button_border" left="{{wb.button_gap}}" right="{{wb.button_gap}}" top="{{wb.button_pad_top}}" bottom="{{wb.button_pad_bottom}}"/>
+\t<border name="button_border" left="{{wb.button_gap_left}}" right="{{wb.button_gap_right}}" top="{{wb.button_pad_top}}" bottom="{{wb.button_pad_bottom}}"/>
 \t<distance name="button_width" value="{{wb.tb_w}}"/>
 \t<distance name="button_height" value="{{wb.tb_h}}"/>
 </frame_geometry>
@@ -110,13 +110,13 @@ w('''<?xml version="1.0"?>
 \t{{wb.ops.border_left_unfocused}}
 </draw_ops>
 
-<!-- ::: TITLE BAR: the gradient ends in the menubar/toolbar color; unfocused is flat ::: -->
+<!-- ::: TITLE BAR: the gradient ends in the menubar/toolbar color; unfocused, faded by Unfocused depth ::: -->
 
 <draw_ops name="titlebar_focused">
 \t{{wb.ops.titlebar_focused}}
 </draw_ops>
 <draw_ops name="titlebar_unfocused">
-\t<rectangle color="{{wb.unfocused}}" x="0" y="0" width="width" height="height" filled="true"/>
+\t{{wb.ops.titlebar_unfocused}}
 </draw_ops>
 
 <draw_ops name="title_focused">

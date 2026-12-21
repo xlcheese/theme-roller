@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from cheeselooks import cli, paths, velocitty, spin, editor, flatpak, icons, qt, reload, watch, gtk4, install, tabs, themes, palette, render, settings, shape, styles, tokens, titlebuttons
+from cheeselooks import cli, desktop, matepanel, paths, velocitty, spin, editor, flatpak, icons, qt, reload, watch, gtk4, install, tabs, themes, palette, render, settings, shape, styles, tokens, titlebuttons, xfwm
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_STYLE = REPO / "styles" / "xl-Cheeselooks"
@@ -145,6 +145,111 @@ class SettingsTests(unittest.TestCase):
         for f in (REPO / "presets").rglob("*.json"):
             with self.subTest(preset=f.name):
                 settings.apply_preset(defaults(), json.loads(f.read_text()))
+
+
+    def test_import_export_folder_remembered(self):
+        # Import and Export open where you last were (xl_cheese)
+        import os
+        from unittest import mock
+        home = Path(tempfile.mkdtemp())
+        pack = home / "Downloads" / "pack"
+        pack.mkdir(parents=True)
+        with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": str(home / "cfg")}):
+            self.assertIsNone(themes.last_folder())
+            themes.remember_folder(pack / "xl-a.xltheme")
+            self.assertEqual(themes.last_folder(), pack.resolve())
+            pack.rmdir()
+            self.assertIsNone(themes.last_folder())          # gone: the chooser's own default
+
+
+    def test_xl_pipette_for_the_swatches(self):
+        # a swatch opens xl-Pipette when it's installed: live colours, then
+        # the one chosen; Cancel (exit 1): None; won't start: GTK's editor
+        import os, stat
+        from unittest import mock
+        from gi.repository import GLib
+        from cheeselooks import pipette
+        self.assertEqual(pipette.command("#ABCDEF", "Global: Accent"),
+                         ["xl-pipette", "--helper", "--color", "#ABCDEF", "--title", "Global: Accent", "--live"])
+        bin_dir = Path(tempfile.mkdtemp())
+        fake = bin_dir / "xl-pipette"
+        fake.write_text("#!/bin/sh\ncase \"$PIPETTE_MODE\" in\n"
+                        "  pick) echo '#112233'; echo '#445566'; exit 0;;\n"
+                        "  cancel) echo '#112233'; exit 1;;\n"
+                        "  *) exit 2;;\nesac\n")
+        fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+        path = f"{bin_dir}:{os.environ.get('PATH', '')}"
+        for mode, want in (("pick", [("live", "#112233"), ("live", "#445566"), ("done", "#445566")]),
+                           ("cancel", [("live", "#112233"), ("done", None)]),
+                           ("broken", [("failed",)])):
+            with mock.patch.dict(os.environ, {"PATH": path, "PIPETTE_MODE": mode}):
+                self.assertTrue(pipette.available())
+                loop, got = GLib.MainLoop(), []
+                def end(*a):
+                    got.append(a)
+                    loop.quit()
+                pipette.Session("#ABCDEF", "x", live=lambda c: got.append(("live", c)),
+                                done=lambda c: end("done", c), failed=lambda: end("failed"))
+                GLib.timeout_add(5000, loop.quit)
+                loop.run()
+                self.assertEqual(got, want, mode)
+        with mock.patch.dict(os.environ, {"PATH": str(Path(tempfile.mkdtemp()))}):
+            self.assertFalse(pipette.available())
+        # the line to copy: the whole of it, PPA included, for everyone
+        # ";": a broken source elsewhere makes apt update fail, and "&&" then
+        # skipped the install
+        # three lines shown, one command to the shell (each but the last ends
+        # in a backslash), so add-apt-repository's "Press Enter" can't swallow
+        # the next line
+        self.assertEqual(pipette.INSTALL_COMMAND, "sudo add-apt-repository ppa:xl-cheese/xl-apps; \\\n"
+                                                  "sudo apt update; \\\n"
+                                                  "sudo apt install xl-pipette")
+        prelude = ('sudo() { if [ "$1" = add-apt-repository ]; then read -r a; echo "read [$a]"; '
+                   'else echo "ran $*"; fi; }\n')
+        import subprocess
+        out = subprocess.run(["bash"], input=prelude + pipette.INSTALL_COMMAND + "\n\n",
+                             capture_output=True, text=True).stdout
+        self.assertEqual(out.split("\n")[:3], ["read []", "ran apt update", "ran apt install xl-pipette"])
+
+
+    def test_import_asks_about_a_name_you_have(self):
+        # name_clash() tells the app to ask; keep both, or replace yours and
+        # its style; a built-in is never replaced (xl_cheese)
+        import os, zipfile
+        from unittest import mock
+        home = Path(tempfile.mkdtemp())
+        env = {"XDG_DATA_HOME": str(home / "data"), "XDG_CONFIG_HOME": str(home / "cfg")}
+        def pack(name, style_text, theme="Gruv Test", style="Gruv-Test"):
+            f = home / f"{name}.xltheme"
+            with zipfile.ZipFile(f, "w") as z:
+                z.writestr("theme.json", json.dumps({"format": 1, "name": theme, "style_included": True,
+                                                     "settings": {"style": {"name": style}}}))
+                z.writestr("style/style.toml", style_text)
+            return f
+        old = pack("old", 'name = "Gruv-Test"\ndescription = "old"\n')
+        new = pack("new", 'name = "Gruv-Test"\ndescription = "new"\n')
+        with mock.patch.dict(os.environ, env):
+            self.assertEqual(themes.name_clash(old), ("Gruv Test", None, "Gruv Test"))
+            self.assertEqual(themes.import_file(old)[0], "Gruv Test")
+            self.assertEqual(themes.name_clash(new), ("Gruv Test", "yours", "Gruv Test (2)"))
+            style_file = paths.style_dirs()[0] / "gruv-test" / "style.toml"
+            # keep both: a copy, and your style stays
+            self.assertEqual(themes.import_file(new, "keep")[0], "Gruv Test (2)")
+            self.assertIn('"old"', style_file.read_text())
+            # replace: the same theme, the file's style
+            name, notes = themes.import_file(new, "replace")
+            self.assertEqual(name, "Gruv Test")
+            self.assertIn('"new"', style_file.read_text())
+            self.assertEqual(sorted(n for n, _f, b in themes.list_themes() if not b), ["Gruv Test", "Gruv Test (2)"])
+            # a built-in: both kept, whatever was asked
+            builtin = pack("builtin", 'name = "Gruv-Test"\n', theme="xl-Classic")
+            self.assertEqual(themes.name_clash(builtin)[1], "builtin")
+            self.assertEqual(themes.import_file(builtin, "replace")[0], "xl-Classic (2)")
+            # two names, one file name: the import doesn't write over the other
+            other = pack("other", 'name = "Gruv-Test"\n', theme="gruv test")
+            self.assertEqual(themes.import_file(other)[0], "gruv test")
+            self.assertEqual({n for n, _f, b in themes.list_themes() if not b},
+                             {"Gruv Test", "Gruv Test (2)", "xl-Classic (2)", "gruv test"})
 
 
 class StyleTests(unittest.TestCase):
@@ -390,6 +495,37 @@ class StyleTests(unittest.TestCase):
             self.assertEqual(store["palette"], "Espresso")
             self.assertFalse(velocitty.palette_file().exists())
 
+    def test_velocitty_title_gradient_shape(self):
+        # the header bar gets the title bar's own shape (glass: 4 stops), as
+        # light and shade over its palette color (xl_cheese: GummyGruv), and the
+        # unfocused bar the unfocused gradient; drawn over the title color, each
+        # stop lands within a few steps of the real one (Bottoms Up's dip too,
+        # which also shifts the hue)
+        import re
+
+        def drawn(css, base):
+            out = []
+            for rgb, a, o in re.findall(r"rgba\((\d+, \d+, \d+), ([\d.]+)\) ([\d.]+)%", css):
+                over = [int(v) for v in rgb.split(", ")]
+                out.append((float(o) / 100, [round(o_ * float(a) + b_ * (1 - float(a)))
+                                              for o_, b_ in zip(over, palette.to_rgb(base))]))
+            return out
+
+        cases = [("#357679", "0:#729FA1 0.5:#417E81 0.5:#357679 1:#4D8689"),       # glass
+                 ("#EFE7CA", "0:#F7F4E5 0.12:#E9DDB5 1:#EFE7CA"),                     # inverted
+                 ("#055B6B", "0:#41828F 1:#055B6B")]                                  # smooth
+        for base, stops in cases:
+            t = {"wb.title": base, "wb.title_stops": stops}
+            got = drawn(velocitty.gloss_css(t), base)
+            want = [(float(o), palette.to_rgb(c)) for o, c in (x.split(":") for x in stops.split())]
+            self.assertEqual([o for o, _c in got], [o for o, _c in want])
+            for (_o, g), (_o2, w) in zip(got, want):
+                self.assertLessEqual(max(abs(x - y) for x, y in zip(g, w)), 10, (stops, g, w))
+        t = {"wb.title": "#357679", "wb.title_stops": "0:#729FA1 1:#357679",
+             "wb.unfocused": "#357679", "wb.unfocused_stops": "0:#5F9395 1:#357679"}
+        self.assertNotEqual(velocitty.gloss_css(t), velocitty.gloss_css(t, unfocused=True))
+        self.assertEqual(velocitty.gloss_css({"wb.title": "#E5E3E3", "wb.title_stops": "0:#E5E3E3 1:#E5E3E3"}), "none")
+
     def test_velocitty_opacity(self):
         """Velocitty opacity (Terminal tab): the palette's Background with its
         alpha, and only the terminal's own layer painted (Velocitty paints its
@@ -438,6 +574,8 @@ class StyleTests(unittest.TestCase):
         self.assertIn("window.remote headerbar", css)
         self.assertIn("linear-gradient(to bottom, rgba(255, 255, 255, 0.3", css)   # the gradient, see-through
         self.assertIn("window.terminal tabbar .box", css)
+        # libadwaita's unfocused fade of the top bar is off: it let the top bar's gradient show through
+        self.assertIn("window.terminal toolbarview > .top-bar:backdrop > windowhandle { filter: none; }", css)
         self.assertIn("window.terminal windowcontrols", css)
         self.assertNotIn("\nwindowcontrols", css)                    # Velocitty's windows only
         self.assertNotIn("window.maximized window.terminal", css)
@@ -930,6 +1068,309 @@ class TokenTests(unittest.TestCase):
         self.assertEqual(tokens.nearest_adw_accent("#3584E4"), "blue")
         self.assertEqual(tokens.nearest_adw_accent("#808080"), "slate")
 
+    def test_title_bar_follows_the_style(self):
+        # xl-Classic's blue title bar comes from the accent (xl_cheese): the
+        # theme leaves it on Follow theme, the style works it out
+        for name in ("xl-Classic", "xl-Classic Dark"):
+            data = themes.load(name)
+            self.assertIsNone(data["window_borders"]["title_bar"])
+            style, _ = cli.style_or_stand_in(data)
+            t = tokens.build(data, style)
+            self.assertLess(palette.contrast(t["wb.title"], "#5178B2"), 1.05)   # as it was fixed
+            self.assertEqual((t["wb.text"], t["wb.border"]), ("#FFFFFF", t["wb.title"]))
+            data["global"]["accent"] = "#E8D44D"                       # a yellow accent: a yellow bar,
+            t = tokens.build(data, style)
+            self.assertNotEqual(t["wb.text"], "#FFFFFF")                # dark text that reads on it
+            self.assertGreater(palette.contrast(t["wb.title"], t["wb.text"]), 4.5)
+            data["window_borders"].update(separate_colors=True, title_bar="#336633")
+            self.assertEqual(tokens.build(data, style)["wb.title"], "#336633")      # yours wins
+        # fixed colours aren't allowed: they wouldn't follow the color choosers
+        errors, _ = styles.check({"name": "x", "title_bar": {"color": "#123456"}})
+        self.assertTrue(any("title_bar.color" in e for e in errors))
+        errors, _ = styles.check({"name": "x", "title_bar": {"color": "accent",
+                                                             "border": "darker(title_bar, 0.1)"}})
+        self.assertEqual(errors, [])
+
+
+    def test_xfwm4_theme(self):
+        # XFCE's window borders: an xfwm4 theme, every picture an SVG worked
+        # out from the same tokens as the GTK and Muffin title bars
+        data = themes.load("xl-Classic")
+        style, _ = cli.style_or_stand_in(data)
+        t = tokens.build(data, style)
+        self.assertIn("file:xfwm4/themerc", t)
+        rc = t["file:xfwm4/themerc"]
+        self.assertIn(f"active_text_color={t['wb.text']}", rc)
+        self.assertIn(f"inactive_text_color={t['wb.unfocused_text']}", rc)
+        f = xfwm.files(t)
+        for s in ("active", "inactive"):
+            for n in range(1, 6):
+                self.assertIn(f"title-{n}-{s}", f)
+            for part in ("top-left", "top-right"):
+                self.assertIn(f"{part}-{s}", f)
+            for b in xfwm.BUTTONS:
+                for st in ("active", "inactive", "prelight", "pressed"):
+                    self.assertIn(f"{b}-{st}", f)
+                    self.assertIn(f"{b}-toggled-{st}", f)
+        # title bar height = title-3's height; the gradient's colours are in it
+        bar = f["title-3-active"]
+        self.assertIn(f'height="{t["wb.height"]}"', bar)
+        self.assertIn("linearGradient", bar)
+        self.assertIn("linearGradient", f["title-3-inactive"])      # unfocused: faded, not flat
+        # sides only with a border; without one xfwm4 draws none
+        data["window_borders"]["border_width"] = 4
+        f = xfwm.files(tokens.build(data, style))
+        self.assertIn('width="4"', f["left-active"])
+        self.assertIn("bottom-right-inactive", f)
+        data["window_borders"]["border_width"] = 0
+        f = xfwm.files(tokens.build(data, style))
+        self.assertFalse(any(k.startswith(("left", "right", "bottom")) for k in f))
+        # roundness: the corners are as wide as the radius, the outline curves
+        data["window_borders"]["window_roundness"] = 100
+        t = tokens.build(data, style)
+        f = xfwm.files(t)
+        self.assertIn(f'width="{t["wb.r"]}"', f["top-left-active"])
+        self.assertNotIn('<rect x="0" y="0" ', f["top-left-active"])     # the top row starts inside the curve
+        for k, v in f.items():
+            if k != "themerc":
+                self.assertTrue(v.lstrip().startswith("<svg"), k)
+        # xfwm4 keeps only fully opaque pixels: the corner is whole pixels,
+        # and the border runs unbroken round the curve (xl_cheese)
+        rnd = xfwm._Round(14, 1)
+        for y in range(14):
+            row = [rnd.pixel(x, y) for x in range(14)]
+            first = next(x for x, (inside, _w) in enumerate(row) if inside)
+            self.assertEqual(row[first][1], 1.0)            # the outermost pixel is border
+        self.assertIn('shape-rendering="crispEdges"', f["top-left-active"])
+        # Button spacing: the style's gap and yours, as GTK has
+        data = themes.load("xl-Classic")
+        data["window_borders"]["button_spacing"] = 10
+        self.assertIn("button_spacing=10", xfwm.themerc(tokens.build(data, style)))
+        # maximized, as Muffin and Marco: no top border, buttons as far from the edge
+        data["window_borders"]["border_width"] = 3
+        rc = xfwm.themerc(tokens.build(data, style))
+        self.assertIn("frame_border_top=3", rc)
+        offset = rc.split("button_offset=")[1].split()[0]
+        self.assertIn(f"maximized_offset={offset}", rc)
+        # gargantuan: the close button in the corner leaves the corner see-through,
+        # its glyph on whole pixels; drawn faces keep their highlight and shade
+        data = themes.load("xl-Pigeon")
+        style, _ = cli.style_or_stand_in(data)
+        f = xfwm.files(tokens.build(data, style))
+        self.assertIn('clipPath id="cut"', f["close-active"])
+        self.assertNotIn('clipPath id="cut"', f["maximize-active"])
+        self.assertIn('<svg x="11" y="7"', f["close-active"])
+        data = themes.load("xl-Gummy")
+        style, _ = cli.style_or_stand_in(data)
+        f = xfwm.files(tokens.build(data, style))
+        self.assertIn('fill-rule="evenodd"', f["hide-active"])          # an inset layer
+        # Linked: each side of xfwm4's layout is one group (shade joins it),
+        # and a join has no right border, so the inner layers reach the edge
+        t = tokens.build(data | {"window_borders": data["window_borders"] | {"button_style": "linked"}}, style)
+        self.assertEqual(xfwm._joins(t), {"hide": "first", "maximize": "middle", "close": "last"})
+        self.assertEqual(t["xfwm.button_layout"], "|HMC")                 # the buttons GTK shows
+        left = data["window_borders"] | {"button_style": "linked", "button_layout": "left"}
+        self.assertEqual(tokens.build(data | {"window_borders": left}, style)["xfwm.button_layout"], "CHM|")
+        face = titlebuttons.Face("rect", "#DDDDDD", "#CCCCCC", "#222222", 4)
+        svg, _pad = titlebuttons.shadowed_face_svg(face, 30, 24, "inset -2px 0 0 #000000", joined="first")
+        self.assertIn('width="29"', svg.split('<clipPath id="in">')[1])        # 30 - 2 borders + the open side
+
+    def test_unfocused_title_gradient(self):
+        # unfocused title bars keep their gradient, faded by Unfocused depth,
+        # and still end on the toolbar / menu bar colour (xl_cheese)
+        data = themes.load("xl-Classic")
+        data["window_borders"]["title_gradient"] = 40
+        style, _ = cli.style_or_stand_in(data)
+
+        def stops(t, key):
+            return [c for _o, c in (x.split(":", 1) for x in t[key].split())]
+        t = tokens.build(data, style)
+        focused, unfocused = stops(t, "wb.title_stops"), stops(t, "wb.unfocused_stops")
+        self.assertEqual(unfocused[-1], t["wb.unfocused"])                # the seam is kept
+        self.assertEqual(focused[-1], unfocused[-1])
+        self.assertLess(palette.contrast(unfocused[0], unfocused[-1]),
+                        palette.contrast(focused[0], focused[-1]))       # weaker
+        self.assertGreater(palette.contrast(unfocused[0], unfocused[-1]), 1.01)
+        self.assertIn("<gradient", t["wb.ops.titlebar_unfocused"])        # Muffin and Marco
+        self.assertNotEqual(t["wb.unfocused_grad"], f"image({t['wb.unfocused']})")   # GTK
+        for depth, same in ((0, False), (100, True)):
+            data["style"]["unfocused_depth"] = depth
+            t = tokens.build(data, style)
+            if same:
+                self.assertEqual(t["wb.unfocused_stops"], t["wb.title_stops"])
+            else:
+                self.assertEqual(t["wb.unfocused_grad"], f"image({t['wb.unfocused']})")   # flat, as before
+
+    def test_built_in_panels_keep_their_own_shape(self):
+        # every built-in style gives the panel its own roundness and gradient,
+        # and its menus their own roundness, so Global's sliders don't move
+        # them (xl_cheese: xl-Gummy and xl-Classic followed Global,
+        # xl-Cheeselooks didn't)
+        styles_dir = Path(__file__).resolve().parent.parent / "styles"
+        for d in sorted(styles_dir.iterdir()):
+            text = (d / "style.toml").read_text(encoding="utf-8")
+            defaults = text.split("[defaults]", 1)[1].split("\n[", 1)[0]
+            for key in ("panel_roundness", "panel_gradient", "menu_roundness", "menu_item_roundness"):
+                self.assertRegex(defaults, rf"(?m)^{key}\s*=", f"{d.name}: {key}")
+        for name, _path, builtin in themes.list_themes():
+            if builtin:
+                panel = themes.load(name)["panel"]
+                self.assertFalse(panel["panel_shape"]["follow_global"], name)
+                self.assertFalse(panel["menu_shape"]["follow_global"], name)
+
+    def test_menu_hover_grows_as_the_menu_turns_see_through(self):
+        # from 99% down (xl_cheese)
+        self.assertEqual(tokens.menu_hover_boost(100), 1)
+        self.assertEqual(tokens.menu_hover_boost(99), 1)
+        self.assertGreater(tokens.menu_hover_boost(98), 1)
+        self.assertAlmostEqual(tokens.menu_hover_boost(30), 2.8)
+        data = themes.load("xl-Cheeselooks")
+        style, _ = cli.style_or_stand_in(data)
+        data["panel"]["menu_opacity"] = 100
+        t100 = tokens.build(data, style)
+        data["panel"]["menu_opacity"] = 40
+        t40 = tokens.build(data, style)
+        bg = t100["menu.menu_bg"]
+        self.assertGreater(palette.contrast(bg, t40["menu.main_hover"]),
+                           palette.contrast(bg, t100["menu.main_hover"]) + 0.2)
+        self.assertEqual(tokens._stretch("rgba(0, 0, 1, 0.15)", "#FFFFFF", 2), "rgba(0, 0, 1, 0.3)")
+        # but never so far that the hover crowds its text (xl_cheese: at 30%
+        # Minted's went dark under its text)
+        for name in ("Minted", "xl-Classic Dark", "xl-Cakewalk Dark"):
+            data = themes.load(name)
+            style, _ = cli.style_or_stand_in(data)
+            data["panel"]["menu_opacity"] = 30
+            t = tokens.build(data, style)
+            hover = tokens._flat(t["menu.main_hover"], t["menu.menu_bg"])
+            self.assertGreaterEqual(palette.contrast(hover, t["menu.main_hover_fg"]), 7, name)
+
+    def test_title_bar_bottom_line(self):
+        # [title_bar] bottom_line: where a glass title bar meets the menu bar
+        # (xl_cheese); drawn by Marco, Muffin, xfwm4 and on header bars
+        from cheeselooks import xfwm
+        errors, warns = styles.check({"name": "N", "title_bar": {"bottom_line": "darker(title_bar, 0.25)"}})
+        self.assertEqual((errors, warns), ([], []))
+        self.assertTrue(styles.check({"name": "N", "title_bar": {"bottom_line": "#000000"}})[0])
+        data = themes.load("xl-Gummy")
+        style, _ = cli.style_or_stand_in(data)
+        plain = tokens.build(data, style)
+        self.assertEqual(plain["wb.bottom_line"], "")
+        self.assertNotIn('y="height-1"', plain["wb.ops.titlebar_focused"])
+        style.title_bar["bottom_line"] = "darker(title_bar, 0.25)"
+        t = tokens.build(data, style)
+        line = palette.darker(t["wb.title"], 0.25)
+        self.assertEqual(t["wb.bottom_line"], line)
+        self.assertEqual(t["wb.line"], line)                                  # header bars
+        self.assertIn(f'<rectangle color="{line}" x="0" y="height-1"', t["wb.ops.titlebar_focused"])   # Marco
+        self.assertIn(f"inset 0 -1px {line}", t["wb.ssd_title_focused"])                               # Muffin
+        unf = t["wb.bottom_line_unfocused"]
+        self.assertNotEqual(unf, line)                                         # faded when unfocused
+        self.assertIn(f"inset 0 -1px {unf}", t["wb.ssd_title_unfocused"])
+        h = int(t["wb.height"])
+        self.assertIn(f'y="{h - 1}" width="10" height="1" fill="{line}"', xfwm._Bar(t, True).band(0, 10))    # xfwm4
+        self.assertEqual(t["wb.line_unfocused"], unf)                           # header bars, backdrop
+
+    def test_marco_window_borders(self):
+        # MATE's Marco (xl_cheese): the corner's border on Marco's own 1-bit
+        # mask, the faces' recess and drop shadow, and Button spacing
+        from cheeselooks import metacity
+        self.assertEqual(metacity.marco_cut(10, 10), 0)
+        self.assertGreater(metacity.marco_cut(10, 0), metacity.marco_cut(10, 5))
+        ops = metacity.border_ops("#112233", 1, 10)
+        self.assertNotIn("<arc", ops)
+        for y in range(10):           # the first pixel Marco keeps on each row is border
+            x = metacity.marco_cut(10, y)
+            self.assertIn(f'<rectangle color="#112233" x="{x}" y="{y}" width="', ops)
+        self.assertIn(f'<rectangle color="#112233" x="width-', ops)          # the right corner too
+        data = themes.load("xl-Bottoms Up")
+        style, _ = cli.style_or_stand_in(data)
+        t = tokens.build(data, style)
+        st = t["wb.button_style"]
+        g = titlebuttons.geometry(st, t)
+        lay = titlebuttons.metacity_layout(st, t)
+        # the box grows into the gap by as much as the gap shrinks: nothing moves
+        self.assertGreater(lay["w"], g.w)
+        self.assertEqual(lay["w"] + lay["gap_left"] + lay["gap_right"],
+                         g.w + g.gap + titlebuttons.spacing(st, t))
+        self.assertEqual(lay["h"] + lay["pad_top"] + lay["pad_bottom"], g.h + g.pad_top + g.pad_bottom)
+        faces = [v for k, v in t.items() if k.startswith("file:metacity-1/tb-face-rect")]
+        self.assertTrue(any("<filter" in v for v in faces))        # the drop shadow, blurred
+        data["window_borders"]["button_spacing"] = 10
+        t10 = tokens.build(data, style)
+        lay10 = titlebuttons.metacity_layout(st, t10)
+        self.assertEqual(lay10["w"] + lay10["gap_left"] + lay10["gap_right"], g.w + g.gap + 10)
+
+    def test_mate_menus_follow_global(self):
+        # MATE hides Menu style (Mint's menu there can't be rounded, and its
+        # hovers look like buttons): menus follow Global's roundness (xl_cheese)
+        data = themes.load("xl-Classic")
+        style, _ = cli.style_or_stand_in(data)
+        data["global"]["roundness"] = 60
+        own = tokens.build(data, style)
+        old = tokens.DESKTOP
+        try:
+            tokens.DESKTOP = desktop.MATE
+            mate = tokens.build(data, style)
+        finally:
+            tokens.DESKTOP = old
+        data["panel"]["menu_shape"]["follow_global"] = True
+        follow = tokens.build(data, style)
+        for key in ("menu.r", "menu.r2", "menu.item_r"):
+            self.assertEqual(mate[key], follow[key], key)
+        self.assertNotEqual(own["menu.r2"], mate["menu.r2"])
+
+    def test_whisker_app_list_on_the_view_colour(self):
+        # Xfce's Whisker menu: the app list on the view colour, as Mint-Y's,
+        # at Menu opacity; the categories keep the menu's (xl_cheese)
+        data = themes.load("Minted")
+        style, _ = cli.style_or_stand_in(data)
+        t = tokens.build(data, style)
+        css = t["xfce_panel.css"]
+        self.assertIn(f".launchers-pane {{\n  background-color: rgba({t['menu.base_rgb']}, 0.94); }}", css)
+        self.assertNotIn(".launchers-pane, ", css)
+
+    def test_follow_theme_border_uses_your_title_bar(self):
+        # xl-Classic's border follows the title bar: one you pick takes the
+        # border with it, and the Window Borders swatch says so (xl_cheese)
+        data = themes.load("xl-Classic")
+        style, _ = cli.style_or_stand_in(data)
+        theme = tokens._derive(style, data["global"]["accent"], data["global"]["bg"], data["global"]["text"], 1.0)
+        wb = {**data["window_borders"], "separate_colors": True, "title_bar": "#C92E2E", "border": None}
+        self.assertEqual(tokens.title_colors(wb, style, theme)[2], "#C92E2E")
+
+    def test_built_in_themes_follow_their_colors(self):
+        # title bars and focus rings come from each style, worked out from the
+        # theme's colors, not fixed in the theme (xl_cheese)
+        for name, path, builtin in themes.list_themes():
+            if not builtin:
+                continue
+            data = json.loads(path.read_text())["settings"]
+            wb = data.get("window_borders", {})
+            self.assertFalse({"title_bar", "title_text", "border"} & set(wb), name)
+            self.assertNotIn("color", data.get("details", {}).get("focus_ring", {}), name)
+        data = themes.load("xl-Organ Harvest")
+        self.assertEqual(data["style"]["name"], "xl-Organ-Harvest")
+        style, missing = cli.style_or_stand_in(data)
+        self.assertEqual((style.name, missing), ("xl-Organ-Harvest", ""))
+        t = tokens.build(data, style)
+        for got, was in ((t["wb.title"], "#D6CE7D"), (t["wb.text"], "#08686F"), (t["wb.border"], "#A4CA64")):
+            self.assertLess(palette.contrast(got, was), 1.05)
+
+    def test_focus_ring_follows_the_style(self):
+        data = themes.load("xl-Bottoms Up")
+        style, _ = cli.style_or_stand_in(data)
+        self.assertEqual(tokens.build(data, style)["focus.ring"], palette.rgba(data["global"]["accent"], 1.0))
+        data["global"]["accent"] = "#3366CC"                       # follows the accent
+        self.assertEqual(tokens.build(data, style)["focus.ring"], palette.rgba("#3366CC", 1.0))
+        data["details"]["focus_ring"]["color"] = "#00FF00"         # yours wins
+        self.assertEqual(tokens.build(data, style)["focus.ring"], palette.rgba("#00FF00", 1.0))
+        plain = styles.load(REPO / "styles" / "Claude")             # no rule: text at 25%
+        self.assertEqual(plain.focus_ring, {})
+        t = tokens.build(defaults(), plain)
+        self.assertEqual(t["focus.ring"], palette.rgba(t["text"], 0.25))
+        errors, _ = styles.check({"name": "x", "focus_ring": {"color": "#123456"}})
+        self.assertTrue(any("focus_ring.color" in e for e in errors))
+
 
 class RenderAndInstallTests(unittest.TestCase):
     def test_unknown_token_is_an_error(self):
@@ -1089,7 +1530,7 @@ class RenderAndInstallTests(unittest.TestCase):
         # tabs sit on their page: no dark bottom edge, the climb ends on the tab's own colour
         self.assertTrue(t["w.tab.hover_grad"].endswith(f"{t['w.tab.hover_bottom']})"))
         self.assertEqual(t["w.tab.hover_grad"].count("%"), 1)
-        self.assertIn("height*10/100", t["wb.ops.titlebar_focused"])      # the glow ends at 10%, then one climb
+        self.assertIn("(height-1)*10/100", t["wb.ops.titlebar_focused"])  # the glow ends at 10% (below the 1px border), then one climb
         self.assertEqual(t["wb.ops.titlebar_focused"].count("<gradient"), 2)
         # checked like glass's settings
         errs, warns = styles.check({"name": "X", "inverted_edge": 0.8})
@@ -1406,7 +1847,8 @@ class RenderAndInstallTests(unittest.TestCase):
                                  "xl-Gummy", "xl-Gummy Dark", "Claude", "Claude Dark", "xl-Pigeon",
                                  "xl-Cakewalk", "xl-Cakewalk Dark", "xl-Bottoms Up", "xl-Bottoms Up Dark",
                                  "Minted", "Minted Dark", "xl-Sa", "xl-Sa Cozy",
-                                 "xl-Vintage", "xl-Organ Harvest"])
+                                 "xl-Vintage", "xl-Organ Harvest", "xl-Material Flat",
+                                 "xl-CheeseGruv", "xl-CheeseGruv Green Dark"])
         claude = themes.load("Claude")
         self.assertEqual((claude["theme"], claude["style"]["name"], claude["global"]["accent"]),
                          ("Claude", "Claude", "#B85A38"))
@@ -1546,7 +1988,7 @@ class RenderAndInstallTests(unittest.TestCase):
         self.assertTrue(any("light" in e for e in errors))
 
     def test_focus_ring(self):
-        st = styles.load(DEFAULT_STYLE)
+        st = styles.load(REPO / "styles" / "Claude")       # a style that leaves the ring's colour to Mint-Y's
         s = defaults()
         t = tokens.build(s, st)
         self.assertEqual((t["focus.style"], t["focus.width"]), ("dashed", "1"))   # Mint-Y's default
@@ -1668,20 +2110,22 @@ class RenderAndInstallTests(unittest.TestCase):
     def test_menu_hover_colour(self):
         base = styles.load(DEFAULT_STYLE)
         plain = styles.Style(**{**base.__dict__, "panel": {}})           # a style that doesn't set it
-        t = tokens.build(defaults(), plain)
+        solid = defaults()
+        solid["panel"]["menu_opacity"] = 100     # below 99% the hover grows (see the next tests)
+        t = tokens.build(solid, plain)
         self.assertEqual((t["menu.main_hover"], t["menu.main_hover_fg"]), (t["menu.menu_hover"], t["menu.text"]))
         self.assertEqual(t["menu.fav_main_hover"], t["menu.fav_hover"])
         accent = styles.Style(**{**base.__dict__, "panel": {"menu_hover": "accent"}})
-        t = tokens.build(defaults(), accent)
+        t = tokens.build(solid, accent)
         self.assertEqual((t["menu.main_hover"], t["menu.main_hover_fg"]), (t["menu.accent"], t["menu.accent_fg"]))
         # the favorites column is darker: its hover is too, by as much
         dm = palette.luminance(t["menu.menu_bg"]) - palette.luminance(t["menu.fav_bg"])
         self.assertGreater(dm, 0)
         self.assertLess(palette.luminance(t["menu.fav_main_hover"]), palette.luminance(t["menu.accent"]))
         fav = styles.Style(**{**base.__dict__, "panel": {"menu_hover": "accent", "menu_fav_hover": "#334455"}})
-        self.assertEqual(tokens.build(defaults(), fav)["menu.fav_main_hover"], "#334455")
+        self.assertEqual(tokens.build(solid, fav)["menu.fav_main_hover"], "#334455")
         own = styles.Style(**{**base.__dict__, "panel": {"menu_hover": "#DDEEFF", "menu_hover_fg": "#112233"}})
-        self.assertEqual(tokens.build(defaults(), own)["menu.main_hover_fg"], "#112233")
+        self.assertEqual(tokens.build(solid, own)["menu.main_hover_fg"], "#112233")
         errors, _w = styles.check({"name": "N", "panel": {"menu_hover": "accent", "menu_hover_fg": "accent_fg",
                                                           "menu_fav_hover": "accent"}})
         self.assertEqual(errors, [])
@@ -2788,11 +3232,18 @@ class RenderAndInstallTests(unittest.TestCase):
             out = Path(tmp) / "theme"
             install.build(REPO / "templates", t, out)
             css = (out / "cinnamon" / "cinnamon.css").read_text()
-        # other menus: Global roundness, inset from the sides above 30...
-        self.assertIn(f".popup-menu-item {{ border-radius: {t['r']}px; }}", css)
+        # applet and right-click menus: by Menu-item roundness once Menu style
+        # is your own (xl_cheese): above 30, rounded and in from the sides
+        self.assertIn(f".popup-menu-item {{ border-radius: {t['menu.item_r']}px; }}", css)
         self.assertIn(".popup-menu-content { padding-left: 6px; padding-right: 6px; }", css)
+        # following Global: Global roundness, inset from the sides above 30...
+        s["panel"]["menu_shape"]["follow_global"] = True
+        tg = tokens.build(s, st)
+        self.assertIn(f".popup-menu-item {{ border-radius: {tg['r']}px; }}", tg["popup_items.css"])
+        self.assertIn(".popup-menu-content { padding-left: 6px; padding-right: 6px; }", tg["popup_items.css"])
         s["global"]["roundness"] = 30                                        # ...square, edge to edge, up to it
-        self.assertEqual(tokens.build(s, st)["popup_items.css"], ".popup-menu-item { border-radius: 0; }")
+        self.assertEqual(tokens.build(s, st)["popup_items.css"], ".popup-menu-item { border-radius: 0px; }")
+        s["panel"]["menu_shape"]["follow_global"] = False
         self.assertIn(f".menu-application-button, .menu-category-button, .menu-category-button-greyed {{\n  border-radius: {t['menu.item_r']}px;", css)
         self.assertEqual(t["menu.w.menu_item.hover_top"], tokens.build(s, st)["menu.w.menu_item.hover_top"])
         self.assertEqual(settings.apply_style_defaults(defaults(), {"menu_roundness": 50})["panel"]["menu_shape"]["item_roundness"], 50)
@@ -2905,6 +3356,339 @@ class RenderAndInstallTests(unittest.TestCase):
                 install.install(bad_templates, {}, theme, good)
             self.assertEqual((theme / "index.theme").read_text(), before)
             self.assertFalse((tmp / ".xl-Cheeselooks.new").exists())
+
+
+class EyedropperTest(unittest.TestCase):
+    def test_colors(self):
+        from cheeselooks import eyedropper
+        self.assertEqual(eyedropper.to_hex(1.0, 0.5, 0.0), "#ff8000")
+        self.assertEqual(eyedropper.to_hex(-0.1, 1.2, 0.0706), "#00ff12")
+        self.assertEqual(eyedropper._color_of({"color": (0, 0, 1.0)}), "#0000ff")
+        self.assertIsNone(eyedropper._color_of({}))
+
+
+class XfceTest(unittest.TestCase):
+    """XFCE support: xfconf settings, the panel and the Whisker menu."""
+
+    def test_xfce_keys(self):
+        keys = reload.theme_keys(desktop.XFCE)
+        self.assertEqual([(s, k, part) for s, k, _f, part in keys],
+                         [("xfconf:xsettings", "/Net/ThemeName", "gtk-3.0"),
+                          ("xfconf:xfwm4", "/general/theme", "xfwm4")])      # title bars: once there's an xfwm4/
+        self.assertEqual(desktop.key("icon_theme", desktop.XFCE), ("xfconf:xsettings", "/Net/IconThemeName"))
+        # xfwm4's layout: Apply writes ours once the theme has an xfwm4/ folder
+        # (xl_cheese: buttons on the left stayed on the right)
+        self.assertEqual(desktop.key("button_layout", desktop.XFCE), ("xfconf:xfwm4", "/general/button_layout"))
+        from unittest import mock
+        table = {"wb.button_layout": ":minimize,maximize,close", "xfwm.button_layout": "CHM|"}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(reload, "DESKTOP", desktop.XFCE):
+            self.assertIsNone(cli._button_layout(table, Path(d)))           # no xfwm4/ yet: yours stays
+            (Path(d) / "xfwm4").mkdir()
+            self.assertEqual(cli._button_layout(table, Path(d)), "CHM|")
+
+    def test_xfconf_get_set_reset(self):
+        from unittest import mock
+        calls = []
+
+        def run(args):
+            calls.append(args)
+            return None if "-s" in args and "-n" not in args else "x"   # not there yet: created
+        with mock.patch.object(reload, "_command", run):
+            reload.get("xfconf:xsettings", "/Net/ThemeName")
+            reload.set_value("xfconf:xsettings", "/Gtk/OverlayScrolling", "false")
+            reload._run("reset", "xfconf:xsettings", "/Net/ThemeName")
+            reload.set_value("org.mate.interface", "gtk-theme", "X")
+        self.assertEqual(calls[0], ["xfconf-query", "-c", "xsettings", "-p", "/Net/ThemeName"])
+        self.assertEqual(calls[2], ["xfconf-query", "-c", "xsettings", "-p", "/Gtk/OverlayScrolling",
+                                    "-n", "-t", "bool", "-s", "false"])
+        self.assertEqual(calls[3][-1], "-r")
+        self.assertEqual(calls[4], ["gsettings", "set", "org.mate.interface", "gtk-theme", "X"])
+
+    def test_xfce_panel_heights_and_whisker(self):
+        from unittest import mock
+        listing = "/panels/panel-1/size\n/panels/panel-2/size\n/plugins/plugin-1\n"
+        values = {"/panels/panel-1/size": "30", "/panels/panel-2/size": "48"}
+        sets = []
+        with mock.patch.object(reload, "DESKTOP", desktop.XFCE), \
+                mock.patch.object(reload, "available", return_value=True), \
+                mock.patch.object(reload, "_command", lambda args: listing if "-l" in args else
+                                  "/plugins/plugin-1    whiskermenu\n/plugins/plugin-2    clock" if "-lv" in args
+                                  else None), \
+                mock.patch.object(reload, "_run", lambda verb, ch, prop, *r: values.get(prop)), \
+                mock.patch.object(reload, "set_value", lambda *a: sets.append(a) or True):
+            self.assertEqual(reload.panel_heights_raw(), "['1:30', '2:48']")
+            reload.set_panel_height(40, "['1:30', '2:48']")
+            self.assertEqual(sets, [("xfconf:xfce4-panel", "/panels/panel-1/size", "40"),
+                                    ("xfconf:xfce4-panel", "/panels/panel-2/size", "40")])
+        with mock.patch.object(reload, "DESKTOP", desktop.XFCE), \
+                mock.patch.object(reload, "available", return_value=True), \
+                mock.patch.object(reload, "_command", lambda args: "/plugins/plugin-1    whiskermenu\n"
+                                  "/plugins/plugin-2    clock\n"), \
+                mock.patch.object(reload, "_run", lambda *a: None):
+            self.assertEqual(reload.whisker_opacities_raw(), "['1:100']")    # unset: Whisker's 100
+        # a rounded menu stays below 100: Whisker's corners are see-through only there
+        data = defaults()
+        data["panel"]["menu_opacity"] = 100
+        self.assertEqual(cli.whisker_opacity(data, {"menu.r2": "6"}), 99)
+        self.assertEqual(cli.whisker_opacity(data, {"menu.r2": "0"}), 100)
+        data["panel"]["menu_opacity"] = 80
+        self.assertEqual(cli.whisker_opacity(data, {"menu.r2": "6"}), 80)
+
+    def test_xfce_panel_css(self):
+        t = tokens.build(defaults(), styles.load(REPO / "styles" / "xl-Gummy"))
+        css = t["xfce_panel.css"]
+        self.assertIn(".xfce4-panel.panel .tasklist button:checked", css)
+        self.assertIn(".xfce4-panel.panel button:hover", css)
+        # the bar paints once: embedded plugins (Whisker, the tray) paint it again
+        self.assertIn(".xfce4-panel.panel, #XfcePanelWindowWrapper {\n  background-color: transparent; }", css)
+        # window buttons come after the others, so their rules win
+        self.assertLess(css.index(".xfce4-panel.panel button:hover"), css.index(".tasklist button:hover"))
+        self.assertIn("#whiskermenu-window {", css)
+        self.assertIn("border-radius: " + t["menu.r2"] + "px", css.split("#whiskermenu-window {")[1])
+        # the panel's popup menus take Menu roundness, as Cinnamon's applet menus
+        self.assertIn(".xfce4-panel.panel .csd menu", css)
+        self.assertIn("border-radius: " + t["menu.r2"] + "px", css.split(".xfce4-panel.panel .csd menu")[1])
+        self.assertIn(".mate-panel-menu-bar.csd menu", t["mate_panel.css"])
+        # their items by Menu-item roundness: square and edge to edge up to 30,
+        # with room at the menu's ends so a hover's corners stay inside the
+        # menu's (xl_cheese); rounded and 6px in from the sides above
+        self.assertEqual(shape.menu_end_padding(14, 0, 0), 14)       # square, edge to edge: the whole radius
+        self.assertEqual(shape.menu_end_padding(14, 9, 6), 0)
+        self.assertEqual(shape.menu_end_padding(4, 9, 6), 0)
+        data = settings.from_dict(defaults())
+        data["global"]["roundness"] = 0
+        data["panel"]["menu_shape"].update(follow_global=False, roundness=90, item_roundness=0)
+        t2 = tokens.build(data, styles.load(DEFAULT_STYLE))
+        r = t2["menu.r2"]
+        self.assertIn(f".xfce4-panel.panel .csd menu {{\n  padding: {r}px 0px; }}", t2["xfce_panel.css"])
+        self.assertIn(".xfce4-panel.panel .csd menu menuitem {\n  border-radius: 0px; }", t2["xfce_panel.css"])
+        self.assertIn(".xapp-status-icon-menu-window menu menuitem {\n  border-radius: 0px; }", t2["xapp_menus.css"])
+        self.assertIn(f"padding-top: {r}px", t2["popup_items.css"])                # Cinnamon's applet menus too
+        self.assertNotIn("padding-left", t2["popup_items.css"])
+        data["panel"]["menu_shape"]["item_roundness"] = 60                          # above 30: rounded, in from the sides
+        t2 = tokens.build(data, styles.load(DEFAULT_STYLE))
+        self.assertIn(f"border-radius: {t2['menu.item_r']}px; }}", t2["xapp_menus.css"])
+        self.assertIn("padding: 4px 6px; }", t2["xapp_menus.css"])
+        xl = (paths.templates_dir() / "gtk-3.0" / "xl.css.tmpl").read_text()
+        self.assertIn(".xapp-status-icon-menu-window menu {\n  margin: 0;\n  border-radius: {{menu.r2}}px; }", xl)
+        self.assertIn("window:not(.csd) > calendar {\n  border-radius: 0; }", xl)
+        # the edge is the inner frame's border, rounded with the window
+        frame = css.split("#whiskermenu-window > frame > border {")[1].split("}")[0]
+        self.assertIn("border-radius: " + t["menu.r2"] + "px", frame)
+        self.assertIn(t["menu.border"], frame)
+        self.assertIn("{{xfce_panel.css}}", (paths.templates_dir() / "gtk-3.0" / "xl.css.tmpl").read_text())
+
+    def test_revert_brings_back_the_icon_theme(self):
+        from unittest import mock
+        # desktop.json from an Apply that read the desktop after the icon theme
+        # was already ours: no icon entry; the Icons tab's "previous" fills it in
+        with tempfile.TemporaryDirectory() as tmp:
+            last_good = Path(tmp)
+            (last_good / cli.DESKTOP_FILE).write_text(json.dumps({"xfconf:xsettings /Net/ThemeName": "Mint-Y"}))
+            sets = []
+            with mock.patch.object(icons, "KEY", ("xfconf:xsettings", "/Net/IconThemeName")), \
+                    mock.patch.object(icons, "_load_state", return_value={"previous": "Mint-Y-Aqua"}), \
+                    mock.patch.object(reload, "available", return_value=True), \
+                    mock.patch.object(reload, "get", return_value="Theme-Roller"), \
+                    mock.patch.object(reload, "set_value", lambda *a: sets.append(a) or True), \
+                    mock.patch.object(watch, "set_aside", return_value=[]), \
+                    mock.patch.object(cli, "_restore_panel_height", return_value=[]):
+                cli._back_to_desktop(last_good)
+            self.assertIn(("xfconf:xsettings", "/Net/IconThemeName", "Mint-Y-Aqua"), sets)
+            self.assertIn(("xfconf:xsettings", "/Net/ThemeName", "Mint-Y"), sets)
+
+    def test_revert_rebuilds_the_folder_icons(self):
+        from unittest import mock
+        # back to the previous Theme Roller theme: its folder colours too
+        called = []
+        with mock.patch.object(cli, "_back_to_desktop", return_value=None), \
+                mock.patch.object(cli, "_restore_panel_height", return_value=[]), \
+                mock.patch.object(install, "revert", return_value=defaults()), \
+                mock.patch.object(settings, "save"), \
+                mock.patch.object(cli, "_libadwaita", return_value=[]), \
+                mock.patch.object(cli, "_icons", lambda data, table: called.append(table["accent"]) or []), \
+                mock.patch.object(reload, "apply", return_value=[]), \
+                mock.patch.object(reload, "available", return_value=False):
+            cli.revert_desktop()
+        self.assertEqual(len(called), 1)
+
+    def test_xfce_watcher_monitors_xfconf(self):
+        from unittest import mock
+        with mock.patch.object(watch, "SCHEMA", "xfconf:xsettings"), mock.patch.object(watch, "KEY", "/Net/ThemeName"):
+            self.assertEqual(watch._monitor_command(),
+                             ["xfconf-query", "-c", "xsettings", "-p", "/Net/ThemeName", "-m"])
+        with mock.patch.object(watch, "SCHEMA", "org.mate.interface"), mock.patch.object(watch, "KEY", "gtk-theme"):
+            self.assertEqual(watch._monitor_command()[:2], ["gsettings", "monitor"])
+
+    def test_xfce_overlay_unset_is_on(self):
+        from unittest import mock
+        with mock.patch.object(reload, "DESKTOP", desktop.XFCE), \
+                mock.patch.object(reload, "OVERLAY_KEY", ("xfconf:xsettings", "/Gtk/OverlayScrolling")), \
+                mock.patch.object(reload, "available", return_value=True), \
+                mock.patch.object(reload, "get", return_value=None):
+            self.assertTrue(reload.overlay_scrollbars())
+
+
+class MateTest(unittest.TestCase):
+    """MATE support: the desktop's keys, files changed in place, the panel."""
+
+    def test_desktop_detected(self):
+        from unittest import mock
+        for value, want in (("MATE", "mate"), ("X-Cinnamon", "cinnamon"), ("", "cinnamon"),
+                            ("ubuntu:GNOME", "cinnamon"), ("XFCE", "xfce")):
+            with mock.patch.dict("os.environ", {"XDG_CURRENT_DESKTOP": value, "THEME_ROLLER_DESKTOP": ""}):
+                self.assertEqual(desktop.current(), want, value)
+        with mock.patch.dict("os.environ", {"XDG_CURRENT_DESKTOP": "X-Cinnamon", "THEME_ROLLER_DESKTOP": "mate"}):
+            self.assertEqual(desktop.current(), "mate")
+
+    def test_mate_keys(self):
+        keys = reload.theme_keys("mate")
+        self.assertEqual([(s, k) for s, k, _f, _p in keys],
+                         [("org.mate.interface", "gtk-theme"), ("org.mate.Marco.general", "theme")])
+        self.assertEqual(desktop.key("icon_theme", "mate"), ("org.mate.interface", "icon-theme"))
+        # Cinnamon's are as they were
+        self.assertEqual([(s, k) for s, k, _f, _p in reload.theme_keys("cinnamon")],
+                         [("org.cinnamon.theme", "name"), ("org.cinnamon.desktop.interface", "gtk-theme"),
+                          ("org.cinnamon.desktop.wm.preferences", "theme")])
+
+    def test_caja_sidebar_takes_the_sidebar_rules(self):
+        # Caja's side pane list has no .sidebar class: name it in the sidebar's
+        # colour, hover and selection rules (MATE's Mint themes give it no hover)
+        css = (paths.templates_dir() / "gtk-3.0" / "xl.css.tmpl").read_text()
+        caja = ".caja-navigation-window .caja-side-pane treeview.view"
+        for state, token in (("", "{{sidebar}}"), (":hover:not(:selected)", "{{sidebar_hover}}"),
+                             (":selected", "{{sidebar_select}}")):
+            at = css.index(caja + state + (" {" if state != ":selected" else ","))
+            self.assertIn(token, css[at:css.index("; }", at)], state)   # the rule it opens or joins
+
+    def test_mate_overlay_scrollbars_wait_for_login(self):
+        from unittest import mock
+        sets = []
+        with mock.patch.object(reload, "DESKTOP", "mate"), \
+             mock.patch.object(reload, "OVERLAY_KEY", ("org.mate.interface", "gtk-overlay-scrolling")), \
+             mock.patch.object(reload, "available", return_value=True), \
+             mock.patch.object(reload, "get", return_value="false"), \
+             mock.patch.object(reload, "set_value", side_effect=lambda *a: sets.append(a) or True):
+            line = reload.set_overlay_scrollbars(True)
+        self.assertEqual(sets, [("org.mate.interface", "gtk-overlay-scrolling", "true")])
+        self.assertIn("log out and back in", line)
+
+    def test_sync_into_changes_files_in_place(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            src, dst = tmp / "src", tmp / "dst"
+            (src / "gtk-3.0").mkdir(parents=True)
+            (src / "gtk-3.0" / "gtk.css").write_text("new")
+            (src / "index.theme").write_text("same")
+            (src / "link").symlink_to("index.theme")
+            (dst / "gtk-3.0").mkdir(parents=True)
+            (dst / "gtk-3.0" / "gtk.css").write_text("old")
+            (dst / "index.theme").write_text("same")
+            (dst / "stale").mkdir()
+            (dst / "stale" / "x").write_text("x")
+            folder, css = (dst / "gtk-3.0").stat().st_ino, (dst / "gtk-3.0" / "gtk.css").stat().st_ino
+            install.sync_into(src, dst)
+            self.assertEqual((dst / "gtk-3.0" / "gtk.css").read_text(), "new")
+            self.assertEqual((dst / "gtk-3.0").stat().st_ino, folder)              # the folder stayed
+            self.assertEqual((dst / "gtk-3.0" / "gtk.css").stat().st_ino, css)     # rewritten, not replaced
+            self.assertFalse((dst / "stale").exists())
+            self.assertTrue((dst / "link").is_symlink())
+
+    def test_mate_install_keeps_the_folder_and_stages_elsewhere(self):
+        from unittest import mock
+        st = styles.load(DEFAULT_STYLE)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(reload, "USE_SWAP", False):
+            tmp = Path(tmp)
+            theme, good = tmp / "themes" / "Theme-Roller", tmp / "cache" / "last-good"
+            install.install(REPO / "templates", tokens.build(defaults(), st), theme, good)
+            ino = theme.stat().st_ino
+            install.install(REPO / "templates", tokens.build(defaults(), st), theme, good)
+            self.assertEqual(theme.stat().st_ino, ino)
+            self.assertEqual(sorted(p.name for p in theme.parent.iterdir()), ["Theme-Roller"])
+            self.assertTrue((good / "theme" / "index.theme").is_file())
+
+    def test_index_theme_names_our_icons_when_used(self):
+        st = styles.load(DEFAULT_STYLE)
+        data = defaults()
+        self.assertEqual(tokens.build(data, st)["icon_theme"], "Mint-Y")
+        data["icons"]["enabled"] = True
+        self.assertEqual(tokens.build(data, st)["icon_theme"], tokens.THEME_NAME)
+
+    def test_mate_panel_css(self):
+        gummy = tokens.build(defaults(), styles.load(REPO / "styles" / "xl-Gummy"))
+        css = gummy["mate_panel.css"]
+        self.assertIn(".mate-panel-menu-bar #tasklist-button:checked", css)
+        # GTK draws the style's whole shape: xl-Gummy's glass has a step (two stops at 50%)
+        face = css.split(".mate-panel-menu-bar #tasklist-button,")[1].split("background-image:")[1].split(";")[0]
+        self.assertEqual(face.count("50%"), 2, face)
+        bottoms = tokens.build(defaults(), styles.load(REPO / "styles" / "xl-Bottoms-Up"))["mate_panel.css"]
+        bar = bottoms.split("background-image:")[1].split(";")[0]
+        self.assertEqual(bar.count("rgba("), 4, bar)          # the inverted bar's four stops, see-through
+        # the bar takes the style's shape too (xl_cheese: Gummy's bar was two stops)
+        gummy_bar = css.split("background-image:")[1].split(";")[0]
+        self.assertEqual(gummy_bar.count("50%"), 2, gummy_bar)
+        # hover keeps the 1px border: the base theme's "border: none" shifted the panel
+        hover = css.split(".mate-panel-menu-bar button:not(#tasklist-button):hover,")[1].split("}")[0]
+        self.assertIn("border: 1px solid", hover)
+        # embedded applets paint the bar once (the gradient), not colour and gradient
+        self.assertIn("#PanelPlug {\n  background-color: transparent; }", css)
+        # the gap is the style's spacing, as on Cinnamon; libwnck ignores CSS
+        # margins, so it's a transparent border, split over the two sides
+        self.assertIn("border-width: 0 1px 0 1px;", css)               # Gummy: 2px
+        cheese = tokens.build(defaults(), styles.load(REPO / "styles" / "xl-Cheeselooks"))["mate_panel.css"]
+        self.assertIn("border-width: 0 2px 0 1px;", cheese)            # 3px
+        # no outer shadows on window list buttons: they'd land out in the gap
+        for rule in css.split("#tasklist-button")[1:4]:
+            shadow = rule.split("box-shadow:")[1].split(";")[0] if "box-shadow:" in rule.split("}")[0] else ""
+            self.assertNotRegex(shadow, r"(^|, )-?\d+px -?\d+px \d+(px)? rgba")
+        # Mint's menu on MATE: the menu-item roundness, and the panel's menu
+        # colours with button hovers (xl_cheese: it kept Global's colours)
+        mint = css.split("#mintmenu button {")[1].split("}")[0]
+        self.assertIn("border-radius: " + gummy["menu.item_r"] + "px;", mint)
+        self.assertIn(f"#mintmenu {{\n  color: {gummy['menu.text']};\n  background-color: {gummy['menu.menu_bg']};", css)
+        hover = css.split("#mintmenu button:hover, #mintmenu button.flat:hover {")[1].split("}")[0]
+        self.assertIn(f"background-color: {gummy['menu.w.button.hover_color']};", hover)
+        # MATE's window list keeps one row on a tall panel: libwnck stacks as
+        # many rows as the height holds its buttons' minimum (xl_cheese)
+        tall = tokens.build(defaults(), styles.load(REPO / "styles" / "xl-Gummy"), panel_height=60)
+        self.assertIn("  padding: 0 4px;\n  min-height: 31px;\n", tall["mate_panel.css"].split("#tasklist-button {")[1].split("}")[0] + "\n")
+        self.assertNotIn("min-height: 31px", tall["xfce_panel.css"])      # XFCE has its own rows setting
+        # the panel's popup menus too, as Cinnamon's applet menus
+        self.assertIn(f".mate-panel-menu-bar menu,\n.mate-panel-menu-bar.popup menu,", css)
+        self.assertIn(f"background-color: {gummy['menu.w.menu_item.hover_color']};", css.split(".popup menu menuitem:hover {")[1])
+        self.assertNotIn("margin:", css.split("#tasklist-button {")[1].split("}")[0])
+        # the focused window's marker: Gummy's glow, Classic's line, on top of the border
+        checked = css.split(".mate-panel-menu-bar #tasklist-button:checked,")[1].split("}")[0]
+        self.assertRegex(checked, r"box-shadow: inset 0 0 0 1px #\w+, inset 0 -\d+px \d+px -\d+px rgba")
+        classic = tokens.build(defaults(), styles.load(REPO / "styles" / "xl-Classic"))["mate_panel.css"]
+        checked = classic.split(".mate-panel-menu-bar #tasklist-button:checked,")[1].split("}")[0]
+        self.assertIn(", inset 0 -3px 0 0 ", checked)
+
+    def test_mate_panel_heights(self):
+        from unittest import mock
+        # MATE keeps each panel's size apart; the app speaks Cinnamon's "id:height" list
+        sets = []
+        with mock.patch.object(reload, "DESKTOP", desktop.MATE), \
+                mock.patch.object(reload, "set_value", lambda *a: sets.append(a) or True):
+            self.assertEqual(reload.set_panel_height(48, "['top:24', 'bottom:40']"), "panel height set to 48px")
+            self.assertEqual([(a[0].split("/")[-2], a[2]) for a in sets], [("top", "48"), ("bottom", "48")])
+            sets.clear()
+            reload.restore_panel_heights("['top:24', 'bottom:40']")
+            self.assertEqual(sets[0], ("org.mate.panel.toplevel:/org/mate/panel/toplevels/top/", "size", "24"))
+        with mock.patch.object(reload, "DESKTOP", desktop.CINNAMON), \
+                mock.patch.object(reload, "set_value", lambda *a: sets.append(a) or True):
+            sets.clear()
+            reload.set_panel_height(40, "['1:30', '2:24']")
+            self.assertEqual(sets, [("org.cinnamon", "panels-height", "['1:40', '2:40']")])
+
+    def test_gtk2_gtkrc_for_mate_appearance(self):
+        # MATE's Appearance before 1.28.2 counts a GTK theme only with gtk-2.0/gtkrc
+        with tempfile.TemporaryDirectory() as tmp:
+            for style, base in (("xl-Cheeselooks", "Mint-Y"),):
+                out = Path(tmp) / style
+                install.build(REPO / "templates", tokens.build(defaults(), styles.load(REPO / "styles" / style)), out)
+                rc = (out / "gtk-2.0" / "gtkrc").read_text()
+                self.assertIn(f'include "/usr/share/themes/{base}/gtk-2.0/gtkrc"', rc)
 
 
 if __name__ == "__main__":

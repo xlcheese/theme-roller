@@ -21,6 +21,10 @@ dividers = "lift(bg, 0.95)"
 roundness = 20
 gradient = 30
 depth = 50
+panel_roundness = 25
+panel_gradient = 30
+menu_roundness = 25
+menu_item_roundness = 25
 
 [edges.raised]
 border    = "darker(bg, 0.40)"
@@ -76,6 +80,10 @@ menubar_item   = { hover_color = "accent", hover_fg = "accent_fg" }
 panel_button   = { edge = "raised", hover_edge = "raised_hover", color = "darker(button, 0.06)", hover_color = "lift(button, 0.19)", selected_color = "button", selected_border = "border_hover", active_marker = "line" }
 
 [title_bar]
+# the bar and the window's edge follow the accent (the accent a little deeper);
+# the title text is white or your text, whichever reads on it
+color  = "darker(saturate(accent, 0.2), 0.11)"
+border = "title_bar"
 highlight      = 0.15   # light title bars (the default)
 highlight_dark = 0.25   # dark title bars, i.e. light title text
 
@@ -90,3 +98,6 @@ menu_hover    = "lift(bg, 0.99)"   # the main menu's hover
 [notification]
 kind = "line"        # "line" (today's look), "flat" or "bordered"
 color = "accent"     # optional: the line or border colour
+
+[focus_ring]
+color = "darker(saturate(accent, 0.2), 0.42)"   # what Details' Focus ring colour follows

@@ -1,4 +1,4 @@
-"""Size, roundness and timing rules (docs/design-spec.md, section 4)."""
+"""Size, roundness and timing rules (docs/dev/design-spec.md, section 4)."""
 
 from __future__ import annotations
 
@@ -42,6 +42,19 @@ def radius(pct: float, height: float) -> int:
     """Roundness as a percentage of fully round for something `height` tall."""
     pct = max(0.0, min(100.0, pct))
     return round(pct / 100 * height / 2)
+
+
+def menu_end_padding(menu_r: int, item_r: int, side: int) -> int:
+    """The room (px) above the first item and below the last in a rounded
+    menu, so a hovered item's corners stay inside the menu's (xl_cheese: a
+    square hover stuck out past a rounded panel menu). The items sit `side`
+    px in from the menu's sides: the item's corner circle must lie inside the
+    menu's. Square items edge to edge need the menu's whole radius."""
+    for end in range(menu_r + 1):
+        a, b = menu_r - side - item_r, menu_r - end - item_r
+        if a <= 0 or b <= 0 or (a * a + b * b) ** 0.5 + item_r <= menu_r:
+            return end
+    return menu_r
 
 
 def window_radius(control_radius: int) -> int:

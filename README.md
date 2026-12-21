@@ -4,10 +4,10 @@
 
 <h1 align="center">Theme Roller</h1>
 
-<p align="center"><b>Good ol' fashioned Linux desktop theming for your Linux Mint Cinnamon desktop.</b></p>
+<p align="center"><b>Good ol' fashioned Linux desktop theming for Linux Mint: Cinnamon, MATE and Xfce.</b></p>
 
 <p align="center">
-  <a href="https://github.com/xlcheese/theme-roller/releases/latest"><b>⬇&nbsp;Download for Linux&nbsp;Mint&nbsp;22 and 27&nbsp;(.deb)</b></a>
+  <a href="#installing"><b>⬇&nbsp;Install on Linux&nbsp;Mint&nbsp;22 and 27</b></a>
 </p>
 
 <p align="center">
@@ -26,9 +26,9 @@ Remember when customizing the theme on your Linux desktop was easy? There were h
 
 Somewhere along the way this got lost. Today you get an accent color, a light or dark switch, and if you want more, you're hunting for themes, hand-editing CSS, and living with the apps that never match. Creating a robust theme in Linux Mint is more work than it needs to be.
 
-Theme Roller brings it back. Choose your colors, turn some knobs and dials, then click **Apply**. Your entire desktop theme changes within a second. You can make endless color and style changes from just living on the first few tabs of Theme Roller. If you want to dive deeper just click through the rest of the tabs which include the Cinnamon panel and menu, Window borders, Terminal, Icons, and other widgets if you want them.
+Theme Roller brings it back. Choose your colors, turn some knobs and dials, then click **Apply**. Your entire desktop theme changes within a second. You can make endless color and style changes from just living on the first few tabs of Theme Roller. If you want to dive deeper just click through the rest of the tabs which include the panel and menu, Window borders, Terminal, Icons, and other widgets if you want them.
 
-> **Status:** 0.9.4 is the latest release. It's tested on Linux Mint 22 with Cinnamon, and on the Linux Mint 27 beta (Wayland). If something looks wrong on your desktop, please [open an issue](https://github.com/xlcheese/theme-roller/issues) with a screenshot. What's new is in the [changelog](CHANGELOG.md).
+> **Status:** 1.0 is the latest release, and the first for Linux Mint's MATE and Xfce editions as well as Cinnamon. It's tested on Linux Mint 22 with Cinnamon, on the Linux Mint 27 beta (Wayland), and on Linux Mint's MATE and Xfce editions. If something looks wrong on your desktop, please [open an issue](https://github.com/xlcheese/theme-roller/issues) with a screenshot. What's new is in the [changelog](CHANGELOG.md).
 
 ## Custom colors throughout
 
@@ -76,8 +76,8 @@ And some of the themes that come with it, light and dark:
 - **Theme:** start from any of the built-in themes, one shared from someone else, or one of your own. Save, duplicate, rename, and share themes as a single `.xltheme` file.
 - **Global:** three colors make a complete light *or* dark theme. Size, roundness, gradient, and how hovers fade in and out. Or pick your accent from your wallpaper or any picture.
 - **Style:** how things are drawn (edges, highlights, shadows, tabs), with a Depth slider. Ships with light and dark styles you can use. You can take it further and craft your own style sheets. Make a copy of an existing one or create a starter style sheet, with every option explained, from the Documentation tab.
-- **Panel & Menu:** the Cinnamon panel's and menus' own colors, height, roundness, gradient and transparency.
-- **Window Borders:** title bar colors, height and gradient, border width and color, window roundness, and many styles of window buttons with a choice of style for **Minimize, Maximize and Close** glyphs.
+- **Panel & Menu:** the panel's and menus' own colors, height, roundness, gradient and transparency: Cinnamon's panel and menu, MATE's panel, and Xfce's panel and Whisker menu.
+- **Window Borders:** title bar colors, height and gradient, border width and color, window roundness, and many styles of window buttons with a choice of style for **Minimize, Maximize and Close** glyphs. Drawn for Cinnamon, MATE and Xfce alike.
 - **Terminal:** follow the theme or choose your own preferred colors.
 - **Details:** tooltips, scrollbars, sliders, switches and the focus ring.
 - **Icons:** folder icons in your colors, in multiple styles to choose from. Theme Roller follows your current icon scheme and only customizes the folders. Other icons stay as they were.
@@ -115,7 +115,7 @@ Everything shows in a live preview first. Nothing changes on your desktop until 
 
 Linux Mint runs apps built with several different toolkits, and each looks for its colors in a specific place. Theme Roller goes as far as a theme can to make the Linux Mint desktop look unified without fighting the system:
 
-- **GTK 3 apps** (most of Mint, Nemo, Xed, LibreOffice, Firefox…) and **the Cinnamon desktop**: fully themed.
+- **GTK 3 apps** (most of Mint, Nemo, Caja, Thunar, Xed, LibreOffice, Firefox…) and **the Cinnamon, MATE and Xfce desktops**: fully themed.
 - **GTK 4 and Mint's libadwaita apps**: fully themed.
 - **Flatpak apps and GNOME-style apps** (libadwaita): your colors, with full styling as an option.
 - **Qt apps** (VLC, KDE apps): your colors.
@@ -126,16 +126,26 @@ Linux Mint runs apps built with several different toolkits, and each looks for i
 
 Theme Roller speaks English, Spanish, German, French, Brazilian Portuguese, Italian, Russian and Dutch. It follows the language set in Mint. The command line, and theme and style names, stay in English. To help with a translation or add a language, see [po/README.md](po/README.md).
 
+## Cinnamon, MATE and Xfce
+
+Theme Roller works on all three Linux Mint editions and themes whichever desktop you're running. **Apply** and **Revert** use that desktop's own settings.
+
+- **Cinnamon:** the panel, the menu, notifications, and window borders for Muffin.
+- **MATE:** the panel and its menus, and window borders for Marco.
+- **Xfce:** the panel, the Whisker menu, and window borders for xfwm4. Xfce's window borders are a theme of their own, normally made of dozens of hand-drawn pictures. Theme Roller draws every one of them for you, from your colors: the title bar and its gradient, rounded corners, borders, and every window button in every state, in the button style you pick. Change a color, click **Apply**, and the window borders follow.
+
+On Xfce, the panel takes its look from the theme when its own **Panel Preferences → Appearance → Background → Style** is set to **None (use system style)**. Theme Roller tells you if it isn't.
+
 ## Installing
 
-On Linux Mint 22 or 27, add Theme Roller's PPA and install it. Updates then come through the Update Manager:
+On Linux Mint 22 or 27, add Theme Roller's PPA and install it. Updates then come through the Update Manager, and [xl-Pipette](https://github.com/xlcheese/xlpipette), the color picker Theme Roller's color swatches open, comes along with it:
 
 ```bash
 sudo add-apt-repository ppa:xl-cheese/xl-apps
 ```
 
 ```bash
-sudo apt update && sudo apt install theme-roller
+sudo apt update; sudo apt install theme-roller
 ```
 
 Or download `theme-roller_<version>_all.deb` from the [Releases page](https://github.com/xlcheese/theme-roller/releases) and double-click it, or from a terminal:
@@ -144,21 +154,29 @@ Or download `theme-roller_<version>_all.deb` from the [Releases page](https://gi
 sudo apt install ./theme-roller_*_all.deb
 ```
 
+A downloaded `.deb` doesn't bring xl-Pipette. Theme Roller works without it (the swatches open GTK's color editor, with an eyedropper button beside each), and the **Global** tab says where to get it: the PPA above, or the `.deb` from [xl-Pipette's Releases page](https://github.com/xlcheese/xlpipette/releases).
+
 Theme Roller is then in the menu under **Preferences**. Pick a theme, change what you like, and click **Apply**.
 
-To go back to Mint's own look, pick it again in **System Settings → Themes**. Theme Roller notices and takes its colors out of your other apps too.
+To go back to Mint's own look, pick it again in your desktop's theme settings (**System Settings → Themes** on Cinnamon, **Appearance** on MATE and Xfce). Theme Roller notices and takes its colors out of your other apps too.
 
 ### Uninstalling
 
-First open Theme Roller and click **About → Remove from my desktop…** (or run `theme-roller remove`). Then uninstall it from the Software Manager, or:
+Two steps, and the first is just a button:
+
+1. In Theme Roller, open **Integration** and click **Remove from my desktop…** (or run `theme-roller remove`). Mint's default theme comes back and Theme Roller's colors leave your apps.
+2. Uninstall it from the Software Manager, or:
 
 ```bash
 sudo apt remove theme-roller
 ```
 
-The first step matters because the package can't tidy your home folder itself. It does that tidying: Mint's default theme comes back, Theme Roller's colors leave your apps, and its files go. Your settings and your own themes stay in `~/.config/theme-roller` and `~/.local/share/theme-roller`, in case you come back. To remove every trace, tick **Also delete my settings, along with any themes and styles created with Theme Roller** in the same window (or run `theme-roller remove --all`).
+Your settings and your own themes stay, in case you come back. To remove every trace, tick **Also delete my settings, along with any themes and styles created with Theme Roller** in step 1 (or run `theme-roller remove --all`).
 
-#### Already uninstalled without that step?
+**Skipped step 1?** Nothing breaks. Pick another theme in your desktop's theme settings and your desktop is back as it was. The one thing that lingers: GTK 4 and libadwaita apps keep Theme Roller's colors until it's tidied, which takes one line. The details are below, and you only need them if you skipped step 1.
+
+<details>
+<summary><b>Already uninstalled without step 1: tidying up afterwards</b></summary>
 
 Theme Roller's remove can run without installing it again. This downloads Theme Roller into a temporary folder, runs its remove (it asks first), and deletes the download:
 
@@ -168,7 +186,7 @@ cd /tmp && wget -qO- https://github.com/xlcheese/theme-roller/archive/refs/heads
 
 Leave out `--all` to keep your settings and your own themes. Or reinstall Theme Roller, click **Remove from my desktop…**, and uninstall it again.
 
-What's left behind when you skip the step, if you'd rather tidy it by hand:
+If you'd rather tidy by hand, this is what stays behind:
 
 - **Still in use:** the theme (`~/.themes/Theme-Roller`) and folder icons (`~/.icons/Theme-Roller`). Pick another theme and icons in **System Settings → Themes** first, then delete them.
 - **GTK 4 and libadwaita apps:** Theme Roller's colors stay in `~/.config/gtk-4.0/gtk.css`, even with another theme. Delete the block from `/* xl-cheeselooks begin */` to `/* xl-cheeselooks end */` (or the whole file if nothing else is in it) and reopen your apps.
@@ -176,6 +194,8 @@ What's left behind when you skip the step, if you'd rather tidy it by hand:
 - **Text editors and Velocitty:** pick another color scheme in Xed, gedit or Meld (the Theme Roller scheme is in `~/.local/share/gtksourceview-*/styles/`), and another palette in Velocitty.
 - **Flatpak:** Theme Roller's lines in `~/.local/share/flatpak/overrides/global` only let Flatpak apps read the theme; they're harmless.
 - **Its own folders:** `~/.cache/theme-roller`, `~/.config/theme-roller` and `~/.local/share/theme-roller`.
+
+</details>
 
 ### From a copy of this repository
 
@@ -220,16 +240,16 @@ Theme Roller only writes inside your home folder:
 
 ## Requirements
 
-Linux Mint 22.x with Cinnamon 6.x. Everything uses the Python 3 and GTK that Mint already ships. For Qt apps to get your colors, install qt5ct (`sudo apt install qt5ct`).
+Linux Mint 22 or 27, with Cinnamon, MATE or Xfce. Everything uses the Python 3 and GTK that Mint already ships. For Qt apps to get your colors, install qt5ct (`sudo apt install qt5ct`). For the color picker with palettes and a magnifier, install xl-Pipette (from the PPA).
 
 ## For developers
 
 - Tests: `python3 -m unittest discover tests`
 - Every computed value: `./bin/theme-roller tokens [filter]`
 - Check a style file: `./bin/theme-roller check-style PATH`
-- The package: `tools/build-deb.py` writes `dist/theme-roller_<version>_all.deb`; the PPA builds the same from `debian/` (see [docs/ppa.md](docs/ppa.md))
+- The package: `tools/build-deb.py` writes `dist/theme-roller_<version>_all.deb`; the PPA builds the same from `debian/` (see [docs/dev/ppa.md](docs/dev/ppa.md))
 - Translations: `tools/update-po.py` (see [po/README.md](po/README.md)); try one with `THEME_ROLLER_LANG=de ./bin/theme-roller`
-- How it all works, and why: [the design spec](docs/design-spec.md)
+- How it all works, and why: [the design spec](docs/dev/design-spec.md)
 
 ## Credits
 

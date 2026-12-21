@@ -16,15 +16,9 @@
       "panel_height": 44,
       "panel_shape": {
         "gradient": 6
-      },
-      "menu_shape": {
-        "roundness": 15,
-        "item_roundness": 15
       }
     },
     "window_borders": {
-      "separate_colors": true,
-      "border": "#3D5278",
       "title_bar_height": 40,
       "title_gradient": 1,
       "window_roundness": 100,

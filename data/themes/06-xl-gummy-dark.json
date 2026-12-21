@@ -16,8 +16,6 @@
       "panel_height": 34
     },
     "window_borders": {
-      "separate_colors": true,
-      "border": "#262626",
       "title_bar_height": 38,
       "title_gradient": 7,
       "window_roundness": 35,
@@ -33,10 +31,6 @@
       "tooltips": {
         "custom": true,
         "bg": "#2C3A4B"
-      },
-      "focus_ring": {
-        "custom": true,
-        "color": "#3F6088"
       }
     },
     "style": {

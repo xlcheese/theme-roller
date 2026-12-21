@@ -23,6 +23,9 @@ gradient = 5
 depth = 50
 panel_opacity = 80
 panel_roundness = 0
+panel_gradient = 20
+menu_roundness = 34
+menu_item_roundness = 34
 
 [edges.raised]
 border    = "darker(bg, 0.23)"
@@ -80,6 +83,7 @@ panel_button   = { edge = "panel_raised", hover_edge = "panel_hover", color = "d
 sidebar_row    = { hover_color = "mix(sidebar, accent, 0.18)", selected_color = "mix(sidebar, accent, 0.35)", hover_edge = "accent_line", selected_border = "accent" }
 
 [title_bar]
+border = "lighter(saturate(accent, 1), 0.6)"
 highlight      = 0.15   # light title bars (the default)
 highlight_dark = 0.25   # dark title bars, i.e. light title text
 
@@ -94,3 +98,6 @@ menu_category      = "mix(menu_bg, accent, 0.35)"   # the main menu's selected c
 [notification]
 kind               = "bordered"        # "line" (Mint-Y's look), "flat" or "bordered"
 color              = "darker(bg, 0.2)"     # optional: the line or border colour
+
+[focus_ring]
+color = "lighter(saturate(accent, 0.4), 0.15)"   # what Details' Focus ring colour follows

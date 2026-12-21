@@ -8,7 +8,7 @@ template has hand edits (for example the stack switcher and path bar
 border colors), which a re-run would lose. Use `git log -p` on the
 template to see them.
 
-Rules (docs/design-spec.md, "Color formats in templates"):
+Rules (docs/dev/design-spec.md, "Color formats in templates"):
 - greys become blends of bg -> text (darker) or bg -> base (lighter),
   keeping how far along they were in the original light theme
 - black with opacity becomes the text color with that opacity, except in

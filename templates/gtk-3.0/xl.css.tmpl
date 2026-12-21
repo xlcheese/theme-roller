@@ -1,7 +1,7 @@
 /* ==========================================================================
    xl-Cheeselooks layer for GTK 3, drawn on top of base.css.
    Style: {{style_name}}. Edges, shape, gradients, timing and details all
-   come from your settings. See docs/design-spec.md.
+   come from your settings. See docs/dev/design-spec.md.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -83,10 +83,12 @@ button:disabled:checked, button:disabled:active {
    showed a faint box (GNOME Screenshot's Save and Copy; xl_cheese). Not a path
    bar's scroll arrows: Nemo keeps its ▶ at the end of the path, greyed out,
    when nothing is hidden, and it ends the row, so it keeps its face and border
-   as in Mint-Y (xl_cheese, 3 Dec 2026: flat, the row seemed to lose its end). */
-headerbar button:disabled:not(:checked):not(.suggested-action):not(.destructive-action):not(.slider-button),
-.primary-toolbar button:disabled:not(:checked):not(.suggested-action):not(.destructive-action):not(.slider-button),
-toolbar button:disabled:not(:checked):not(.slider-button) {
+   as in Mint-Y (xl_cheese, 3 Dec 2026: flat, the row seemed to lose its end).
+   Thunar's are .path-bar-button (its ▸ ended the row without a border,
+   xl_cheese, Mint 27 XFCE). */
+headerbar button:disabled:not(:checked):not(.suggested-action):not(.destructive-action):not(.slider-button):not(.path-bar-button),
+.primary-toolbar button:disabled:not(:checked):not(.suggested-action):not(.destructive-action):not(.slider-button):not(.path-bar-button),
+toolbar button:disabled:not(:checked):not(.slider-button):not(.path-bar-button) {
   border-color: {{w.toolbar_button.border}};
   background-color: transparent;
   background-image: none;
@@ -469,10 +471,13 @@ headerbar, .titlebar:not(headerbar) {
    bar (a more specific rule than the one above) */
 .csd headerbar, .csd .titlebar:not(headerbar) {
   border-color: {{wb.line}}; }
+headerbar:backdrop, .titlebar:not(headerbar):backdrop,
+.csd headerbar:backdrop, .csd .titlebar:not(headerbar):backdrop {
+  border-color: {{wb.line_unfocused}}; }
 headerbar:backdrop, .titlebar:not(headerbar):backdrop {
   color: {{wb.unfocused_text}};
   background-color: {{wb.unfocused}};
-  background-image: image({{wb.unfocused}}); }
+  background-image: {{wb.unfocused_grad}}; }
 headerbar.default-decoration, .titlebar.default-decoration {
   min-height: {{wb.button_h}}px; }
 /* ...but a title bar GTK draws itself (windows without a header bar, on Wayland:
@@ -551,13 +556,18 @@ window.background.csd.maximized, window.background.csd.tiled, window.background.
 {{titlebuttons.css}}
 /* Other headerbar buttons: on the title bar, so their hover and pressed faces
    come from the title bar's palette too (the same as toolbar buttons when the
-   title bar follows the theme) */
-headerbar button:hover {
+   title bar follows the theme). Flat ones too: "button.flat:hover" outranked
+   these, so a flat header bar button hovered and pressed in the window's grey,
+   and a pressed one went grey again when hovered (xl_cheese: xl-Calculator's
+   mode button and Buffet menu button on xl-GummyGruv and xl-Classic) */
+headerbar button:hover, headerbar button.flat:hover {
   border-color: {{wbp.w.toolbar_button.hover_border}};
   background-color: {{wbp.w.toolbar_button.hover_color}};
   background-image: {{wbp.w.toolbar_button.hover_grad}};
   box-shadow: {{wbp.w.toolbar_button.hover_shadow}}; }
-headerbar button:active, headerbar button:checked {
+headerbar button:active, headerbar button:checked,
+headerbar button.flat:active, headerbar button.flat:checked,
+headerbar button:checked:hover, headerbar button.flat:checked:hover {
   border-color: {{wbp.w.toolbar_button.pressed_border}};
   background-color: {{wbp.pressed}};
   background-image: linear-gradient(to bottom, {{wbp.pressed_bottom}}, {{wbp.pressed_top}});
@@ -577,6 +587,23 @@ menu, .menu, .context-menu, popover.menu {
 menu menuitem, .menu menuitem {
   padding: {{menu_pad}}px;
   border-radius: {{r}}px; }
+/* tray icons' menus from Mint's XApp (Network, Update Manager…, on every
+   desktop): XApp takes .csd off the menu's window so its shadow can't block
+   clicks, and every rounded-menu rule needs .csd, so they stayed square
+   (xl_cheese). The window is still see-through: rounded at Menu roundness,
+   as Cinnamon's applet menus, with no gap round the menu. */
+window.xapp-status-icon-menu-window, window.xapp-status-icon-menu-window decoration {
+  background-color: transparent;
+  box-shadow: none; }
+.xapp-status-icon-menu-window menu {
+  margin: 0;
+  border-radius: {{menu.r2}}px; }
+{{xapp_menus.css}}
+/* a calendar that is a whole window (XFCE's clock): the window is square
+   (no see-through corners), so a rounded calendar border left square corners
+   showing outside it (xl_cheese) */
+window:not(.csd) > calendar {
+  border-radius: 0; }
 menu menuitem:hover, .menu menuitem:hover, .context-menu menuitem:hover {
   color: {{w.menu_item.hover_fg}};
   background-color: {{w.menu_item.hover_color}};
@@ -611,36 +638,38 @@ selection, *:selected selection, entry selection, textview text selection, label
   background-color: {{select}}; }
 
 .sidebar, placessidebar, placessidebar > viewport, placessidebar list,
-.nemo-window .sidebar, .nemo-places-sidebar {
+.nemo-window .sidebar, .nemo-places-sidebar, .caja-navigation-window .caja-side-pane treeview.view {
   background-color: {{sidebar}}; }
 .sidebar row, placessidebar row {
   border-radius: {{r}}px; }
-/* Tree-view sidebars (Nemo) draw each cell separately; rounded corners would
+/* Tree-view sidebars (Nemo, Caja) draw each cell separately; rounded corners would
    leave little dots between the icon and the name, so their rows stay square. */
-.sidebar .view, .nemo-window .sidebar .view, .sidebar treeview.view {
+.sidebar .view, .nemo-window .sidebar .view, .sidebar treeview.view, .caja-navigation-window .caja-side-pane treeview.view {
   border-radius: 0; }
 placessidebar row, .sidebar row { min-height: {{row_min_h}}px; }
 row.activatable:hover:not(:selected), row.activatable.has-open-popup:not(:selected) {
   background-color: {{row_hover}}; }
 .sidebar row:hover:not(:selected), placessidebar row:hover:not(:selected),
-.sidebar .view:hover:not(:selected), .nemo-window .sidebar .view:hover:not(:selected) {
+.sidebar .view:hover:not(:selected), .nemo-window .sidebar .view:hover:not(:selected),
+.caja-navigation-window .caja-side-pane treeview.view:hover:not(:selected) {
   color: {{sidebar_hover_fg}};
   background-color: {{sidebar_hover}};
   background-image: {{sidebar_hover_grad}};
   box-shadow: {{w.sidebar_row.hover_ring}}; }
-/* tree-view sidebars (Nemo) draw each cell on its own: a line along the top
+/* tree-view sidebars (Nemo, Caja) draw each cell on its own: a line along the top
    and bottom only, or sides would show between the icon and the name */
-.sidebar .view:hover:not(:selected), .nemo-window .sidebar .view:hover:not(:selected) {
+.sidebar .view:hover:not(:selected), .nemo-window .sidebar .view:hover:not(:selected),
+.caja-navigation-window .caja-side-pane treeview.view:hover:not(:selected) {
   box-shadow: {{w.sidebar_row.hover_lines}}; }
 .sidebar row:selected, placessidebar row:selected, .sidebar .view:selected,
 .nemo-window .sidebar .view:selected, .sidebar treeview.view:selected,
-.sidebar treeview.view:selected:focus {
+.sidebar treeview.view:selected:focus, .caja-navigation-window .caja-side-pane treeview.view:selected, .caja-navigation-window .caja-side-pane treeview.view:selected:focus {
   color: {{sidebar_select_fg}};
   background-color: {{sidebar_select}};
   background-image: {{sidebar_select_grad}};
   box-shadow: {{w.sidebar_row.selected_ring}}; }
 .sidebar .view:selected, .nemo-window .sidebar .view:selected, .sidebar treeview.view:selected,
-.sidebar treeview.view:selected:focus {
+.sidebar treeview.view:selected:focus, .caja-navigation-window .caja-side-pane treeview.view:selected, .caja-navigation-window .caja-side-pane treeview.view:selected:focus {
   box-shadow: {{w.sidebar_row.selected_lines}}; }
 placessidebar row:selected image, placessidebar row:selected label,
 .sidebar row:selected label, .sidebar row:selected image { color: {{sidebar_select_fg}}; }
@@ -866,8 +895,22 @@ vte-terminal, vte-terminal.terminal-screen, terminal-window vte-terminal {
    -------------------------------------------------------------------------- */
 {{style.extra_css}}
 
+/* Buttons sitting in an inline toolbar are drawn linked by the base theme
+   (only the last keeps its right border). That suits tool buttons packed
+   edge to edge, not separate buttons in a plain box: cinnamon-settings'
+   applet/desklet/extension pages lost the right side of every hover but the
+   last (xl_cheese). A .linked box inside stays linked. */
+.inline-toolbar box:not(.linked) > button,
+.inline-toolbar box:not(.linked) > button:backdrop {
+  border-style: solid;
+  border-radius: {{r}}px; }
+
 /* list text color: set here, or another theme's (e.g. black from a light
    system theme in the settings app's preview) shows through */
 list { color: {{text}}; }
 
 {{lists.css}}
+
+{{mate_panel.css}}
+
+{{xfce_panel.css}}

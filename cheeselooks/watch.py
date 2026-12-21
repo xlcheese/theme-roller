@@ -5,7 +5,8 @@ theme is selected: the colour block (and full styling) in
 ~/.config/gtk-4.0/gtk.css, the Qt colours, the text editors' scheme. Pick
 Mint-Y in Mint's Themes settings and GTK 4, Flatpak, Qt and editor apps would
 keep xl-Cheeselooks' colours. So a small process started at login waits for
-the GTK theme setting to change (gsettings monitor: no CPU while it waits):
+the GTK theme setting to change (gsettings monitor, or xfconf-query's on XFCE:
+no CPU while it waits):
 
   away from xl-Cheeselooks   our extra files are taken out of the apps
                              (set_aside: GTK 4 block, Qt, editors; yours
@@ -29,7 +30,7 @@ from pathlib import Path
 
 from . import editor, gtk4, paths, qt, reload, tokens, velocitty
 
-SCHEMA, KEY = "org.cinnamon.desktop.interface", "gtk-theme"
+SCHEMA, KEY = reload.GTK_THEME_KEY      # Cinnamon's, MATE's or XFCE's GTK theme
 SETTLE = 2.0                  # seconds a change must last before we act on it
 AUTOSTART_NAME = "theme-roller-watch.desktop"
 WATCH_PATTERN = "(theme-roller|cheeselooks) watch"   # the old name too, started before the rename
@@ -121,6 +122,14 @@ def _current() -> str | None:
     return reload.get(SCHEMA, KEY)
 
 
+def _monitor_command() -> list[str]:
+    """A command that prints a line each time the GTK theme setting changes."""
+    from . import desktop
+    if SCHEMA.startswith(desktop.XFCONF):
+        return ["xfconf-query", "-c", SCHEMA[len(desktop.XFCONF):], "-p", KEY, "-m"]
+    return ["gsettings", "monitor", SCHEMA, KEY]
+
+
 def _act(theme: str | None) -> None:
     if theme is None or lock_file().exists():
         return                              # unreadable, or Apply is writing these itself
@@ -136,8 +145,9 @@ def run() -> int:
     if not paths.settings_file().exists() or off_file().exists():
         return 0           # never used Theme Roller, or took it off the desktop (the package
                            # starts this for everyone): nothing to watch; Apply starts it (enable)
-    if not reload.available() or shutil.which("gsettings") is None:
-        print("gsettings not found: nothing to watch", file=sys.stderr)
+    monitor = _monitor_command()
+    if not reload.available() or shutil.which(monitor[0]) is None:
+        print(f"{monitor[0]} not found: nothing to watch", file=sys.stderr)
         return 1
     try:
         id_file().parent.mkdir(parents=True, exist_ok=True)
@@ -145,8 +155,7 @@ def run() -> int:
     except OSError:
         pass
     _act(_current())                         # a change made while we weren't running
-    proc = subprocess.Popen(["gsettings", "monitor", SCHEMA, KEY],
-                            stdout=subprocess.PIPE, text=True)
+    proc = subprocess.Popen(monitor, stdout=subprocess.PIPE, text=True)
     assert proc.stdout is not None
     for _line in proc.stdout:
         time.sleep(SETTLE)                   # let Apply's away-and-back pass

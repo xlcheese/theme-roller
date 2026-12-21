@@ -16,11 +16,15 @@ from __future__ import annotations
 
 import colorsys
 import dataclasses
+import re
 
+from . import desktop
 from . import palette as pal
 from . import render, shape
 from . import styles as sty
-from . import gtk4, metacity, titlebuttons, panelmarker, spin, tabs
+from . import gtk4, matepanel, metacity, titlebuttons, panelmarker, spin, tabs, xfwm
+
+DESKTOP = desktop.current()      # the desktop the theme is for (MATE: menus follow Global)
 
 THEME_NAME = "Theme-Roller"   # the theme as Mint's Themes settings lists it, and its folder (xl_cheese,
                               # 24 Nov: it says which tool to open to change it)
@@ -200,7 +204,11 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     t["theme_name"] = THEME_NAME
     t["theme_comment"] = f"A Linux Mint theme you style yourself (style: {style.name})"
     t["style_name"] = style.name
+    # the icon theme picking the whole theme sets (MATE's Appearance does):
+    # ours when the Icons tab makes one (same name as the theme), else Mint-Y
+    t["icon_theme"] = THEME_NAME if settings.get("icons", {}).get("enabled") else "Mint-Y"
     t["is_dark"] = "true" if pal.is_dark(theme) else "false"
+    t["gtk2_base"] = "Mint-Y-Dark" if pal.is_dark(theme) else "Mint-Y"   # gtk-2.0/gtkrc borrows it
 
     # --- Global palette, gradients, shape, timing, style edges
     _add_colors(t, "", theme)
@@ -261,10 +269,13 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
         pcolors = theme
     ps, ms = p["panel_shape"], p["menu_shape"]
     p_round, p_grad = (g["roundness"], g["gradient"]) if ps["follow_global"] else (ps["roundness"], ps["gradient"])
-    # menus: Menu roundness for the menu itself, Menu-item roundness for the main
-    # menu's items (other menus' items follow Global), Global's gradient
-    m_round = g["roundness"] if ms["follow_global"] else ms["roundness"]
-    m_item_round = g["roundness"] if ms["follow_global"] else ms.get("item_roundness", ms["roundness"])
+    # menus: Menu roundness for the menu itself, Menu-item roundness for its
+    # items (the main menu's; panel and tray menus' once Menu style is your
+    # own, below), Global's gradient
+    # on MATE, Menu style isn't shown and menus follow Global (app.MATE_SKIPPED)
+    follow = ms["follow_global"] or DESKTOP == desktop.MATE
+    m_round = g["roundness"] if follow else ms["roundness"]
+    m_item_round = g["roundness"] if follow else ms.get("item_roundness", ms["roundness"])
     m_grad = g["gradient"]
     ctl = shape.size_value(g["size"])
 
@@ -282,6 +293,9 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     # the focused window's label: one step heavier, so it still stands out
     t["panel.label_weight_focus"] = {"bold": "bold", "regular": "bold", "light": "normal"}[p["label_weight"]]
     t["panel.opacity"] = f"{p['panel_opacity'] / 100:g}"
+    # MATE's panel (GTK): before Cinnamon's inverted panel turns the colours over
+    t["mate_panel.css"] = matepanel.css(t, style)
+    t["xfce_panel.css"] = matepanel.xfce_css(t, style)
     t["panel_shape.css"] = _panel_shape_css(t, style.panel)
     t["panel_buttons_shape.css"] = _invert_panel_buttons(t, style.panel)
     t["panel_marker.css"] = panelmarker.css(t)
@@ -325,6 +339,13 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
                  pal.text_on(mh, mcolors["text"], mcolors["accent_fg"]))
     else:
         mh_fg = mcolors["text"]
+    # a see-through menu shows the desktop through it, washing out a hover that
+    # is a small step from the menu's colour: below 99% Menu opacity the step
+    # grows, to 2.8 times at the lowest (30%) (xl_cheese), but never so far
+    # that the hover crowds its text (xl_cheese: at 30% it went dark under it)
+    boost = menu_hover_boost(p["menu_opacity"])
+    mh = _boost_hover(mh, mcolors["menu_bg"], mh_fg, boost)
+    fav_h = _boost_hover(fav_h, mcolors["fav_bg"], mh_fg, boost)
     t["menu.main_hover"], t["menu.main_hover_fg"], t["menu.fav_main_hover"] = mh, mh_fg, fav_h
     t["menu.main_hover_top"], t["menu.main_hover_bottom"] = pal.gradient(mh, m_grad / 100)
     # Cinnamon 6.4's sidebar (favorites with names, places, system buttons) has
@@ -363,7 +384,21 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     t["menu.r"] = str(m_r)
     t["menu.r2"] = str(shape.window_radius(m_r))
     t["menu.item_r"] = str(shape.radius(m_item_round, ctl))         # the main menu's items
+    # other menus' items (panel and tray menus; Cinnamon's applet and
+    # right-click menus), by Menu-item roundness: square and edge to edge up
+    # to 30, rounded and 6px in from the sides above (as lists), with room
+    # at the ends so a hovered item's corners stay inside the menu's
+    square = m_item_round <= SQUARE_LISTS_AT
+    t["menu.pop_item_r"] = "0" if square else t["menu.item_r"]
+    t["menu.pop_side"] = "0" if square else "6"
+    t["menu.pop_end"] = str(shape.menu_end_padding(int(t["menu.r2"]), int(t["menu.pop_item_r"]),
+                                                   int(t["menu.pop_side"])))
     t["menu.opacity"] = f"{p['menu_opacity'] / 100:g}"
+    t["mate_panel.css"] += "\n" + matepanel.menu_css(t, style)
+    t["xfce_panel.css"] += "\n" + matepanel.whisker_css(t)
+    t["mate_panel.css"] += "\n" + matepanel.popup_menus_css(t, matepanel.MATE, style)
+    t["xfce_panel.css"] += "\n" + matepanel.popup_menus_css(t, matepanel.XFCE, style)
+    t["xapp_menus.css"] = matepanel.xapp_menus_css(t, style)
     # notification popups: the style's kind of accent, your opacity
     t["notification.opacity"] = f"{p['notification_opacity'] / 100:g}"
     n = style.notification
@@ -376,17 +411,26 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
 
     # --- Window borders
     wb = settings["window_borders"]
-    sep = wb["separate_colors"]
-    title = (wb["title_bar"] if sep and wb["title_bar"] else theme["header"])
-    title_text = (wb["title_text"] if sep and wb["title_text"] else theme["text"])
-    border = (wb["border"] if sep and wb["border"] else theme["border_strong"])
+    title, title_text, border = title_colors(wb, style, theme)
     top, bottom = pal.title_gradient(title, wb["title_gradient"] / 100)
-    unfocused = title  # unfocused: same color, gradient removed, so it matches menubar/toolbar
+    unfocused_depth_ = settings["style"].get("unfocused_depth", 70) / 100
+    unfocused_top = pal.title_gradient(title, wb["title_gradient"] / 100 * unfocused_depth_)[0]
+    unfocused = title  # unfocused: its gradient faded by Unfocused depth, ending on the same colour
     _add_colors(t, "wb.", {
         "title": title, "title_top": top, "title_bottom": bottom, "text": title_text,
+        "unfocused_top": unfocused_top,
         "border": border, "unfocused": unfocused,
         "unfocused_text": pal.mix(title_text, unfocused, 0.4),
     })
+    # [title_bar] bottom_line: a line where the title bar meets the menu bar or
+    # toolbar (xl_cheese: a glass bar needs one); unfocused, faded toward the
+    # bar as its gradient is. "" = none
+    line = style.title_bar.get("bottom_line")
+    if line:
+        line = sty._resolve_color(line, {**theme, "title_bar": title})
+        t["wb.bottom_line"], t["wb.bottom_line_unfocused"] = line, pal.mix(unfocused, line, unfocused_depth_)
+    else:
+        t["wb.bottom_line"] = t["wb.bottom_line_unfocused"] = ""
     height = wb["title_bar_height"]
     btn_h = min(ctl, height - 10)
     t["wb.height"] = str(height)
@@ -414,7 +458,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     # Title buttons and headerbar buttons sit on the title bar. With the title
     # bar's own colours, their faces come from a palette built on those (wbp.*),
     # so a hover face isn't light on a dark title bar; otherwise wbp = the theme.
-    if sep and (title != theme["header"] or title_text != theme["text"]):
+    if title != theme["header"] or title_text != theme["text"]:
         wb_pal = _derive(face_style, g["accent"], title, title_text, hover)
     else:
         wb_pal = theme
@@ -424,6 +468,9 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     # the line under header bars: the style's dividers when it sets them (on
     # the title bar's own colors), else the window border color as before
     t["wb.line"] = (sty._resolve_color(style.dividers, wb_pal) if style.dividers else t["wb.border"])
+    t["wb.line_unfocused"] = t["wb.line"]
+    if t["wb.bottom_line"]:          # the style's bottom line, on header bars too
+        t["wb.line"], t["wb.line_unfocused"] = t["wb.bottom_line"], t["wb.bottom_line_unfocused"]
     for state in ("", "hover_", "pressed_"):
         _linked_ltr(t, "wbp.w.", state)
     # The suggested button on a header bar: its border and edge layers. When the
@@ -439,6 +486,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     # base worked it out from the window background: a pale line on a dark bar)
     key = "highlight_dark" if pal.is_dark(wb_pal) else "highlight"
     hl = style.title_bar.get(key, sty.TITLE_BAR_KEYS[key])
+    t["wb.highlight_alpha"] = f"{hl:g}"
     t["wb.highlight"] = f"inset 0 1px {pal.rgba('#FFFFFF', hl)}" if hl > 0 else "none"
     # windows Cinnamon decorates (Muffin 6): the window border's top and the
     # title bar's sides are drawn inside the title bar as inset lines, over
@@ -449,6 +497,9 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
         parts = [f"inset 0 {bw}px {colour}", f"inset {bw}px 0 {colour}", f"inset -{bw}px 0 {colour}"] if bw else []
         if hl > 0:
             parts.append(f"inset 0 {bw + 1}px {pal.rgba('#FFFFFF', hl)}")
+        line = t["wb.bottom_line" if name == "focused" else "wb.bottom_line_unfocused"]
+        if line:
+            parts.append(f"inset 0 -1px {line}")
         t[f"wb.ssd_title_{name}"] = ", ".join(parts) or "none"
     _title_button_colors(t, style, theme, amount)
     # the style's face shape, for title buttons drawn outside the CSS (SVG faces)
@@ -505,7 +556,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     # The default is subtle, like Mint-Y: 1px dashed, text colour at 25%. Each
     # setting changes only itself (a colour keeps the dashes; width 0 = off).
     custom = fr["custom"]
-    color = fr["color"] if custom else None
+    color = focus_color(fr, style, theme)
     width = fr["width"] if custom else 1
     ring_style = fr["style"] if custom else "dashed"
     t["focus.ring"] = pal.rgba(color, 1.0) if color else pal.rgba(theme["text"], 0.25)
@@ -520,6 +571,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     t["adw.accent_name"] = nearest_adw_accent(theme["accent"])
     _add_face_gradients(t, style)      # again, for the panel, menu and title-bar tokens
     _title_gradient(t, style)
+    t.update(xfwm.tokens(t))           # XFCE's window borders (xfwm4), from the title bar's tokens
     t["lists.css"], t["lists4.css"] = _lists_css(g["roundness"], int(t["r"]), t["frame"],
                                                  (t["w.sidebar_row.hover_ring"], t["w.sidebar_row.selected_ring"]),
                                                  (t["w.sidebar_row.hover_g4_ring"], t["w.sidebar_row.selected_ring"]))
@@ -531,13 +583,14 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     # hover and pressed: the same border, set outright as the suggested
     # button's are (left unset, the plain buttons' hover border showed through)
     t["destructive_hover_border"] = t["destructive_pressed_border"] = t["destructive_border"]
-    # Cinnamon's right-click and applet menus follow the same rule: square and
-    # edge to edge up to Roundness 30, rounded and inset from the sides above
-    if g["roundness"] <= SQUARE_LISTS_AT:
-        t["popup_items.css"] = (".popup-menu-item { border-radius: 0; }")
-    else:
-        t["popup_items.css"] = (".popup-menu-content { padding-left: 6px; padding-right: 6px; }\n"
-                                f".popup-menu-item {{ border-radius: {t['r']}px; }}")
+    # Cinnamon's right-click and applet menus: by Menu-item roundness (see
+    # menu.pop_*); Cinnamon leaves 1em (about 10px) at their ends already
+    side, end = int(t["menu.pop_side"]), int(t["menu.pop_end"])
+    t["popup_items.css"] = ((f".popup-menu-content {{ padding-left: {side}px; padding-right: {side}px; }}\n"
+                             if side else "")
+                            + (f".popup-menu-content {{ padding-top: {end}px; padding-bottom: {end}px; }}\n"
+                               if end > 10 else "")
+                            + f".popup-menu-item {{ border-radius: {t['menu.pop_item_r']}px; }}")
     # every shadow at the unfocused strength, for :backdrop rules (bd.<token>)
     for k in [k for k in t if ("shadow" in k or "outer" in k)
               and not k.startswith("bd.")]:
@@ -551,7 +604,7 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
 SQUARE_LISTS_AT = 30
 
 
-# Round bottom corners is on the back burner (docs/design-spec.md, roadmap):
+# Round bottom corners is on the back burner (docs/dev/design-spec.md, roadmap):
 # the switch is hidden in the settings app and a saved "on" is ignored, so
 # nobody is left with it stuck on. True brings both back.
 ROUND_BOTTOM_READY = False
@@ -590,6 +643,49 @@ def _near_colour(a: str, b: str) -> bool:
     hb, _lb, sb = colorsys.rgb_to_hls(*(v / 255 for v in pal.to_rgb(b)))
     dh = abs(((ha - hb + 0.5) % 1) - 0.5) * 360
     return sa > 0.15 and sb > 0.15 and dh < NEAR_HUE and c < NEAR_CONTRAST
+
+
+def menu_hover_boost(opacity: int) -> float:
+    """How much farther the main menu's hover steps from the menu's colour at
+    this Menu opacity (%): 1 from 99% up, growing evenly to 2.8 at 30%."""
+    return 1 + 1.8 * max(0.0, 0.99 - opacity / 100) / 0.69
+
+
+HOVER_TEXT_CONTRAST = 7.0     # a boosted hover keeps its text at least this readable (WCAG AAA)
+
+
+def _boost_hover(color: str, bg: str, fg: str, boost: float) -> str:
+    """The hover stretched up to `boost` times from `bg`, as far as its text
+    stays readable on it: HOVER_TEXT_CONTRAST, or the unboosted hover's
+    contrast if that was already lower."""
+    floor = min(HOVER_TEXT_CONTRAST, pal.contrast(_flat(color, bg), fg))
+    k = boost
+    while k > 1:
+        out = _stretch(color, bg, k)
+        if pal.contrast(_flat(out, bg), fg) >= floor:
+            return out
+        k = max(1.0, k - 0.05)
+    return color
+
+
+def _flat(color: str, bg: str) -> str:
+    """color as it shows on bg (an rgba colour blended over it)."""
+    m = re.match(r"rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)", color)
+    if not m:
+        return color
+    a, under = float(m.group(4)), pal.to_rgb(bg)
+    return pal.from_rgb(*(int(m.group(i + 1)) * a + under[i] * (1 - a) for i in range(3)))
+
+
+def _stretch(color: str, frm: str, k: float) -> str:
+    """color's step from `frm`, k times as long, channel by channel (kept within 0-255)."""
+    if k == 1:
+        return color
+    m = re.match(r"rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)", color)
+    if m:          # a see-through hover (Minted's shade): k times as strong
+        return f"rgba({m.group(1)}, {m.group(2)}, {m.group(3)}, {min(1.0, float(m.group(4)) * k):.3g})"
+    c, a = pal.to_rgb(color), pal.to_rgb(frm)
+    return pal.from_rgb(*(round(min(255, max(0, a[i] + (c[i] - a[i]) * k))) for i in range(3)))
 
 
 def _shift(color: str, frm: str, to: str) -> str:
@@ -824,39 +920,104 @@ def _invert_menu_hovers(t: dict[str, str], panel: dict, item_h: int) -> str:
             f"{{ border-bottom-color: {lines['category']}; }}")
 
 
+def focus_color(fr: dict, style: sty.Style, theme: dict[str, str]) -> str | None:
+    """The focus ring's colour: yours (Details), else the style's [focus_ring]
+    color worked out from your colors, else None (your text at 25%)."""
+    if fr["custom"] and fr["color"]:
+        return fr["color"]
+    if style.focus_ring.get("color"):
+        return sty._resolve_color(style.focus_ring["color"], theme)
+    return None
+
+
+def title_colors(wb: dict, style: sty.Style, theme: dict[str, str]) -> tuple[str, str, str]:
+    """The title bar, its text and the window border: yours from Window
+    Borders, else what the style works out from your colors ([title_bar]
+    color / text / border: xl-Classic's bar follows the accent), else the
+    theme's header, text and strong border. A colour on "Follow theme"
+    follows the style, so a theme needn't fix one (xl_cheese)."""
+    sep = wb["separate_colors"]
+    tb = style.title_bar
+
+    def own(key: str) -> str | None:
+        return wb[key] if sep and wb[key] else None
+
+    title = own("title_bar") or (sty._resolve_color(tb["color"], theme) if tb.get("color") else theme["header"])
+    if own("title_text"):
+        text = own("title_text")
+    elif tb.get("text"):
+        text = sty._resolve_color(tb["text"], theme)
+    elif tb.get("color") and not own("title_bar"):
+        text = pal.text_on(title, theme["text"], theme["accent_fg"])   # the style's bar: text that reads
+    else:
+        text = theme["text"]
+    border = own("border") or (sty._resolve_color(tb["border"], {**theme, "title_bar": title})
+                               if tb.get("border") else theme["border_strong"])
+    return title, text, border
+
+
 def _title_gradient(t: dict[str, str], style: sty.Style) -> None:
-    """The focused title bar's gradient in the style's [title_bar] shape (smooth
-    by default), as CSS for header bars and draw ops for Muffin's title bars."""
+    """The title bar's gradient in the style's [title_bar] shape (smooth by
+    default), as CSS for header bars, draw ops for Muffin's and Marco's title
+    bars and stops for XFCE's: for focused windows, and for unfocused ones the
+    same gradient faded by Unfocused depth. Both end exactly on the toolbar /
+    menu bar colour, so either blends into what's under it (xl_cheese: a weaker
+    gradient used to leave the bottom off that colour, so unfocused bars were flat)."""
     tb = style.title_bar
     shape = (tb.get("gradient_shape", "smooth"), float(tb.get("split_step", 0.4)),
              float(tb.get("glass_return", 0.4)),
              *(float(tb.get(k, v)) for k, v in pal.INVERTED_DEFAULTS.items()))
-    top, bottom = t["wb.title_top"], t["wb.title_bottom"]
-    if shape[0] == "inverted" and top != bottom:
+    for key, top in (("focused", t["wb.title_top"]), ("unfocused", t["wb.unfocused_top"])):
+        css, stops, ops = _title_run(top, t["wb.title_bottom"] if key == "focused" else t["wb.unfocused"], shape,
+                                     int(t.get("wb.border_width", 0)))
+        if key == "focused":
+            t["wb.title_grad"], t["wb.title_stops"] = css, stops
+        else:
+            t["wb.unfocused_grad"], t["wb.unfocused_stops"] = css, stops
+        line = t.get("wb.bottom_line" if key == "focused" else "wb.bottom_line_unfocused")
+        if line:          # Marco: the bottom line over the bar's last row
+            ops += f'\n\t<rectangle color="{line}" x="0" y="height-1" width="width" height="1" filled="true"/>'
+        t[f"wb.ops.titlebar_{key}"] = ops
+
+
+def _title_run(top: str, bottom: str, shape: tuple, bw: int = 0) -> tuple[str, str, str]:
+    """(CSS, "offset:colour" stops for xfwm.py, metacity draw ops) for one title bar gradient.
+    The draw ops start below the window's top border (bw), as a header bar's
+    does: Marco's title bar piece reaches the frame's top, and the border
+    drawn over it hid the gradient's first row (xl_cheese: Bottoms Up's bright
+    inverted edge all but disappeared)."""
+    if top == bottom:
+        stops = [(0.0, top), (1.0, bottom)]
+        css = f"image({top})"
+    elif shape[0] == "inverted":
         # one run, as the panel (xl_cheese): the bright top edge fades into a
         # dip, and the dip climbs all the way to the toolbar / menu bar colour,
         # so a header bar blends into what's under it. The dip is as far below
         # that colour as the title bar's top colour is above it (Title bar
         # gradient sets the strength); no dark bottom edge.
         stops = pal.inverted_run(top, bottom, shape[3], shape[4])
-        t["wb.title_grad"] = pal.stops_css(stops)
+        css = pal.stops_css(stops)
     else:
-        t["wb.title_grad"] = pal.gradient_css(top, bottom, *shape)
+        css = pal.gradient_css(top, bottom, *shape)
         stops = pal.gradient_stops(top, bottom, *shape)
 
     def grad(y: str, h: str, a: str, b: str) -> str:
         return (f'<gradient type="vertical" x="0" y="{y}" width="width" height="{h}">'
                 f'<color value="{a}"/><color value="{b}"/></gradient>')
-    if len(stops) > 2:
-        # metacity gradients have evenly spaced colours, so each stretch between
-        # two stops is a gradient of its own (a step: two stops at one place)
-        def at(o: float) -> str:
-            return "0" if o == 0 else "height" if o == 1 else f"height*{round(o * 100)}/100"
-        parts = [grad(at(a), f"{at(b)}-{at(a)}" if a else at(b), ca, cb)
-                 for (a, ca), (b, cb) in zip(stops, stops[1:]) if b > a]
-        t["wb.ops.titlebar_focused"] = "\n\t".join(parts)
-    else:
-        t["wb.ops.titlebar_focused"] = grad("0", "height", top, bottom)
+    def at(o: float) -> str:
+        span = f"(height-{bw})" if bw else "height"
+        if o == 0:
+            return str(bw)
+        if o == 1:
+            return "height"
+        return f"{bw}+{span}*{round(o * 100)}/100" if bw else f"height*{round(o * 100)}/100"
+    # metacity gradients have evenly spaced colours, so each stretch between
+    # two stops is a gradient of its own (a step: two stops at one place)
+    ops = "\n\t".join(grad(at(a), f"{at(b)}-({at(a)})" if at(a) != "0" else at(b), ca, cb)
+                       for (a, ca), (b, cb) in zip(stops, stops[1:]) if b > a)
+    if bw:      # the strip under the top border, in the top colour (it shows past the corners' curve)
+        ops = f'<rectangle color="{stops[0][1]}" x="0" y="0" width="width" height="{bw}" filled="true"/>\n\t' + ops
+    return css, " ".join(f"{o:g}:{c}" for o, c in stops), ops
 
 
 def warnings(settings: dict) -> list[str]:

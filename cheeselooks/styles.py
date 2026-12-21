@@ -1,4 +1,4 @@
-"""Styles: how edges are drawn (docs/design-spec.md, section 6).
+"""Styles: how edges are drawn (docs/dev/design-spec.md, section 6).
 
 A style is a TOML file with named *edges* (border + layers of highlight,
 shade, inner shadow, drop shadow, rings) and a *widgets* table that says
@@ -110,11 +110,27 @@ NOTIFICATION_KINDS = ("line", "flat", "bordered")
 NOTIFICATION_KEYS = ("kind", "color")
 # [title_bar]: the 1px light line along the top of header bars, as white at
 # this alpha (0 = none); highlight_dark on dark title bars (light title text)
+# color / text / border: the title bar's own colours, worked out from yours
+# (expressions such as "darker(accent, 0.1)"; a fixed #RRGGBB isn't allowed,
+# it wouldn't follow the color choosers). They're what Window Borders' colours
+# follow while on "Follow theme"; a colour you pick there wins. Left out: the
+# theme's header, text and strong border. text left out with color set: white
+# or the theme's text, whichever reads (pal.text_on). border can name
+# "title_bar" (the bar's colour, as worked out).
+# bottom_line: a 1px line along the title bar's bottom, where it meets the
+# menu bar or toolbar (left out: none on window managers' title bars, which
+# blend into what's under them; header bars keep their dividers line). Can
+# name "title_bar". Unfocused, faded toward the bar by Unfocused depth.
+TITLE_BAR_COLORS = ("color", "text", "border", "bottom_line")
 TITLE_BAR_KEYS = {"highlight": 0.15, "highlight_dark": 0.08,
                   # the title bar's own gradient shape (smooth unless set; the
                   # style's gradient_shape doesn't apply to title bars)
                   "gradient_shape": "smooth", "split_step": 0.4, "glass_return": 0.4,
                   **pal.INVERTED_DEFAULTS}
+# [focus_ring]: color, the keyboard focus ring's colour worked out from yours
+# (an expression, as [palette]). It's what Details' Focus ring colour follows
+# until you pick one; left out, your text at 25% (Mint-Y's quiet ring).
+FOCUS_RING_KEYS = ("color",)
 # [title_buttons]: the window buttons' colours. color / hover_color /
 # pressed_color / border / hover_border / glyph are for the button styles that
 # draw the style's own button (xl-Cheeselooks, Linked, Classic); close_hover is
@@ -227,6 +243,7 @@ class Style:
     notification: dict[str, Any] = field(default_factory=dict)
     title_bar: dict[str, Any] = field(default_factory=dict)
     title_buttons: dict[str, Any] = field(default_factory=dict)
+    focus_ring: dict[str, Any] = field(default_factory=dict)
     palette: dict[str, str] = field(default_factory=dict)
     dividers: str = ""                 # the lines between sections ("" = as Mint-Y: mixed toward the text)
     spin_gap: int = 0                  # px between a spin button's field and its − + (0 = joined, Mint-Y)
@@ -248,7 +265,10 @@ def _is_color_ref(value: Any, palette_names: set[str]) -> bool:
     if "(" in value:
         from . import render
         try:
-            result = render.evaluate(value, pal.derive("#FA8562", "#F5F5F5", "#303030"))
+            sample = pal.derive("#FA8562", "#F5F5F5", "#303030")
+            # names a section adds to the palette (title_bar.border: "title_bar")
+            sample.update({n: "#808080" for n in palette_names if n not in sample})
+            result = render.evaluate(value, sample)
         except Exception:
             return False
         return pal.is_hex(result)
@@ -268,7 +288,7 @@ def check(data: dict[str, Any]) -> tuple[list[str], list[str]]:
                         "Style list (longer names are cut off there)")
     for key in data:
         if key not in ("name", "author", "description", "defaults", "edges", "widgets", "panel", "notification",
-                       "title_bar", "title_buttons", "palette", "dividers", "spin_gap",
+                       "title_bar", "title_buttons", "palette", "dividers", "spin_gap", "focus_ring",
                        "adapt_strength", "gradient_shape", "split_step", "glass_return",
                        *pal.INVERTED_DEFAULTS):
             warnings.append(f"unknown top-level key '{key}' is ignored")
@@ -358,15 +378,37 @@ def check(data: dict[str, Any]) -> tuple[list[str], list[str]]:
         errors.append("'title_bar' must be a table")
     else:
         for k, v in title_bar.items():
-            if k not in TITLE_BAR_KEYS:
+            if k not in TITLE_BAR_KEYS and k not in TITLE_BAR_COLORS:
                 warnings.append(f"title_bar.{k} is not a known title bar setting and is ignored "
-                                f"(known: {', '.join(TITLE_BAR_KEYS)})")
+                                f"(known: {', '.join((*TITLE_BAR_COLORS, *TITLE_BAR_KEYS))})")
+            elif k in TITLE_BAR_COLORS:
+                ok = isinstance(v, str) and not v.strip().startswith("#") and \
+                    _is_color_ref(v, names | ({"title_bar"} if k in ("border", "bottom_line") else set())) and \
+                    v not in ("none", "transparent")
+                if not ok:
+                    errors.append(f"title_bar.{k} must be worked out from your colors, e.g. "
+                                  f"\"darker(accent, 0.1)\" or \"accent\", not a fixed color (got {v!r}): "
+                                  f"a fixed one wouldn't follow the color choosers")
             elif k == "gradient_shape":
                 if v not in pal.GRADIENT_SHAPES:
                     errors.append(f"title_bar.gradient_shape must be one of {', '.join(pal.GRADIENT_SHAPES)}")
             elif isinstance(v, bool) or not isinstance(v, (int, float)) or \
                     not 0 <= v <= (0.5 if k == "inverted_edge" else 1):
                 errors.append(f"title_bar.{k} must be a number from 0 to {0.5 if k == 'inverted_edge' else 1:g}")
+
+    focus_ring = data.get("focus_ring", {})
+    if not isinstance(focus_ring, dict):
+        errors.append("'focus_ring' must be a table")
+    else:
+        for k, v in focus_ring.items():
+            if k not in FOCUS_RING_KEYS:
+                warnings.append(f"focus_ring.{k} is not a known focus ring setting and is ignored "
+                                f"(known: {', '.join(FOCUS_RING_KEYS)})")
+            elif not isinstance(v, str) or v.strip().startswith("#") or not _is_color_ref(v, names) \
+                    or v in ("none", "transparent"):
+                errors.append(f"focus_ring.color must be worked out from your colors, e.g. \"accent\" "
+                              f"or \"darker(accent, 0.4)\", not a fixed color (got {v!r}): a fixed one "
+                              f"wouldn't follow the color choosers")
 
     if "spin_gap" in data:
         v = data["spin_gap"]
@@ -548,6 +590,7 @@ def load(path: Path) -> Style:
         title_bar=copy.deepcopy(data.get("title_bar", {})),
         palette={k: v for k, v in (data.get("palette") or {}).items() if k in PALETTE_KEYS},
         title_buttons=copy.deepcopy(data.get("title_buttons", {})),
+        focus_ring={k: v for k, v in (data.get("focus_ring") or {}).items() if k in FOCUS_RING_KEYS},
         dividers=data.get("dividers", "") or "",
         spin_gap=int(data.get("spin_gap", 0)),
         extra_css=extra.read_text(encoding="utf-8") if extra.exists() else "",
