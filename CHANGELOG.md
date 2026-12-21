@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.0: MATE and Xfce, xl-Pipette, and three new themes
+
+Theme Roller 1.0 themes Linux Mint's MATE and Xfce editions as well as Cinnamon, window borders included. Colour swatches open xl-Pipette, and there are three new built-in themes. Importing asks before it touches a theme you already have, and title bars keep their gradient and style in more places.
+
+- **MATE and Xfce:** Apply, Revert and the theme watcher work on Linux Mint's MATE and Xfce editions.
+  - **Panels:** the Panel tab styles mate-panel and the Xfce panel: the bar with its full gradient, window list buttons with Cinnamon's gap and the focused window's marker, and Panel height.
+  - **Menus:** mintmenu on MATE and the Whisker menu on Xfce take the menu colours, and Whisker its roundness and opacity too. On MATE, Mint's menu can't be rounded or see-through, so the Menu style group is hidden there and menus follow Global.
+  - **Window borders:** Marco (MATE) and xfwm4 (Xfce) title bars are drawn from your colours: the gradient, height, Border width, rounded top corners and every window button style. Apply sets xfwm4's button side from Window Borders.
+  - **File managers:** Caja's side pane takes the sidebar colours and hover. Thunar's greyed-out path bar arrow keeps its border, as Nemo's does.
+  - **Apps reload reliably:** on MATE and Xfce, Apply waits a moment longer so busy apps (Thunar, Caja) don't keep the old colours.
+- **Colour swatches open xl-Pipette** when it's installed, on the setting you clicked, and the colour changes live as you pick. Cancel puts it back. Without xl-Pipette you get GTK's colour editor as before. The Global tab has a link to install it from the xl-apps PPA, with the command ready to copy.
+- **An eyedropper beside each colour button:** Mint 27's Cinnamon and MATE hide the eyedropper in GTK's colour editor, so Theme Roller has its own.
+- **Three new built-in themes:** **xl-Material Flat**, flat and bright, and **xl-CheeseGruv** and **xl-CheeseGruv Green Dark**, in the Gruvbox colours. Each has its own style. More Gruvbox themes come as a separate pack: [theme-roller-gruvbox](https://github.com/xlcheese/theme-roller-gruvbox).
+- **Importing a theme with a name you already have asks first:** Replace yours (its style too), Keep Both (the new one is saved as "Name (2)"), or Skip. Built-in themes are never replaced. Importing several, you can give the same answer for the rest. On the command line, `import-theme --replace`.
+- **Import and Export remember the folder you last used**, and Import takes several themes at once. An unsaved theme exports under the file name you type.
+- **Title bars:**
+  - **Unfocused title bars keep their gradient**, faded by Unfocused depth, instead of going flat. GTK 3 and 4 header bars, libadwaita, Muffin, Marco and xfwm4.
+  - **Title bar colours follow each theme's colours:** a style can work out the title bar, its text, the border and the focus ring from the theme's colours (`[title_bar]` and `[focus_ring]`), so changing the accent of xl-Classic changes its title bar too. A colour you pick on Window Borders still wins.
+  - **A bottom line for glass title bars:** `[title_bar] bottom_line` in style sheets, a 1px line where the title bar meets the menu bar or toolbar.
+  - **Flat header bar buttons** hover and press in the title bar's colours. They used the window's grey (xl-Calculator's mode button).
+- **Velocitty (Linux Mint 27's terminal):** its header bar takes the title bar's gradient shape, glass and inverted included, with the top highlight, and fades like other windows when unfocused. Root and remote sessions keep their red and blue bars.
+- **Menus:**
+  - **Menus keep their own roundness:** every built-in style sets the menu's and its items' roundness, so Global's Roundness no longer moves the main menu, applet or tray menus.
+  - **Panel and tray menus** (Xfce, MATE, Mint's tray menus, Cinnamon's applet menus) take Menu roundness and Menu-item roundness. A rounded menu's hovered items stay inside its corners.
+  - **See-through menus keep a visible hover:** the main menu's hover grows as Menu opacity drops, and stops before its text gets hard to read.
+- **Panels:** every built-in style gives the panel its own roundness and gradient, so Global's sliders no longer move it. On left and right panels, window list buttons and applets fit the panel with icons set to "Scale to panel size exactly", and launchers fit top and bottom panels.
+- **Revert** brings back the icon theme from before your first Apply, and rebuilds the folder icons from the settings it restores.
+- **Uninstalling has moved** to the Integration tab, under its own heading. The README's Uninstalling section is rewritten, and the less common steps are tucked away.
+- **Documentation:** the app's "Full documentation" link opens a new user guide (getting started, themes and styles, the command line, troubleshooting), with a guide to writing styles.
+- **Software Manager shows Theme Roller's icon.**
+
+
 ## 0.9.4: A more vivid icon, a tidier uninstall, and a PPA
 
 Theme Roller is on a Launchpad PPA, so updates come through the Update Manager. It has a more vivid icon, it leaves less behind when you uninstall it, and two GTK 3 fixes: drop-down lists and Nemo's path bar.
