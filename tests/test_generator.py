@@ -495,6 +495,18 @@ class StyleTests(unittest.TestCase):
             self.assertEqual(store["palette"], "Espresso")
             self.assertFalse(velocitty.palette_file().exists())
 
+    def test_velocitty_title_gradient_shape(self):
+        # the header bar gets the title bar's own shape (glass: 4 stops), as
+        # light and shade over its palette color (xl_cheese: GummyGruv)
+        t = {"wb.title": "#357679", "wb.title_stops": "0:#729FA1 0.5:#417E81 0.5:#357679 1:#4D8689"}
+        g = velocitty.gloss_css(t)
+        self.assertEqual(g.count("rgba("), 4)
+        self.assertIn("rgba(255, 255, 255, 0.000) 50%", g)
+        self.assertIn("rgba(255, 255, 255, 0.119) 100%", g)
+        t = {"wb.title": "#E5E3E3", "wb.title_stops": "0:#F2F1F1 0.12:#DBD8D8 1:#E5E3E3"}
+        self.assertIn("rgba(0, 0, 0, 0.048) 12%", velocitty.gloss_css(t))       # inverted: shade too
+        self.assertEqual(velocitty.gloss_css({"wb.title": "#E5E3E3", "wb.title_stops": "0:#E5E3E3 1:#E5E3E3"}), "none")
+
     def test_velocitty_opacity(self):
         """Velocitty opacity (Terminal tab): the palette's Background with its
         alpha, and only the terminal's own layer painted (Velocitty paints its

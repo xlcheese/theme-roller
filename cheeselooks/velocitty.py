@@ -226,6 +226,45 @@ def scope_to_velocitty(css: str) -> str:
     return re.sub(r"(?m)^([^{}/\n][^{}]*?)\s*\{", rule, css)
 
 
+def _overlay(c: str, base: str) -> str:
+    """c as a see-through white (lighter than base) or black (darker) over base."""
+    cr, br = pal.to_rgb(c), pal.to_rgb(base)
+    if pal.luminance(c) >= pal.luminance(base):
+        a = max([(x - y) / (255 - y) for x, y in zip(cr, br) if y < 255] + [0.0])
+        rgb = "255, 255, 255"
+    else:
+        a = max([(y - x) / y for x, y in zip(cr, br) if y > 0] + [0.0])
+        rgb = "0, 0, 0"
+    return f"rgba({rgb}, {max(0.0, min(1.0, a)):.3f})"
+
+
+def gloss_css(t: dict[str, str]) -> str:
+    """The theme's title bar gradient, in its style's shape (smooth, split,
+    glass or inverted), as see-through light and shade to lay over any header
+    bar color: Velocitty's bar is its palette's (red for root, blue for remote),
+    so the gradient goes on top of that color, not instead of it. Each stop is
+    measured against the title bar's own color (xl_cheese: GummyGruv's split
+    step was drawn as a plain fade)."""
+    try:
+        base = t["wb.title"]
+        stops = [(float(o), c) for o, c in (x.split(":", 1) for x in t["wb.title_stops"].split())]
+        if not stops:
+            raise ValueError
+    except (KeyError, ValueError):
+        try:
+            stops = [(0.0, t["wb.title_top"]), (1.0, t["wb.title"])]
+            base = t["wb.title"]
+        except KeyError:
+            return "none"
+    try:
+        layers = [(o, _overlay(c, base)) for o, c in stops]
+    except ValueError:
+        return "none"
+    if all(float(a.rsplit(",", 1)[1].rstrip(")")) <= 0.005 for _o, a in layers):
+        return "none"
+    return "linear-gradient(to bottom, " + ", ".join(f"{a} {o * 100:g}%" for o, a in layers) + ")"
+
+
 def gtk4_css(t: dict[str, str], titlebuttons: str = "", full: bool = False) -> str:
     """Velocitty's window in the theme's style, on top of its own palette CSS
     (this file outranks an app's CSS): the header bar keeps the palette's color
@@ -247,15 +286,7 @@ def gtk4_css(t: dict[str, str], titlebuttons: str = "", full: bool = False) -> s
     bg, fg, title = p["Background"][:7], p["Foreground"], p["Titlebar"]
     title_fg = fg if pal.contrast(fg, title) >= 4.5 else _readable(title)
     shade = "rgba(255, 255, 255, 0.16)" if pal.luminance(bg) < 0.179 else "rgba(0, 0, 0, 0.10)"
-    # the theme's title bar gradient: its top is the color lightened by this much
-    amount = 0.0
-    try:
-        top, base = pal.to_rgb(t["wb.title_top"]), pal.to_rgb(t["wb.title"])
-        amount = max(0.0, min(1.0, max((a - b) / (255 - b) for a, b in zip(top, base) if b < 255)))
-    except (KeyError, ValueError):
-        pass
-    gloss = f"linear-gradient(to bottom, rgba(255, 255, 255, {amount:.3f}), rgba(255, 255, 255, 0))" \
-        if amount > 0.005 else "none"
+    gloss = gloss_css(t)
     if full:
         # with full styling the tabs are your theme's (as Nemo's): their strip too
         from . import tabs
