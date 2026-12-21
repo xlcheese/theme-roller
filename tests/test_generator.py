@@ -196,8 +196,10 @@ class SettingsTests(unittest.TestCase):
         with mock.patch.dict(os.environ, {"PATH": str(Path(tempfile.mkdtemp()))}):
             self.assertFalse(pipette.available())
         # the line to copy: the whole of it, PPA included, for everyone
-        self.assertEqual(pipette.INSTALL_COMMAND, "sudo add-apt-repository ppa:xl-cheese/xl-apps && "
-                                                  "sudo apt update && sudo apt install xl-pipette")
+        # ";": a broken source elsewhere makes apt update fail, and "&&" then
+        # skipped the install
+        self.assertEqual(pipette.INSTALL_COMMAND, "sudo add-apt-repository ppa:xl-cheese/xl-apps; "
+                                                  "sudo apt update; sudo apt install xl-pipette")
 
 
 class StyleTests(unittest.TestCase):

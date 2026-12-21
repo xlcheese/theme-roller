@@ -29,8 +29,10 @@ _HEX = re.compile(r"#[0-9a-fA-F]{6}")
 
 PPA_NAME = "ppa:xl-cheese/xl-apps"
 # the whole line, for everyone: adding the PPA again is harmless, and a .deb
-# from GitHub came without it (xl_cheese)
-INSTALL_COMMAND = f"sudo add-apt-repository {PPA_NAME} && sudo apt update && sudo apt install xl-pipette"
+# from GitHub came without it (xl_cheese). ";", not "&&": apt update reports
+# a failure for any broken source (a missing key, a 404 elsewhere) though our
+# PPA loaded fine, and "&&" then skipped the install (xl_cheese's own computer)
+INSTALL_COMMAND = f"sudo add-apt-repository {PPA_NAME}; sudo apt update; sudo apt install xl-pipette"
 
 
 def available() -> bool:

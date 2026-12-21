@@ -145,7 +145,7 @@ sudo add-apt-repository ppa:xl-cheese/xl-apps
 ```
 
 ```bash
-sudo apt update && sudo apt install theme-roller
+sudo apt update; sudo apt install theme-roller
 ```
 
 Or download `theme-roller_<version>_all.deb` from the [Releases page](https://github.com/xlcheese/theme-roller/releases) and double-click it, or from a terminal:
