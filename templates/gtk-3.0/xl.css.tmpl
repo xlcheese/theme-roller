@@ -556,13 +556,18 @@ window.background.csd.maximized, window.background.csd.tiled, window.background.
 {{titlebuttons.css}}
 /* Other headerbar buttons: on the title bar, so their hover and pressed faces
    come from the title bar's palette too (the same as toolbar buttons when the
-   title bar follows the theme) */
-headerbar button:hover {
+   title bar follows the theme). Flat ones too: "button.flat:hover" outranked
+   these, so a flat header bar button hovered and pressed in the window's grey,
+   and a pressed one went grey again when hovered (xl_cheese: xl-Calculator's
+   mode button and Buffet menu button on xl-GummyGruv and xl-Classic) */
+headerbar button:hover, headerbar button.flat:hover {
   border-color: {{wbp.w.toolbar_button.hover_border}};
   background-color: {{wbp.w.toolbar_button.hover_color}};
   background-image: {{wbp.w.toolbar_button.hover_grad}};
   box-shadow: {{wbp.w.toolbar_button.hover_shadow}}; }
-headerbar button:active, headerbar button:checked {
+headerbar button:active, headerbar button:checked,
+headerbar button.flat:active, headerbar button.flat:checked,
+headerbar button:checked:hover, headerbar button.flat:checked:hover {
   border-color: {{wbp.w.toolbar_button.pressed_border}};
   background-color: {{wbp.pressed}};
   background-image: linear-gradient(to bottom, {{wbp.pressed_bottom}}, {{wbp.pressed_top}});

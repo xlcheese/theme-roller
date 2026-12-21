@@ -277,13 +277,17 @@ window.csd.tiled-left, window.csd.tiled-right, window.csd.tiled-bottom {
 
 {{titlebuttons4.css}}
 /* Other headerbar buttons: on the title bar, so their hover and pressed faces
-   come from the title bar's palette too */
-headerbar button:not(.osd):hover {
+   come from the title bar's palette too (flat ones as well: "button.flat:hover"
+   outranked these, so a flat header bar button hovered and pressed in the
+   window's grey; xl_cheese, xl-Calculator's mode button on xl-GummyGruv) */
+headerbar button:not(.osd):hover, headerbar button.flat:not(.osd):hover {
   border-color: {{wbp.w.toolbar_button.hover_border}};
   background-color: {{wbp.w.toolbar_button.hover_color}};
   background-image: {{wbp.w.toolbar_button.hover_grad}};
   box-shadow: {{wbp.w.toolbar_button.hover_g4_shadow}}; }
-headerbar button:not(.osd):active, headerbar button:not(.osd):checked {
+headerbar button:not(.osd):active, headerbar button:not(.osd):checked,
+headerbar button.flat:not(.osd):active, headerbar button.flat:not(.osd):checked,
+headerbar button:not(.osd):checked:hover, headerbar button.flat:not(.osd):checked:hover {
   border-color: {{wbp.w.toolbar_button.pressed_border}};
   background-color: {{wbp.pressed}};
   background-image: linear-gradient(to bottom, {{wbp.pressed_bottom}}, {{wbp.pressed_top}});
