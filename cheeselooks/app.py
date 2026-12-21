@@ -1143,12 +1143,20 @@ class SettingsWindow(Gtk.ApplicationWindow):
         copy = Gtk.Button(label=_("Copy"))
 
         def copied(_b: Gtk.Button) -> None:
-            Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(line.get_text(), -1)
+            # both: Ctrl+Shift+V pastes the clipboard, a middle click the
+            # primary selection (xl_cheese: middle click pasted nothing);
+            # store(): the clipboard manager keeps it after Theme Roller closes
+            text = line.get_text()
+            for which in (Gdk.SELECTION_CLIPBOARD, Gdk.SELECTION_PRIMARY):
+                board = Gtk.Clipboard.get(which)
+                board.set_text(text, -1)
+                board.store()
             copy.set_label(_("Copied"))
         copy.connect("clicked", copied)
         row.pack_start(line, True, True, 0)
         row.pack_start(copy, False, False, 0)
         box.pack_start(row, False, False, 0)
+        text(GLib.markup_escape_text(_("In a terminal, paste with Ctrl+Shift+V or a middle click.")), dim=True)
         text(_("Or, without a terminal: open <b>Software Sources</b>, choose <b>PPAs</b>, click <b>Add</b> and "
                "enter <tt>{ppa}</tt>. Then find xl-Pipette in the <b>Software Manager</b> and install it.")
              .format(ppa=pipette.PPA_NAME))
