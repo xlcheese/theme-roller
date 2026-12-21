@@ -2208,14 +2208,36 @@ frame.xl-prev-window > border {{ border: {t['wb.border_width']}px solid {t['wb.b
             files = [Path(p) for p in chooser.get_filenames()]
             if files:
                 themes.remember_folder(files[0])
-            done, said, name = [], [], None
-            for file in files:
+            done, said, name, failed = [], [], None, False
+            remembered: dict[str, str] = {}     # "yours" / "builtin" -> the answer for the rest
+            for i, file in enumerate(files):
                 try:
-                    name, notes = themes.import_file(file)
-                    done.append(f"“{name}”")
+                    given, whose, copy_name = themes.name_clash(file)
+                    clash = "keep"
+                    if whose:
+                        # a theme by that name already: ask (xl_cheese: imports
+                        # quietly became "Name (2)", or kept an old style)
+                        clash = remembered.get(whose) or ""
+                        if not clash:
+                            more = any(themes.name_clash(f)[1] == whose for f in files[i + 1:])
+                            clash, rest = self._ask_name_clash(given, whose, copy_name, more)
+                            if rest:
+                                remembered[whose] = clash
+                        if clash == "skip":
+                            said.append(_("Skipped “{theme}”.").format(theme=given))
+                            continue
+                    imported, notes = themes.import_file(file, clash)
+                    name = imported
+                    done.append(f"“{imported}”")
+                    if clash == "replace":
+                        said.append(_("Replaced your “{theme}”, and its style.").format(theme=imported))
+                        notes = [n for n in notes if "already exists" not in n]
+                    elif whose:
+                        notes = [n for n in notes if imported not in n]     # they chose it: no need to say
                     said += notes
                 except (themes.ThemeError, OSError, ValueError) as exc:
                     said.append(_("Import failed: {problem}").format(problem=f"{file.name}: {exc}"))
+                    failed = True
             if len(done) == 1:
                 said.insert(0, _("Imported “{theme}”.").format(theme=name))
             elif done:
@@ -2225,11 +2247,40 @@ frame.xl-prev-window > border {{ border: {t['wb.border_width']}px solid {t['wb.b
                 for r in self.theme_list.get_children():
                     if r.theme_name == name:
                         self.theme_list.select_row(r)       # loads it into the preview
-            if len(files) == 1 and not name:
+            if len(files) == 1 and failed:
                 self.say(said[0], "error")
             else:
                 self.status.set_text("\n".join(said))
         chooser.destroy()
+
+    def _ask_name_clash(self, name: str, whose: str, copy_name: str, more: bool) -> tuple[str, bool]:
+        """You already have a theme called that: replace it (yours only),
+        keep both, or skip this one. Returns (answer, for the rest too)."""
+        if whose == "builtin":
+            text = _("“{theme}” is one of Theme Roller's built-in themes.").format(theme=name)
+            detail = _("Built-in themes can't be replaced. Keep both (the one you're importing is "
+                       "saved as “{copy}”), or skip it.").format(copy=copy_name)
+        else:
+            text = _("You already have a theme called “{theme}”.").format(theme=name)
+            detail = _("Replace yours with the one you're importing (its style too), or keep both: "
+                       "the new one is saved as “{copy}”.").format(copy=copy_name)
+        d = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
+                              text=text)
+        d.format_secondary_text(detail)
+        d.add_button(_("Skip"), Gtk.ResponseType.REJECT)
+        d.add_button(_("Keep Both"), Gtk.ResponseType.NO)
+        if whose != "builtin":
+            d.add_button(_("Replace"), Gtk.ResponseType.YES)
+        d.set_default_response(Gtk.ResponseType.NO)
+        rest = Gtk.CheckButton(label=_("Do the same for the other themes with names you already have"))
+        if more:
+            d.get_message_area().pack_start(rest, False, False, 6)
+            rest.show()
+        answer = d.run()
+        for_rest = more and rest.get_active()
+        d.destroy()
+        choice = {Gtk.ResponseType.YES: "replace", Gtk.ResponseType.NO: "keep"}.get(answer, "skip")
+        return choice, for_rest
 
     def on_apply(self, _button: Gtk.Button) -> None:
         self.apply_btn.set_sensitive(False)

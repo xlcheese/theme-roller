@@ -734,7 +734,7 @@ def cmd_export_theme(args: argparse.Namespace) -> int:
 
 def cmd_import_theme(args: argparse.Namespace) -> int:
     try:
-        name, notes = themes.import_file(Path(args.file))
+        name, notes = themes.import_file(Path(args.file), "replace" if args.replace else "keep")
     except (themes.ThemeError, OSError, ValueError) as exc:
         _err(str(exc))
         return 1
@@ -836,6 +836,8 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("import-theme", help="install a theme from a .xltheme file")
     p.add_argument("file")
+    p.add_argument("--replace", action="store_true",
+                   help="replace your theme of the same name, and its style (default: keep both)")
     p.set_defaults(func=cmd_import_theme)
 
     p = sub.add_parser("presets", help="list available presets")

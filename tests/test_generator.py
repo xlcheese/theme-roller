@@ -212,6 +212,46 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(out.split("\n")[:3], ["read []", "ran apt update", "ran apt install xl-pipette"])
 
 
+    def test_import_asks_about_a_name_you_have(self):
+        # name_clash() tells the app to ask; keep both, or replace yours and
+        # its style; a built-in is never replaced (xl_cheese)
+        import os, zipfile
+        from unittest import mock
+        home = Path(tempfile.mkdtemp())
+        env = {"XDG_DATA_HOME": str(home / "data"), "XDG_CONFIG_HOME": str(home / "cfg")}
+        def pack(name, style_text, theme="Gruv Test", style="Gruv-Test"):
+            f = home / f"{name}.xltheme"
+            with zipfile.ZipFile(f, "w") as z:
+                z.writestr("theme.json", json.dumps({"format": 1, "name": theme, "style_included": True,
+                                                     "settings": {"style": {"name": style}}}))
+                z.writestr("style/style.toml", style_text)
+            return f
+        old = pack("old", 'name = "Gruv-Test"\ndescription = "old"\n')
+        new = pack("new", 'name = "Gruv-Test"\ndescription = "new"\n')
+        with mock.patch.dict(os.environ, env):
+            self.assertEqual(themes.name_clash(old), ("Gruv Test", None, "Gruv Test"))
+            self.assertEqual(themes.import_file(old)[0], "Gruv Test")
+            self.assertEqual(themes.name_clash(new), ("Gruv Test", "yours", "Gruv Test (2)"))
+            style_file = paths.style_dirs()[0] / "gruv-test" / "style.toml"
+            # keep both: a copy, and your style stays
+            self.assertEqual(themes.import_file(new, "keep")[0], "Gruv Test (2)")
+            self.assertIn('"old"', style_file.read_text())
+            # replace: the same theme, the file's style
+            name, notes = themes.import_file(new, "replace")
+            self.assertEqual(name, "Gruv Test")
+            self.assertIn('"new"', style_file.read_text())
+            self.assertEqual(sorted(n for n, _f, b in themes.list_themes() if not b), ["Gruv Test", "Gruv Test (2)"])
+            # a built-in: both kept, whatever was asked
+            builtin = pack("builtin", 'name = "Gruv-Test"\n', theme="xl-Classic")
+            self.assertEqual(themes.name_clash(builtin)[1], "builtin")
+            self.assertEqual(themes.import_file(builtin, "replace")[0], "xl-Classic (2)")
+            # two names, one file name: the import doesn't write over the other
+            other = pack("other", 'name = "Gruv-Test"\n', theme="gruv test")
+            self.assertEqual(themes.import_file(other)[0], "gruv test")
+            self.assertEqual({n for n, _f, b in themes.list_themes() if not b},
+                             {"Gruv Test", "Gruv Test (2)", "xl-Classic (2)", "gruv test"})
+
+
 class StyleTests(unittest.TestCase):
     def test_builtin_styles_are_clean(self):
         builtin = sorted((REPO / "styles").iterdir())
