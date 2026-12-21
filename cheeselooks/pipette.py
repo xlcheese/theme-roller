@@ -28,24 +28,9 @@ _HEX = re.compile(r"#[0-9a-fA-F]{6}")
 
 
 PPA_NAME = "ppa:xl-cheese/xl-apps"
-SOURCES = "/etc/apt/sources.list.d"
-
-
-def ppa_added(sources: str = SOURCES) -> bool:
-    """The xl-apps PPA is already in apt's sources (Theme Roller came from it,
-    without its Recommends)."""
-    import os
-    try:
-        return any("xl-cheese" in name and "xl-apps" in name for name in os.listdir(sources))
-    except OSError:
-        return False
-
-
-def install_command(sources: str = SOURCES) -> str:
-    """What to paste into a terminal to install xl-Pipette."""
-    if ppa_added(sources):
-        return "sudo apt update && sudo apt install xl-pipette"
-    return f"sudo add-apt-repository {PPA_NAME} && sudo apt update && sudo apt install xl-pipette"
+# the whole line, for everyone: adding the PPA again is harmless, and a .deb
+# from GitHub came without it (xl_cheese)
+INSTALL_COMMAND = f"sudo add-apt-repository {PPA_NAME} && sudo apt update && sudo apt install xl-pipette"
 
 
 def available() -> bool:
