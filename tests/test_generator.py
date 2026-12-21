@@ -574,6 +574,8 @@ class StyleTests(unittest.TestCase):
         self.assertIn("window.remote headerbar", css)
         self.assertIn("linear-gradient(to bottom, rgba(255, 255, 255, 0.3", css)   # the gradient, see-through
         self.assertIn("window.terminal tabbar .box", css)
+        # libadwaita's unfocused fade of the top bar is off: it let the top bar's gradient show through
+        self.assertIn("window.terminal toolbarview > .top-bar:backdrop > windowhandle { filter: none; }", css)
         self.assertIn("window.terminal windowcontrols", css)
         self.assertNotIn("\nwindowcontrols", css)                    # Velocitty's windows only
         self.assertNotIn("window.maximized window.terminal", css)

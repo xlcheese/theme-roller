@@ -312,7 +312,14 @@ def gtk4_css(t: dict[str, str], titlebuttons: str = "", full: bool = False) -> s
            # the top highlight too, as other title bars ([title_bar] highlight)
            f"window.terminal headerbar, window.terminal headerbar:backdrop {{\n  background-color: {title};\n"
            f"  color: {title_fg};\n  background-image: {gloss};\n  box-shadow: {hl}; }}",
-           f"window.terminal headerbar:backdrop {{ background-image: {gloss_off}; }}"]
+           f"window.terminal headerbar:backdrop {{ background-image: {gloss_off};"
+           + (f" color: {t['wb.unfocused_text']};" if t.get("wb.unfocused_text")
+              and pal.contrast(t["wb.unfocused_text"], title) >= 3 else "") + " }",
+           # libadwaita fades an unfocused window's whole top bar (filter:
+           # opacity); Velocitty's header bar color is inside it, so the top bar's
+           # own gradient showed through, flattening the title bar's steps
+           # (xl_cheese: GummyGruv); unfocused title text is dimmed above instead
+           "window.terminal toolbarview > .top-bar:backdrop > windowhandle { filter: none; }"]
     from . import tabs as _tabs
     edges = _tabs.adw_edges(t) if full else {}
     for cls, key in _STATE_KEYS.items():
@@ -400,6 +407,7 @@ def gtk4_css(t: dict[str, str], titlebuttons: str = "", full: bool = False) -> s
     if states:
         out.append(_state_buttons(t, p, states, titlebuttons or t.get("titlebuttons4.css", "")))
     return "\n".join(out) + "\n"
+
 
 
 def running() -> bool:
