@@ -32,7 +32,12 @@ PPA_NAME = "ppa:xl-cheese/xl-apps"
 # from GitHub came without it (xl_cheese). ";", not "&&": apt update reports
 # a failure for any broken source (a missing key, a 404 elsewhere) though our
 # PPA loaded fine, and "&&" then skipped the install (xl_cheese's own computer)
-INSTALL_COMMAND = f"sudo add-apt-repository {PPA_NAME}; sudo apt update; sudo apt install xl-pipette"
+# Shown and copied as three lines, each but the last ending in a backslash:
+# the shell reads them as one command, so pasting can't feed the next line to
+# add-apt-repository's "Press Enter to continue".
+INSTALL_COMMAND = (f"sudo add-apt-repository {PPA_NAME}; \\\n"
+                   "sudo apt update; \\\n"
+                   "sudo apt install xl-pipette")
 
 
 def available() -> bool:

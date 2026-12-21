@@ -198,8 +198,18 @@ class SettingsTests(unittest.TestCase):
         # the line to copy: the whole of it, PPA included, for everyone
         # ";": a broken source elsewhere makes apt update fail, and "&&" then
         # skipped the install
-        self.assertEqual(pipette.INSTALL_COMMAND, "sudo add-apt-repository ppa:xl-cheese/xl-apps; "
-                                                  "sudo apt update; sudo apt install xl-pipette")
+        # three lines shown, one command to the shell (each but the last ends
+        # in a backslash), so add-apt-repository's "Press Enter" can't swallow
+        # the next line
+        self.assertEqual(pipette.INSTALL_COMMAND, "sudo add-apt-repository ppa:xl-cheese/xl-apps; \\\n"
+                                                  "sudo apt update; \\\n"
+                                                  "sudo apt install xl-pipette")
+        prelude = ('sudo() { if [ "$1" = add-apt-repository ]; then read -r a; echo "read [$a]"; '
+                   'else echo "ran $*"; fi; }\n')
+        import subprocess
+        out = subprocess.run(["bash"], input=prelude + pipette.INSTALL_COMMAND + "\n\n",
+                             capture_output=True, text=True).stdout
+        self.assertEqual(out.split("\n")[:3], ["read []", "ran apt update", "ran apt install xl-pipette"])
 
 
 class StyleTests(unittest.TestCase):

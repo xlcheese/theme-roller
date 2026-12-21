@@ -1128,33 +1128,41 @@ class SettingsWindow(Gtk.ApplicationWindow):
             getattr(box, f"set_margin_{side}")(16)
 
         def text(markup: str, dim: bool = False) -> None:
-            label = Gtk.Label(xalign=0, wrap=True, max_width_chars=64, selectable=True)
+            # width_chars too: wrapped labels otherwise ask for the height of
+            # their narrowest wrap, leaving the window a blank bottom
+            label = Gtk.Label(xalign=0, wrap=True, width_chars=56, max_width_chars=56, selectable=True)
             label.set_markup(markup)
             if dim:
                 label.get_style_context().add_class("dim-label")
             box.pack_start(label, False, False, 0)
 
         text(GLib.markup_escape_text(_("xl-Pipette comes from the same PPA as Theme Roller. To install it, "
-                                       "copy this line into a terminal and press Enter:")))
+                                       "copy this into a terminal and press Enter:")))
         row = Gtk.Box(spacing=6)
-        line = Gtk.Entry(text=pipette.INSTALL_COMMAND, editable=False, hexpand=True)
-        line.get_style_context().add_class("monospace")
-        line.set_width_chars(len(line.get_text()))
-        copy = Gtk.Button(label=_("Copy"))
+        # a code box, as forums show commands: three lines that paste as one
+        # command (each ends in a backslash), so the PPA's "Press Enter"
+        # can't swallow the next line (xl_cheese: one line made it too wide)
+        code = Gtk.TextView(editable=False, cursor_visible=False, monospace=True,
+                            left_margin=8, right_margin=8, top_margin=6, bottom_margin=6)
+        code.get_buffer().set_text(pipette.INSTALL_COMMAND)
+        frame = Gtk.Frame(hexpand=True)
+        frame.add(code)
+        copy = Gtk.Button(label=_("Copy"), valign=Gtk.Align.START)
 
         def copied(_b: Gtk.Button) -> None:
             # Ctrl+Shift+V pastes the clipboard; a middle click pastes what's
-            # highlighted, so the line is selected too, as a GTK entry offers
-            # it (xl_cheese); store(): the clipboard manager keeps it after
-            # Theme Roller closes
+            # highlighted, so the text is selected too (a text view offers its
+            # selection for that); store(): the clipboard manager keeps it
+            # after Theme Roller closes
             board = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
-            board.set_text(line.get_text(), -1)
+            board.set_text(pipette.INSTALL_COMMAND, -1)
             board.store()
-            line.grab_focus()
-            line.select_region(0, -1)
+            buffer = code.get_buffer()
+            code.grab_focus()
+            buffer.select_range(buffer.get_start_iter(), buffer.get_end_iter())
             copy.set_label(_("Copied"))
         copy.connect("clicked", copied)
-        row.pack_start(line, True, True, 0)
+        row.pack_start(frame, True, True, 0)
         row.pack_start(copy, False, False, 0)
         box.pack_start(row, False, False, 0)
         text(GLib.markup_escape_text(_("In a terminal, paste with Ctrl+Shift+V or a middle click.")), dim=True)
