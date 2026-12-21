@@ -227,33 +227,42 @@ def scope_to_velocitty(css: str) -> str:
 
 
 def _overlay(c: str, base: str) -> str:
-    """c as a see-through white (lighter than base) or black (darker) over base."""
+    """c as a see-through white (lighter than base) or black (darker) over base.
+    The alpha is the closest fit over the three channels, not the largest:
+    a stop that also shifts the hue (Bottoms Up's warmer dip) came out much
+    too dark measured by its bluest channel alone."""
     cr, br = pal.to_rgb(c), pal.to_rgb(base)
     if pal.luminance(c) >= pal.luminance(base):
-        a = max([(x - y) / (255 - y) for x, y in zip(cr, br) if y < 255] + [0.0])
+        room = [255 - y for y in br]                      # how far each channel can go up
+        diff = [x - y for x, y in zip(cr, br)]
         rgb = "255, 255, 255"
     else:
-        a = max([(y - x) / y for x, y in zip(cr, br) if y > 0] + [0.0])
+        room = list(br)                                  # ...or down
+        diff = [y - x for x, y in zip(cr, br)]
         rgb = "0, 0, 0"
+    total = sum(r * r for r in room)
+    a = sum(d * r for d, r in zip(diff, room)) / total if total else 0.0
     return f"rgba({rgb}, {max(0.0, min(1.0, a)):.3f})"
 
 
-def gloss_css(t: dict[str, str]) -> str:
+def gloss_css(t: dict[str, str], unfocused: bool = False) -> str:
     """The theme's title bar gradient, in its style's shape (smooth, split,
     glass or inverted), as see-through light and shade to lay over any header
     bar color: Velocitty's bar is its palette's (red for root, blue for remote),
     so the gradient goes on top of that color, not instead of it. Each stop is
     measured against the title bar's own color (xl_cheese: GummyGruv's split
-    step was drawn as a plain fade)."""
+    step was drawn as a plain fade). unfocused: the unfocused title bar's
+    gradient, as other windows' (it was the focused one's)."""
+    key = "wb.unfocused" if unfocused else "wb.title"
     try:
-        base = t["wb.title"]
-        stops = [(float(o), c) for o, c in (x.split(":", 1) for x in t["wb.title_stops"].split())]
+        base = t[key]
+        stops = [(float(o), c) for o, c in (x.split(":", 1) for x in t[f"{key}_stops"].split())]
         if not stops:
             raise ValueError
     except (KeyError, ValueError):
         try:
-            stops = [(0.0, t["wb.title_top"]), (1.0, t["wb.title"])]
-            base = t["wb.title"]
+            base = t[key]
+            stops = [(0.0, t[f"{key}_top"]), (1.0, base)]
         except KeyError:
             return "none"
     try:
@@ -286,7 +295,8 @@ def gtk4_css(t: dict[str, str], titlebuttons: str = "", full: bool = False) -> s
     bg, fg, title = p["Background"][:7], p["Foreground"], p["Titlebar"]
     title_fg = fg if pal.contrast(fg, title) >= 4.5 else _readable(title)
     shade = "rgba(255, 255, 255, 0.16)" if pal.luminance(bg) < 0.179 else "rgba(0, 0, 0, 0.10)"
-    gloss = gloss_css(t)
+    gloss, gloss_off = gloss_css(t), gloss_css(t, unfocused=True)
+    hl = t.get("wb.highlight", "none")
     if full:
         # with full styling the tabs are your theme's (as Nemo's): their strip too
         from . import tabs
@@ -298,9 +308,11 @@ def gtk4_css(t: dict[str, str], titlebuttons: str = "", full: bool = False) -> s
         strip = pal.mix(title, bg, 0.45)
         strip_fg = fg if pal.contrast(fg, strip) >= 4.5 else _readable(strip)
     r = t.get("wb.r", "0")
-    head = "window.terminal headerbar, window.terminal headerbar:backdrop"
     out = ["/* Velocitty (Linux Mint's terminal): its window in your theme, on its own colors (velocitty.py) */",
-           f"{head} {{\n  background-color: {title};\n  color: {title_fg};\n  background-image: {gloss}; }}"]
+           # the top highlight too, as other title bars ([title_bar] highlight)
+           f"window.terminal headerbar, window.terminal headerbar:backdrop {{\n  background-color: {title};\n"
+           f"  color: {title_fg};\n  background-image: {gloss};\n  box-shadow: {hl}; }}",
+           f"window.terminal headerbar:backdrop {{ background-image: {gloss_off}; }}"]
     from . import tabs as _tabs
     edges = _tabs.adw_edges(t) if full else {}
     for cls, key in _STATE_KEYS.items():
@@ -328,10 +340,10 @@ def gtk4_css(t: dict[str, str], titlebuttons: str = "", full: bool = False) -> s
                        f"{sel}:hover {{ box-shadow: 0 0 0 2px {pal.rgba(fg if pal.luminance(bg) < 0.179 else '#000000', 0.25)}; }}\n"
                        f"{sel}:checked {{ box-shadow: 0 0 0 2px {fg}; }}")
     run = f"linear-gradient({shade}, {shade})"
-    out += [f"window.terminal.running headerbar, window.terminal.running headerbar:backdrop {{\n"
-            f"  background-image: {run}, {gloss}; }}",
-            f"window.terminal.bell headerbar, window.terminal.bell headerbar:backdrop {{\n"
-            f"  background-image: {run}, {run}, {gloss}; }}",
+    out += [f"window.terminal.running headerbar {{ background-image: {run}, {gloss}; }}",
+            f"window.terminal.running headerbar:backdrop {{ background-image: {run}, {gloss_off}; }}",
+            f"window.terminal.bell headerbar {{ background-image: {run}, {run}, {gloss}; }}",
+            f"window.terminal.bell headerbar:backdrop {{ background-image: {run}, {run}, {gloss_off}; }}",
             # the tab strip: neither the header bar nor the terminal; the open tab joins the terminal
             # (on the tab bar itself too: newer libadwaita draws the strip there,
             # or lets the top bar's color behind it show, xl_cheese's Mint 27 beta)

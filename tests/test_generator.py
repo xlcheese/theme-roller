@@ -497,14 +497,33 @@ class StyleTests(unittest.TestCase):
 
     def test_velocitty_title_gradient_shape(self):
         # the header bar gets the title bar's own shape (glass: 4 stops), as
-        # light and shade over its palette color (xl_cheese: GummyGruv)
-        t = {"wb.title": "#357679", "wb.title_stops": "0:#729FA1 0.5:#417E81 0.5:#357679 1:#4D8689"}
-        g = velocitty.gloss_css(t)
-        self.assertEqual(g.count("rgba("), 4)
-        self.assertIn("rgba(255, 255, 255, 0.000) 50%", g)
-        self.assertIn("rgba(255, 255, 255, 0.119) 100%", g)
-        t = {"wb.title": "#E5E3E3", "wb.title_stops": "0:#F2F1F1 0.12:#DBD8D8 1:#E5E3E3"}
-        self.assertIn("rgba(0, 0, 0, 0.048) 12%", velocitty.gloss_css(t))       # inverted: shade too
+        # light and shade over its palette color (xl_cheese: GummyGruv), and the
+        # unfocused bar the unfocused gradient; drawn over the title color, each
+        # stop lands within a few steps of the real one (Bottoms Up's dip too,
+        # which also shifts the hue)
+        import re
+
+        def drawn(css, base):
+            out = []
+            for rgb, a, o in re.findall(r"rgba\((\d+, \d+, \d+), ([\d.]+)\) ([\d.]+)%", css):
+                over = [int(v) for v in rgb.split(", ")]
+                out.append((float(o) / 100, [round(o_ * float(a) + b_ * (1 - float(a)))
+                                              for o_, b_ in zip(over, palette.to_rgb(base))]))
+            return out
+
+        cases = [("#357679", "0:#729FA1 0.5:#417E81 0.5:#357679 1:#4D8689"),       # glass
+                 ("#EFE7CA", "0:#F7F4E5 0.12:#E9DDB5 1:#EFE7CA"),                     # inverted
+                 ("#055B6B", "0:#41828F 1:#055B6B")]                                  # smooth
+        for base, stops in cases:
+            t = {"wb.title": base, "wb.title_stops": stops}
+            got = drawn(velocitty.gloss_css(t), base)
+            want = [(float(o), palette.to_rgb(c)) for o, c in (x.split(":") for x in stops.split())]
+            self.assertEqual([o for o, _c in got], [o for o, _c in want])
+            for (_o, g), (_o2, w) in zip(got, want):
+                self.assertLessEqual(max(abs(x - y) for x, y in zip(g, w)), 10, (stops, g, w))
+        t = {"wb.title": "#357679", "wb.title_stops": "0:#729FA1 1:#357679",
+             "wb.unfocused": "#357679", "wb.unfocused_stops": "0:#5F9395 1:#357679"}
+        self.assertNotEqual(velocitty.gloss_css(t), velocitty.gloss_css(t, unfocused=True))
         self.assertEqual(velocitty.gloss_css({"wb.title": "#E5E3E3", "wb.title_stops": "0:#E5E3E3 1:#E5E3E3"}), "none")
 
     def test_velocitty_opacity(self):
