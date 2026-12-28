@@ -369,7 +369,11 @@ stacksidebar row:hover:not(:selected) {
 /* Stack sidebars (a settings window's page list, e.g. this theme's own app):
    the sidebar colour, no divider lines (they'd stick out past rounded
    selections), and rows inset a little so the selection floats in the list */
-stacksidebar.sidebar list, stacksidebar list {
+stacksidebar.sidebar list, stacksidebar list,
+/* ...and a list in a box with the sidebar class, under its search field
+   (xl-System Settings): the list's own view colour made the box round the
+   search field look like a band of another colour; Mint-Y has them alike */
+.sidebar list {
   background-color: {{sidebar}}; }
 stacksidebar list separator, stacksidebar list > separator {
   min-height: 0;

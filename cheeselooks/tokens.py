@@ -574,7 +574,9 @@ def build(settings: dict, style: sty.Style, panel_height: int = shape.DEFAULT_PA
     t.update(xfwm.tokens(t))           # XFCE's window borders (xfwm4), from the title bar's tokens
     t["lists.css"], t["lists4.css"] = _lists_css(g["roundness"], int(t["r"]), t["frame"],
                                                  (t["w.sidebar_row.hover_ring"], t["w.sidebar_row.selected_ring"]),
-                                                 (t["w.sidebar_row.hover_g4_ring"], t["w.sidebar_row.selected_ring"]))
+                                                 (t["w.sidebar_row.hover_g4_ring"], t["w.sidebar_row.selected_ring"]),
+                                                 (t.get("w.sidebar_row.hover_lines", "none"),
+                                                  t.get("w.sidebar_row.selected_lines", "none")))
     # the destructive button's border: the style's own (destructive = { border = ... }),
     # else a step darker than its face, as Mint-Y
     d_border = style.widgets.get("destructive", {}).get("border")
@@ -715,15 +717,20 @@ def _round_bottom(r: str, gtk: int) -> str:
 
 
 def _lists_css(roundness: float, r: int, line: str, rings3: tuple[str, str] = ("none", "none"),
-               rings4: tuple[str, str] = ("none", "none")) -> tuple[str, str]:
+               rings4: tuple[str, str] = ("none", "none"),
+               lines: tuple[str, str] = ("none", "none")) -> tuple[str, str]:
     """GTK 3 and GTK 4 rules for menu items (not Cinnamon's) and sidebar rows:
-    stack sidebars, and the places sidebar of file dialogs (GTK 3's
-    placessidebar, GTK 4's navigation-sidebar). Square and edge to edge up to
-    Roundness 30; rounded, with a little room at each end, above."""
+    stack sidebars, the places sidebar of file dialogs (GTK 3's
+    placessidebar, GTK 4's navigation-sidebar) and a list in a box of its own
+    with the sidebar class (xl-System Settings). Square and edge to edge up to
+    Roundness 30; rounded, with a little room at each end, above. Square
+    sidebar rows meet the sidebar's own edges, so their hover and selected
+    rings keep only the top and bottom lines (lines); menu items keep theirs,
+    as some menus have no border of their own (xl_cheese)."""
     places3 = ("filechooser placessidebar.sidebar list row.sidebar-row,\n"
                ".nautilus-window placessidebar.sidebar list row.sidebar-row,\n"
-               "placessidebar.sidebar list row.sidebar-row, placessidebar row")
-    places4 = "placessidebar .navigation-sidebar > row, .navigation-sidebar > row"
+               "placessidebar.sidebar list row.sidebar-row, placessidebar row, .sidebar list > row")
+    places4 = "placessidebar .navigation-sidebar > row, .navigation-sidebar > row, .sidebar list > row"
     if roundness <= SQUARE_LISTS_AT:
         g3 = ("menu menuitem, .menu menuitem { margin: 0; border-radius: 0; }\n"
               "stacksidebar.sidebar row, stacksidebar.sidebar row:hover, stacksidebar.sidebar row:selected,\n"
@@ -749,15 +756,22 @@ def _lists_css(roundness: float, r: int, line: str, rings3: tuple[str, str] = ("
               + places4 + f" {{ margin: 1px 6px; border-radius: {r}px; }}")
     # a stack sidebar's hovered and selected rows: the style's sidebar_row line
     # too (with the divider, when square)
-    def ringed(rings: tuple[str, str]) -> str:
+    square = roundness <= SQUARE_LISTS_AT
+
+    def ringed(rings: tuple[str, str], places: str) -> str:
         out = []
-        for state, ring in zip(("hover:not(:selected)", "selected"), rings):
-            parts = [x for x in ((f"inset 0 -1px {line}" if roundness <= SQUARE_LISTS_AT else None),
+        for state, ring, edge in zip(("hover:not(:selected)", "selected"), rings, lines):
+            if square and edge != "none":
+                ring = edge                       # square: no sides against the sidebar's edges
+            parts = [x for x in ((f"inset 0 -1px {line}" if square else None),
                                  (ring if ring != "none" else None)) if x]
             out.append(f"stacksidebar.sidebar row:{state}, stacksidebar row:{state} "
                        f"{{ box-shadow: {', '.join(parts) or 'none'}; }}")
+            if square and edge != "none":
+                sel = ",\n".join(f"{x.strip()}:{state}" for x in places.replace("\n", " ").split(","))
+                out.append(f"{sel} {{ box-shadow: {ring}; }}")
         return "\n".join(out)
-    g3, g4 = g3 + "\n" + ringed(rings3), g4 + "\n" + ringed(rings4)
+    g3, g4 = g3 + "\n" + ringed(rings3, places3), g4 + "\n" + ringed(rings4, places4)
     note = "/* Menu items and sidebar rows: square below Roundness " + str(SQUARE_LISTS_AT + 1) + " (tokens._lists_css) */\n"
     return note + g3 + "\n", note + g4 + "\n"
 

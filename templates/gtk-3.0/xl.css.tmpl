@@ -94,6 +94,14 @@ toolbar button:disabled:not(:checked):not(.slider-button):not(.path-bar-button) 
   background-image: none;
   box-shadow: none; }
 
+/* ...except tool buttons in an inline toolbar (the + and − under a list:
+   Cinnamon's Network page), which the base theme draws side by side, the
+   second one's left border closing the first: a greyed-out − kept no border,
+   so the + lost its right side. They keep Mint-Y's paler greyed-out face. */
+toolbar.inline-toolbar toolbutton > button:disabled:not(:checked):not(.slider-button):not(.path-bar-button) {
+  border-color: {{alpha(mix(bg, text, 0.234), 0.55)}};
+  background-color: {{alpha(mix(bg, base, 0.5), 0.55)}}; }
+
 /* Flat buttons and toolbar / headerbar buttons: flat until hovered */
 button.flat, button.sidebar-button, button.flat:disabled,
 .primary-toolbar button, headerbar button, toolbar button {
@@ -677,7 +685,11 @@ placessidebar row:selected image, placessidebar row:selected label,
 /* Stack sidebars (a settings window's page list, e.g. this theme's own app):
    the sidebar colour, no divider lines (they'd stick out past rounded
    selections), and rows inset a little so the selection floats in the list */
-stacksidebar.sidebar list, stacksidebar list {
+stacksidebar.sidebar list, stacksidebar list,
+/* ...and a list in a box with the sidebar class, under its search field
+   (xl-System Settings): the list's own view colour made the box round the
+   search field look like a band of another colour; Mint-Y has them alike */
+.sidebar list {
   background-color: {{sidebar}}; }
 stacksidebar list separator, stacksidebar list > separator {
   min-height: 0;
