@@ -729,8 +729,8 @@ def _lists_css(roundness: float, r: int, line: str, rings3: tuple[str, str] = ("
     as some menus have no border of their own (xl_cheese)."""
     places3 = ("filechooser placessidebar.sidebar list row.sidebar-row,\n"
                ".nautilus-window placessidebar.sidebar list row.sidebar-row,\n"
-               "placessidebar.sidebar list row.sidebar-row, placessidebar row, .sidebar list > row")
-    places4 = "placessidebar .navigation-sidebar > row, .navigation-sidebar > row, .sidebar list > row"
+               "placessidebar.sidebar list row.sidebar-row, placessidebar row, box.sidebar > scrolledwindow list > row")
+    places4 = "placessidebar .navigation-sidebar > row, .navigation-sidebar > row, box.sidebar > scrolledwindow list > row"
     if roundness <= SQUARE_LISTS_AT:
         g3 = ("menu menuitem, .menu menuitem { margin: 0; border-radius: 0; }\n"
               "stacksidebar.sidebar row, stacksidebar.sidebar row:hover, stacksidebar.sidebar row:selected,\n"

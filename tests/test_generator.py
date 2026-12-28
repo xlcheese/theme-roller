@@ -2969,19 +2969,19 @@ class RenderAndInstallTests(unittest.TestCase):
         g3, g4 = tokens._lists_css(15, 2, "#ccc")
         self.assertIn("filechooser placessidebar.sidebar list row.sidebar-row", g3)
         self.assertIn("{ margin: 0; border-radius: 0; }", g3.split("filechooser placessidebar")[1])
-        self.assertIn(".navigation-sidebar > row, .sidebar list > row { margin: 0; border-radius: 0; }", g4)
+        self.assertIn(".navigation-sidebar > row, box.sidebar > scrolledwindow list > row { margin: 0; border-radius: 0; }", g4)
         g3, g4 = tokens._lists_css(40, 9, "#ccc")
-        self.assertIn("placessidebar row, .sidebar list > row { margin: 1px 6px; border-radius: 9px; }", g3)
-        self.assertIn(".navigation-sidebar > row, .sidebar list > row { margin: 1px 6px; border-radius: 9px; }", g4)
+        self.assertIn("placessidebar row, box.sidebar > scrolledwindow list > row { margin: 1px 6px; border-radius: 9px; }", g3)
+        self.assertIn(".navigation-sidebar > row, box.sidebar > scrolledwindow list > row { margin: 1px 6px; border-radius: 9px; }", g4)
         # square sidebar rows: the hover and selected rings keep only their top and bottom lines
         lines = ("inset 0 1px #f00, inset 0 -1px #f00", "inset 0 1px #0f0, inset 0 -1px #0f0")
         rings = ("inset 0 0 0 1px #f00", "inset 0 0 0 1px #0f0")
         g3, _g4 = tokens._lists_css(15, 2, "#ccc", rings, rings, lines)
-        self.assertIn(".sidebar list > row:hover:not(:selected) { box-shadow: inset 0 1px #f00, inset 0 -1px #f00; }", g3)
+        self.assertIn("box.sidebar > scrolledwindow list > row:hover:not(:selected) { box-shadow: inset 0 1px #f00, inset 0 -1px #f00; }", g3)
         self.assertIn("stacksidebar row:selected { box-shadow: inset 0 -1px #ccc, inset 0 1px #0f0, inset 0 -1px #0f0; }", g3)
         g3, _g4 = tokens._lists_css(40, 9, "#ccc", rings, rings, lines)       # rounded: the whole ring
         self.assertIn("stacksidebar row:hover:not(:selected) { box-shadow: inset 0 0 0 1px #f00; }", g3)
-        self.assertNotIn(".sidebar list > row:hover", g3)
+        self.assertNotIn("box.sidebar > scrolledwindow list > row:hover", g3)
         self.assertGreaterEqual(palette.contrast("#B85A38", icons.back_shade("#B85A38")), 1.6)  # Mint-like folder back
 
     def test_folder_colors_pin_together(self):

@@ -101,6 +101,11 @@ toolbar button:disabled:not(:checked):not(.slider-button):not(.path-bar-button) 
 toolbar.inline-toolbar toolbutton > button:disabled:not(:checked):not(.slider-button):not(.path-bar-button) {
   border-color: {{alpha(mix(bg, text, 0.234), 0.55)}};
   background-color: {{alpha(mix(bg, base, 0.5), 0.55)}}; }
+/* ...and side by side they share one line between them in an unfocused
+   window too: the first kept its right border there, doubling the line */
+toolbar.inline-toolbar toolbutton:not(:last-child) > button,
+toolbar.inline-toolbar toolbutton:not(:last-child) > button:backdrop {
+  border-right-style: none; }
 
 /* Flat buttons and toolbar / headerbar buttons: flat until hovered */
 button.flat, button.sidebar-button, button.flat:disabled,
@@ -682,14 +687,16 @@ row.activatable:hover:not(:selected), row.activatable.has-open-popup:not(:select
 placessidebar row:selected image, placessidebar row:selected label,
 .sidebar row:selected label, .sidebar row:selected image { color: {{sidebar_select_fg}}; }
 
+/* A box with the sidebar class holding a search field and a list (xl-System
+   Settings): the box in the list's own colour, so the search field sits on
+   the same lighter colour as the rows below it, as in Mint-Y (the sidebar
+   colour behind it looked like a band of another colour) */
+box.sidebar { background-color: {{base}}; }
+
 /* Stack sidebars (a settings window's page list, e.g. this theme's own app):
    the sidebar colour, no divider lines (they'd stick out past rounded
    selections), and rows inset a little so the selection floats in the list */
-stacksidebar.sidebar list, stacksidebar list,
-/* ...and a list in a box with the sidebar class, under its search field
-   (xl-System Settings): the list's own view colour made the box round the
-   search field look like a band of another colour; Mint-Y has them alike */
-.sidebar list {
+stacksidebar.sidebar list, stacksidebar list {
   background-color: {{sidebar}}; }
 stacksidebar list separator, stacksidebar list > separator {
   min-height: 0;
