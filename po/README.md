@@ -11,6 +11,7 @@ Theme Roller is translated with standard gettext `.po` files, one per language:
 | `nl.po` | Dutch |
 | `pt_BR.po` | Portuguese (Brazil) |
 | `ru.po` | Russian |
+| `sv.po` | Swedish |
 
 `theme-roller.pot` is the template: every piece of text the app shows, in English.
 

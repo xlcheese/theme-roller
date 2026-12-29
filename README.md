@@ -124,7 +124,7 @@ Linux Mint runs apps built with several different toolkits, and each looks for i
 
 ## Languages
 
-Theme Roller speaks English, Spanish, German, French, Brazilian Portuguese, Italian, Russian and Dutch. It follows the language set in Mint. The command line, and theme and style names, stay in English. To help with a translation or add a language, see [po/README.md](po/README.md).
+Theme Roller speaks English, Spanish, German, French, Brazilian Portuguese, Italian, Russian, Dutch and Swedish. It follows the language set in Mint. The command line, and theme and style names, stay in English. To help with a translation or add a language, see [po/README.md](po/README.md).
 
 ## Cinnamon, MATE and Xfce
 
@@ -258,7 +258,7 @@ Linux Mint 22 or 27, with Cinnamon, MATE or Xfce. Everything uses the Python 3 a
 - Folder icons from [Mint-Y](https://github.com/linuxmint/mint-y-icons) (CC BY-SA 4.0, Sam Hewitt and Alexey Varfolomeev), [Yaru](https://github.com/ubuntu/yaru) (CC BY-SA 4.0, Canonical and the Yaru contributors) and [Breeze](https://github.com/KDE/breeze-icons) (LGPL 3+, the KDE contributors). Each style's licence is in its folder under `data/icons/`.
 - The Minted styles are after Mint-Y by Clement Lefebvre and the Linux Mint team.
 - The xl-Sa theme and style are by Ilse Hayslip.
-- Spanish revised by axrusar of the Linux Mint forums; Dutch revised by Olivier Baum.
+- Spanish revised by axrusar of the Linux Mint forums; Dutch revised by Olivier Baum; Swedish translated by Daniel Nylander.
 - xl-Big Baddy and xl-Rad are Wesley Hayslip's designs; the Claude folders and the Claude themes were designed by Claude.
 
 ## License

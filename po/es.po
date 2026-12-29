@@ -1253,7 +1253,8 @@ msgstr "«{theme}» es uno de los temas incluidos en Theme Roller."
 #, python-brace-format
 msgid ""
 "Built-in themes can't be replaced. Keep both (the one you're importing is saved as “{copy}”), or skip it."
-msgstr "Los temas incluidos no se pueden reemplazar. Conserva ambos (el que importas se guarda como «{copy}») u omítelo."
+msgstr ""
+"Los temas incluidos no se pueden reemplazar. Conserva ambos (el que importas se guarda como «{copy}») u omítelo."
 
 #: cheeselooks/app.py:2264
 #, python-brace-format
@@ -1264,7 +1265,8 @@ msgstr "Ya tienes un tema llamado «{theme}»."
 #, python-brace-format
 msgid ""
 "Replace yours with the one you're importing (its style too), or keep both: the new one is saved as “{copy}”."
-msgstr "Reemplaza el tuyo por el que importas (también su estilo) o conserva ambos: el nuevo se guarda como «{copy}»."
+msgstr ""
+"Reemplaza el tuyo por el que importas (también su estilo) o conserva ambos: el nuevo se guarda como «{copy}»."
 
 #: cheeselooks/app.py:2270
 msgid "Skip"

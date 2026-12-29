@@ -31,7 +31,9 @@ PO = ROOT / "po"
 POT = PO / "theme-roller.pot"
 SOURCES = sorted((ROOT / "cheeselooks").glob("*.py"))
 LANG_NAMES = {"de": "German", "es": "Spanish", "fr": "French", "it": "Italian", "nl": "Dutch",
-              "pt_BR": "Portuguese (Brazil)", "ru": "Russian"}
+              "pt_BR": "Portuguese (Brazil)", "ru": "Russian", "sv": "Swedish"}
+# who translated each language, when it came from outside (the file's header says so)
+TRANSLATORS = {"sv": "Daniel Nylander <po@danielnylander.se>, 2026"}
 # who revised each language (the file's header says so)
 REVIEWERS = {"es": "axrusar (Linux Mint forums)", "nl": "Olivier Baum"}
 PLURAL_FORMS = {"ru": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);",
@@ -99,6 +101,7 @@ def header(lang: str | None) -> str:
     plural = PLURAL_FORMS.get(lang or "", "nplurals=2; plural=(n != 1);")
     return (f"# {name} translation of Theme Roller.\n"
             "# This file is distributed under the same license as Theme Roller (GPL-3.0-or-later).\n"
+            + (f"# Translated by {TRANSLATORS[lang]}.\n" if lang in TRANSLATORS else "")
             + (f"# Revised by {REVIEWERS[lang]}.\n" if lang in REVIEWERS else "")
             + "#\n"
             'msgid ""\n'

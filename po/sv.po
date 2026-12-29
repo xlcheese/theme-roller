@@ -1,13 +1,11 @@
-# Swedish translation for theme-roller.
-# This file is distributed under the same license as the theme-roller package.
-# Daniel Nylander <po@danielnylander.se>, 2026.
+# Swedish translation of Theme Roller.
+# This file is distributed under the same license as Theme Roller (GPL-3.0-or-later).
+# Translated by Daniel Nylander <po@danielnylander.se>, 2026.
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: theme-roller\n"
 "Report-Msgid-Bugs-To: https://github.com/xlcheese/theme-roller/issues\n"
-"PO-Revision-Date: 2026-12-27 00:00+0000\n"
-"Last-Translator: Daniel Nylander <po@danielnylander.se>\n"
-"Language-Team: Swedish\n"
 "Language: sv\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -26,8 +24,7 @@ msgstr "Panel och meny"
 msgid "Theme"
 msgstr "Tema"
 
-#: cheeselooks/app.py:51 cheeselooks/app.py:93 cheeselooks/app.py:1556
-#: cheeselooks/app.py:1578
+#: cheeselooks/app.py:51 cheeselooks/app.py:93 cheeselooks/app.py:1556 cheeselooks/app.py:1578
 msgid "Terminal"
 msgstr "Terminal"
 
@@ -61,16 +58,9 @@ msgstr "Importera och exportera"
 
 #: cheeselooks/app.py:56
 msgid ""
-"Folders recolored: the folder color (the front) follows your accent, and the"
-" second color (the back) a darker shade of it. Choose either and both keep "
-"their colors from then on; Reset Icons follows the theme again. Every other "
-"icon stays as in your current icon theme. Apply to use them."
+"Folders recolored: the folder color (the front) follows your accent, and the second color (the back) a darker shade of it. Choose either and both keep their colors from then on; Reset Icons follows the theme again. Every other icon stays as in your current icon theme. Apply to use them."
 msgstr ""
-"Mapparna färgas om. Mappfärgen (framsidan) följer accentfärgen och den andra"
-" färgen (baksidan) blir en mörkare nyans av den. Väljer du någon av färgerna"
-" låses båda färgerna. Med Återställ ikoner följer de temat igen. Alla andra "
-"ikoner förblir som i ditt nuvarande ikontema. Klicka på Verkställ för att "
-"använda dem."
+"Mapparna färgas om. Mappfärgen (framsidan) följer accentfärgen och den andra färgen (baksidan) blir en mörkare nyans av den. Väljer du någon av färgerna låses båda färgerna. Med Återställ ikoner följer de temat igen. Alla andra ikoner förblir som i ditt nuvarande ikontema. Klicka på Verkställ för att använda dem."
 
 #: cheeselooks/app.py:65
 msgid "Themes and styles"
@@ -78,60 +68,27 @@ msgstr "Teman och stilar"
 
 #: cheeselooks/app.py:66
 msgid ""
-"A <b>theme</b> is your colors and settings: everything on these tabs. A "
-"<b>style</b> is how things are drawn: edges, hovers, tabs and panel buttons."
-" Any theme can use any style. Everything shows in the preview first; nothing"
-" changes on your desktop until you click <b>Apply</b>, and <b>Revert</b> "
-"puts your previous theme back."
+"A <b>theme</b> is your colors and settings: everything on these tabs. A <b>style</b> is how things are drawn: edges, hovers, tabs and panel buttons. Any theme can use any style. Everything shows in the preview first; nothing changes on your desktop until you click <b>Apply</b>, and <b>Revert</b> puts your previous theme back."
 msgstr ""
-"Ett <b>tema</b> omfattar dina färger och inställningar på alla dessa flikar."
-" En <b>stil</b> styr hur kanter, hovringseffekter, flikar och panelknappar "
-"ritas. Alla teman kan använda alla stilar. Först visas allt i "
-"förhandsgranskningen. Skrivbordet ändras när du klickar på <b>Verkställ</b>,"
-" och med <b>Återställ</b> får du tillbaka det förra temat."
+"Ett <b>tema</b> omfattar dina färger och inställningar på alla dessa flikar. En <b>stil</b> styr hur kanter, hovringseffekter, flikar och panelknappar ritas. Alla teman kan använda alla stilar. Först visas allt i förhandsgranskningen. Skrivbordet ändras när du klickar på <b>Verkställ</b>, och med <b>Återställ</b> får du tillbaka det förra temat."
 
 #: cheeselooks/app.py:71
 msgid ""
-"Start from a built-in theme, one shared by someone else, or one of your own."
-" Change anything and it becomes <b>Custom</b>; <b>Save Theme…</b> keeps your"
-" changes under a name. Your own themes can be duplicated, renamed and "
-"deleted."
+"Start from a built-in theme, one shared by someone else, or one of your own. Change anything and it becomes <b>Custom</b>; <b>Save Theme…</b> keeps your changes under a name. Your own themes can be duplicated, renamed and deleted."
 msgstr ""
-"Utgå från ett inbyggt tema, ett som någon annan har delat eller ett av dina "
-"egna. När du ändrar något blir temat <b>Anpassat</b>. Med <b>Spara tema…</b>"
-" sparar du ändringarna under ett namn. Dina egna teman kan dupliceras, döpas"
-" om och raderas."
+"Utgå från ett inbyggt tema, ett som någon annan har delat eller ett av dina egna. När du ändrar något blir temat <b>Anpassat</b>. Med <b>Spara tema…</b> sparar du ändringarna under ett namn. Dina egna teman kan dupliceras, döpas om och raderas."
 
 #: cheeselooks/app.py:75
 msgid ""
-"Three colors make a complete light or dark theme: accent, background and "
-"text. Then the shape of everything: Size, Roundness, Gradient, and how "
-"hovers fade. <b>Colors from</b> picks an accent from your wallpaper or any "
-"picture."
+"Three colors make a complete light or dark theme: accent, background and text. Then the shape of everything: Size, Roundness, Gradient, and how hovers fade. <b>Colors from</b> picks an accent from your wallpaper or any picture."
 msgstr ""
-"Tre färger räcker för ett komplett ljust eller mörkt tema: accent, bakgrund "
-"och text. Sedan väljer du storlek, rundning, toning och hur "
-"hovringseffekterna tonas ut. Med <b>Färger från</b> hämtar du en accentfärg "
-"från skrivbordsbakgrunden eller valfri bild."
+"Tre färger räcker för ett komplett ljust eller mörkt tema: accent, bakgrund och text. Sedan väljer du storlek, rundning, toning och hur hovringseffekterna tonas ut. Med <b>Färger från</b> hämtar du en accentfärg från skrivbordsbakgrunden eller valfri bild."
 
 #: cheeselooks/app.py:79
 msgid ""
-"Pick how things are drawn, and set its Depth (how strong edges and shadows "
-"are) and Unfocused depth (how much of that unfocused windows keep). You can "
-"also make your own: a style is one style.toml file, in ~/.local/share/theme-"
-"roller/styles/&lt;name&gt;/. <b>Create a starter style…</b> makes one with "
-"every option explained: the essentials are on, the rest switched off with a "
-"#, each with a short note. Edit it, then pick it on the Style tab. <b>Check "
-"a style sheet for issues…</b> tells you if anything in it needs fixing."
+"Pick how things are drawn, and set its Depth (how strong edges and shadows are) and Unfocused depth (how much of that unfocused windows keep). You can also make your own: a style is one style.toml file, in ~/.local/share/theme-roller/styles/&lt;name&gt;/. <b>Create a starter style…</b> makes one with every option explained: the essentials are on, the rest switched off with a #, each with a short note. Edit it, then pick it on the Style tab. <b>Check a style sheet for issues…</b> tells you if anything in it needs fixing."
 msgstr ""
-"Välj hur elementen ritas och ställ in djupet (hur tydliga kanter och skuggor"
-" är) och djupet utan fokus (hur mycket som finns kvar på fönster utan "
-"fokus). Du kan också skapa en egen stil. En stil är en style.toml-fil i "
-"~/.local/share/theme-roller/styles/&lt;name&gt;/. <b>Skapa en grundstil…</b>"
-" skapar en fil där varje alternativ förklaras. De viktigaste är aktiverade, "
-"resten är avstängda med ett # och har varsin kort kommentar. Redigera filen "
-"och välj sedan stilen på fliken Stil. <b>Kontrollera en stilmall…</b> visar "
-"om något behöver rättas."
+"Välj hur elementen ritas och ställ in djupet (hur tydliga kanter och skuggor är) och djupet utan fokus (hur mycket som finns kvar på fönster utan fokus). Du kan också skapa en egen stil. En stil är en style.toml-fil i ~/.local/share/theme-roller/styles/&lt;name&gt;/. <b>Skapa en grundstil…</b> skapar en fil där varje alternativ förklaras. De viktigaste är aktiverade, resten är avstängda med ett # och har varsin kort kommentar. Redigera filen och välj sedan stilen på fliken Stil. <b>Kontrollera en stilmall…</b> visar om något behöver rättas."
 
 #: cheeselooks/app.py:85
 msgid "Panel &amp; Menu"
@@ -139,71 +96,39 @@ msgstr "Panel &amp; meny"
 
 #: cheeselooks/app.py:86
 msgid ""
-"The Cinnamon panel and its menus: their own colors, label weight, height, "
-"roundness, gradient and see-through. Left alone, they follow Global."
+"The Cinnamon panel and its menus: their own colors, label weight, height, roundness, gradient and see-through. Left alone, they follow Global."
 msgstr ""
-"Cinnamons panel och menyer har egna färger, texttjocklek, höjd, rundning, "
-"toning och genomskinlighet. Som standard följer de globala inställningarna."
+"Cinnamons panel och menyer har egna färger, texttjocklek, höjd, rundning, toning och genomskinlighet. Som standard följer de globala inställningarna."
 
 #: cheeselooks/app.py:89
 msgid ""
-"Title bars and window buttons: colors, height, gradient, border, roundness, "
-"and a choice of button styles and Minimize, Maximize and Close glyphs. When "
-"these change, Apply restarts Cinnamon by itself (your windows stay open), as"
-" window borders only reload then. On Wayland, Cinnamon can't restart: most "
-"title bars change right away, the rest at your next login."
+"Title bars and window buttons: colors, height, gradient, border, roundness, and a choice of button styles and Minimize, Maximize and Close glyphs. When these change, Apply restarts Cinnamon by itself (your windows stay open), as window borders only reload then. On Wayland, Cinnamon can't restart: most title bars change right away, the rest at your next login."
 msgstr ""
-"Namnlist och fönsterknappar: färger, höjd, toning, kant, rundning samt "
-"knappstilar och symboler för minimera, maximera och stäng. När dessa ändras "
-"startar Verkställ om Cinnamon automatiskt (fönstren förblir öppna), eftersom"
-" fönsterkanterna läses in först då. På Wayland kan Cinnamon inte startas om."
-" De flesta namnlistfärger ändras direkt, resten nästa gång du loggar in."
+"Namnlist och fönsterknappar: färger, höjd, toning, kant, rundning samt knappstilar och symboler för minimera, maximera och stäng. När dessa ändras startar Verkställ om Cinnamon automatiskt (fönstren förblir öppna), eftersom fönsterkanterna läses in först då. På Wayland kan Cinnamon inte startas om. De flesta namnlistfärger ändras direkt, resten nästa gång du loggar in."
 
 #: cheeselooks/app.py:94
 msgid ""
-"The terminal follows the theme, or pick one of the color sets, or your own "
-"colors."
+"The terminal follows the theme, or pick one of the color sets, or your own colors."
 msgstr ""
-"Terminalen följer temat, eller så kan du välja en färguppsättning eller egna"
-" färger."
+"Terminalen följer temat, eller så kan du välja en färguppsättning eller egna färger."
 
 #: cheeselooks/app.py:96
 msgid ""
-"Tooltips, scrollbars (overlay or classic, roundness, width), sliders, "
-"switches and the focus ring."
+"Tooltips, scrollbars (overlay or classic, roundness, width), sliders, switches and the focus ring."
 msgstr ""
-"Verktygsbeskrivningar, rullningslister (överlagrade eller klassiska, "
-"rundning, bredd), skjutreglage, växlare och fokusringen."
+"Verktygsbeskrivningar, rullningslister (överlagrade eller klassiska, rundning, bredd), skjutreglage, växlare och fokusringen."
 
 #: cheeselooks/app.py:98
 msgid ""
-"Folder icons in your colors, in six styles. Only the folders change; other "
-"icons stay as they were. The folder color follows your accent unless you "
-"pick one; on xl-Big Baddy, the second color is its racing stripes. Off until"
-" you switch it on."
+"Folder icons in your colors, in six styles. Only the folders change; other icons stay as they were. The folder color follows your accent unless you pick one; on xl-Big Baddy, the second color is its racing stripes. Off until you switch it on."
 msgstr ""
-"Mappikoner i dina färger, i sex stilar. Bara mapparna ändras. Övriga ikoner "
-"förblir som tidigare. Mappfärgen följer accentfärgen om du inte väljer en "
-"egen. I xl-Big Baddy är den andra färgen färgen på racingränderna. Av tills "
-"du aktiverar det."
+"Mappikoner i dina färger, i sex stilar. Bara mapparna ändras. Övriga ikoner förblir som tidigare. Mappfärgen följer accentfärgen om du inte väljer en egen. I xl-Big Baddy är den andra färgen färgen på racingränderna. Av tills du aktiverar det."
 
 #: cheeselooks/app.py:102
 msgid ""
-"Linux apps come in a few kinds, and each looks for its colors in its own "
-"place. These switches bring your colors to the hodgepodge that doesn't read "
-"the theme on its own: GNOME-style apps, Flatpak apps, Qt apps like VLC, and "
-"text editors. <b>Scan my apps</b> shows which of your apps are which kind; "
-"<b>Take colors out of apps</b> removes them until the next Apply. Pick "
-"another theme in Mint's settings and Theme Roller's colors leave your apps "
-"by themselves."
+"Linux apps come in a few kinds, and each looks for its colors in its own place. These switches bring your colors to the hodgepodge that doesn't read the theme on its own: GNOME-style apps, Flatpak apps, Qt apps like VLC, and text editors. <b>Scan my apps</b> shows which of your apps are which kind; <b>Take colors out of apps</b> removes them until the next Apply. Pick another theme in Mint's settings and Theme Roller's colors leave your apps by themselves."
 msgstr ""
-"Linuxprogram finns i flera varianter och söker sina färger på olika ställen."
-" Med dessa reglage får program som inte själva läser temat dina färger: "
-"program med GNOME-stil, Flatpak-program, Qt-program som VLC och "
-"textredigerare. <b>Skanna mina program</b> visar vilka typer av program du "
-"har. <b>Ta bort färger från program</b> tar bort färgerna fram till nästa "
-"gång du klickar på Verkställ. Väljer du ett annat tema i Mints inställningar"
-" försvinner Theme Rollers färger från programmen automatiskt."
+"Linuxprogram finns i flera varianter och söker sina färger på olika ställen. Med dessa reglage får program som inte själva läser temat dina färger: program med GNOME-stil, Flatpak-program, Qt-program som VLC och textredigerare. <b>Skanna mina program</b> visar vilka typer av program du har. <b>Ta bort färger från program</b> tar bort färgerna fram till nästa gång du klickar på Verkställ. Väljer du ett annat tema i Mints inställningar försvinner Theme Rollers färger från programmen automatiskt."
 
 #: cheeselooks/app.py:107
 msgid "Import &amp; Export"
@@ -211,11 +136,9 @@ msgstr "Importera &amp; exportera"
 
 #: cheeselooks/app.py:108
 msgid ""
-"Share a theme as one <tt>.xltheme</tt> file, and add themes others shared "
-"with you."
+"Share a theme as one <tt>.xltheme</tt> file, and add themes others shared with you."
 msgstr ""
-"Dela ett tema som en enda <tt>.xltheme</tt>-fil och lägg till teman som "
-"andra delat med dig."
+"Dela ett tema som en enda <tt>.xltheme</tt>-fil och lägg till teman som andra delat med dig."
 
 #: cheeselooks/app.py:111
 msgid "Accent"
@@ -341,8 +264,7 @@ msgstr "Färg"
 msgid "Mode"
 msgstr "Läge"
 
-#: cheeselooks/app.py:121 cheeselooks/app.py:50 cheeselooks/app.py:78
-#: cheeselooks/app.py:1362 cheeselooks/app.py:920
+#: cheeselooks/app.py:121 cheeselooks/app.py:50 cheeselooks/app.py:78 cheeselooks/app.py:1362 cheeselooks/app.py:920
 msgid "Style"
 msgstr "Stil"
 
@@ -425,34 +347,21 @@ msgstr ""
 
 #: cheeselooks/app.py:188
 msgid ""
-"Linux apps come in a few kinds, and each looks for its colors in its own "
-"place. Theme Roller brings your theme to all of them. These are already set,"
-" so you only need this tab if an app doesn't match."
+"Linux apps come in a few kinds, and each looks for its colors in its own place. Theme Roller brings your theme to all of them. These are already set, so you only need this tab if an app doesn't match."
 msgstr ""
-"Linuxprogram finns i flera varianter och söker sina färger på olika ställen."
-" Theme Roller ger dem alla ditt tema. Detta är redan inställt, så du behöver"
-" bara fliken om ett program har fel färger."
+"Linuxprogram finns i flera varianter och söker sina färger på olika ställen. Theme Roller ger dem alla ditt tema. Detta är redan inställt, så du behöver bara fliken om ett program har fel färger."
 
 #: cheeselooks/app.py:192
 msgid ""
-"GNOME apps such as Calculator and Text Editor (libadwaita). Colors: your "
-"colors, and GNOME's accent to match. Full: also your buttons, title buttons "
-"and tabs; this overrides apps' own styling, so some lose colors of their own"
-" (Flatpak ones need Flatpak apps on). Reopen apps to see changes."
+"GNOME apps such as Calculator and Text Editor (libadwaita). Colors: your colors, and GNOME's accent to match. Full: also your buttons, title buttons and tabs; this overrides apps' own styling, so some lose colors of their own (Flatpak ones need Flatpak apps on). Reopen apps to see changes."
 msgstr ""
-"GNOME-program som Kalkylator och Textredigerare (libadwaita). Färger: dina "
-"färger och en matchande accentfärg för GNOME. Fullständigt: även dina "
-"knappar, namnlistknappar och flikar. Detta åsidosätter programmens egna "
-"stilar, så vissa förlorar sina egna färger (för Flatpak krävs även Flatpak-"
-"program). Öppna programmen på nytt för att se ändringarna."
+"GNOME-program som Kalkylator och Textredigerare (libadwaita). Färger: dina färger och en matchande accentfärg för GNOME. Fullständigt: även dina knappar, namnlistknappar och flikar. Detta åsidosätter programmens egna stilar, så vissa förlorar sina egna färger (för Flatpak krävs även Flatpak-program). Öppna programmen på nytt för att se ändringarna."
 
 #: cheeselooks/app.py:196
 msgid ""
-"Lets Flatpak apps read your theme, so they get its colors. Reopen open apps "
-"to see them."
+"Lets Flatpak apps read your theme, so they get its colors. Reopen open apps to see them."
 msgstr ""
-"Låter Flatpak-program läsa ditt tema så att de får dess färger. Öppna redan "
-"körande program på nytt för att se dem."
+"Låter Flatpak-program läsa ditt tema så att de får dess färger. Öppna redan körande program på nytt för att se dem."
 
 #: cheeselooks/app.py:201
 msgid "Flatpak isn't installed."
@@ -474,8 +383,7 @@ msgstr "Äldst"
 msgid "Z–A"
 msgstr "Ö–A"
 
-#: cheeselooks/app.py:250 cheeselooks/app.py:1527 cheeselooks/app.py:982
-#: settings._RULES
+#: cheeselooks/app.py:250 cheeselooks/app.py:1527 cheeselooks/app.py:982 settings._RULES
 msgid "Colors"
 msgstr "Färger"
 
@@ -506,20 +414,16 @@ msgstr ""
 
 #: cheeselooks/app.py:469
 msgid ""
-"Back where you left off: your changes in Custom, not applied yet. Apply puts"
-" them on the desktop."
+"Back where you left off: your changes in Custom, not applied yet. Apply puts them on the desktop."
 msgstr ""
-"Tillbaka där du slutade, med dina ändringar i Anpassat som ännu inte har "
-"verkställts. Verkställ lägger dem på skrivbordet."
+"Tillbaka där du slutade, med dina ändringar i Anpassat som ännu inte har verkställts. Verkställ lägger dem på skrivbordet."
 
 #: cheeselooks/app.py:512
 #, python-brace-format
 msgid ""
-"Cinnamon's Themes settings set the scrollbar width ({px}px), which overrides"
-" this. Turn off “{switch}” there to use this slider."
+"Cinnamon's Themes settings set the scrollbar width ({px}px), which overrides this. Turn off “{switch}” there to use this slider."
 msgstr ""
-"Cinnamons temainställningar anger bredden på rullningslisterna ({px}px) och "
-"har företräde. Stäng av ”{switch}” där för att använda reglaget."
+"Cinnamons temainställningar anger bredden på rullningslisterna ({px}px) och har företräde. Stäng av ”{switch}” där för att använda reglaget."
 
 #: cheeselooks/app.py:549
 msgid "Scan my apps"
@@ -527,11 +431,9 @@ msgstr "Skanna mina program"
 
 #: cheeselooks/app.py:550
 msgid ""
-"Lists the apps on this computer by kind, and whether Theme Roller reaches "
-"them: the answer to “why doesn't this app match?”"
+"Lists the apps on this computer by kind, and whether Theme Roller reaches them: the answer to “why doesn't this app match?”"
 msgstr ""
-"Listar programmen på datorn efter typ och visar om Theme Roller når dem. "
-"Svaret på frågan ”varför matchar inte det här programmet?”"
+"Listar programmen på datorn efter typ och visar om Theme Roller når dem. Svaret på frågan ”varför matchar inte det här programmet?”"
 
 #: cheeselooks/app.py:587
 msgid "On MATE, apps take a new Mode after you log out and back in."
@@ -638,8 +540,7 @@ msgstr "Färger och fullständig stil på"
 #: cheeselooks/app.py:1042
 msgid ". GNOME-style ones also need GNOME-style apps set to Colors"
 msgstr ""
-". För GNOME-program måste program med GNOME-stil också vara inställt på "
-"Färger"
+". För GNOME-program måste program med GNOME-stil också vara inställt på Färger"
 
 #: cheeselooks/app.py:1043
 msgid "Qt apps"
@@ -684,11 +585,9 @@ msgstr "Stäng"
 #: cheeselooks/app.py:1055
 #, python-brace-format
 msgid ""
-"{count} apps in your menu, by kind. Changes show after Apply, in apps opened"
-" afterwards."
+"{count} apps in your menu, by kind. Changes show after Apply, in apps opened afterwards."
 msgstr ""
-"{count} program i din meny, efter typ. Ändringarna syns efter Verkställ i "
-"program som öppnas därefter."
+"{count} program i din meny, efter typ. Ändringarna syns efter Verkställ i program som öppnas därefter."
 
 #: cheeselooks/app.py:1080
 msgid "Take colors out of apps"
@@ -696,20 +595,15 @@ msgstr "Ta bort färger från program"
 
 #: cheeselooks/app.py:1084
 msgid ""
-"Theme Roller's colors are out of your apps. Reopen open apps. The next Apply"
-" puts them back."
+"Theme Roller's colors are out of your apps. Reopen open apps. The next Apply puts them back."
 msgstr ""
-"Theme Rollers färger har tagits bort från dina program. Öppna körande "
-"program på nytt. Nästa gång du klickar på Verkställ läggs färgerna tillbaka."
+"Theme Rollers färger har tagits bort från dina program. Öppna körande program på nytt. Nästa gång du klickar på Verkställ läggs färgerna tillbaka."
 
 #: cheeselooks/app.py:1087
 msgid ""
-"Removes Theme Roller's colors from all apps now. Your settings and the theme"
-" stay; the next Apply puts the colors back."
+"Removes Theme Roller's colors from all apps now. Your settings and the theme stay; the next Apply puts the colors back."
 msgstr ""
-"Tar genast bort Theme Rollers färger från alla program. Dina inställningar "
-"och temat behålls. Nästa gång du klickar på Verkställ läggs färgerna "
-"tillbaka."
+"Tar genast bort Theme Rollers färger från alla program. Dina inställningar och temat behålls. Nästa gång du klickar på Verkställ läggs färgerna tillbaka."
 
 #: cheeselooks/app.py:1097
 msgid "Uninstalling"
@@ -717,11 +611,9 @@ msgstr "Avinstallation"
 
 #: cheeselooks/app.py:1100
 msgid ""
-"Before uninstalling Theme Roller: puts Mint's default theme back and takes "
-"Theme Roller's colors out of your apps"
+"Before uninstalling Theme Roller: puts Mint's default theme back and takes Theme Roller's colors out of your apps"
 msgstr ""
-"Före avinstallation av Theme Roller återställs Mints standardtema och Theme "
-"Rollers färger tas bort från dina program"
+"Före avinstallation av Theme Roller återställs Mints standardtema och Theme Rollers färger tas bort från dina program"
 
 #: cheeselooks/app.py:1104
 msgid "Remove from my desktop…"
@@ -730,11 +622,9 @@ msgstr "Ta bort från mitt skrivbord…"
 #: cheeselooks/app.py:1113
 #, python-brace-format
 msgid ""
-"For a better color picker, with palettes and a magnifier, install <a "
-"href=\"{url}\">xl-Pipette</a>."
+"For a better color picker, with palettes and a magnifier, install <a href=\"{url}\">xl-Pipette</a>."
 msgstr ""
-"Installera en bättre färgväljare med paletter och förstoringsglas, nämligen "
-"<a href=\"{url}\">xl-Pipette</a>."
+"Installera en bättre färgväljare med paletter och förstoringsglas, nämligen <a href=\"{url}\">xl-Pipette</a>."
 
 #: cheeselooks/app.py:1123
 msgid "Install xl-Pipette"
@@ -742,11 +632,9 @@ msgstr "Installera xl-Pipette"
 
 #: cheeselooks/app.py:1139
 msgid ""
-"xl-Pipette comes from the same PPA as Theme Roller. To install it, copy this"
-" into a terminal and press Enter:"
+"xl-Pipette comes from the same PPA as Theme Roller. To install it, copy this into a terminal and press Enter:"
 msgstr ""
-"xl-Pipette kommer från samma PPA som Theme Roller. Kopiera detta till en "
-"terminal och tryck på Enter för att installera:"
+"xl-Pipette kommer från samma PPA som Theme Roller. Kopiera detta till en terminal och tryck på Enter för att installera:"
 
 #: cheeselooks/app.py:1150
 msgid "Copy"
@@ -763,13 +651,9 @@ msgstr "Klistra in i en terminal med Ctrl+Skift+V eller ett mittenklick."
 #: cheeselooks/app.py:1169
 #, python-brace-format
 msgid ""
-"Or, without a terminal: open <b>Software Sources</b>, choose <b>PPAs</b>, "
-"click <b>Add</b> and enter <tt>{ppa}</tt>. Then find xl-Pipette in the "
-"<b>Software Manager</b> and install it."
+"Or, without a terminal: open <b>Software Sources</b>, choose <b>PPAs</b>, click <b>Add</b> and enter <tt>{ppa}</tt>. Then find xl-Pipette in the <b>Software Manager</b> and install it."
 msgstr ""
-"Eller utan terminal, öppna <b>Programvarukällor</b>, välj <b>PPA:er</b>, "
-"klicka på <b>Lägg till</b> och ange <tt>{ppa}</tt>. Sök sedan efter xl-"
-"Pipette i <b>Programhanteraren</b> och installera det."
+"Eller utan terminal, öppna <b>Programvarukällor</b>, välj <b>PPA:er</b>, klicka på <b>Lägg till</b> och ange <tt>{ppa}</tt>. Sök sedan efter xl-Pipette i <b>Programhanteraren</b> och installera det."
 
 #: cheeselooks/app.py:1172
 msgid "Theme Roller uses it as soon as it's installed."
@@ -803,8 +687,7 @@ msgstr "Hämta en accentfärg från valfri bild"
 msgid "Take colors from a picture"
 msgstr "Hämta färger från en bild"
 
-#: cheeselooks/app.py:1213 cheeselooks/app.py:1384 cheeselooks/app.py:2029
-#: cheeselooks/app.py:2087
+#: cheeselooks/app.py:1213 cheeselooks/app.py:1384 cheeselooks/app.py:2029 cheeselooks/app.py:2087
 msgid "Cancel"
 msgstr "Avbryt"
 
@@ -820,8 +703,7 @@ msgstr "Bilder"
 msgid ""
 "Couldn't find your wallpaper (Cinnamon's background setting has no picture)."
 msgstr ""
-"Kunde inte hitta skrivbordsbakgrunden (Cinnamons bakgrundsinställning saknar"
-" bild)."
+"Kunde inte hitta skrivbordsbakgrunden (Cinnamons bakgrundsinställning saknar bild)."
 
 #: cheeselooks/app.py:1232
 #, python-brace-format
@@ -845,13 +727,9 @@ msgstr "{file} har inga färger som är tillräckligt klara för en accentfärg.
 
 #: cheeselooks/app.py:1281
 msgid ""
-"The xl-Cheeselooks theme maker for Linux Mint and the Cinnamon desktop: your"
-" colors and shapes, drawn by a style, for GTK 3 and GTK 4 apps, libadwaita "
-"apps, the Cinnamon panel and menus, and the window borders."
+"The xl-Cheeselooks theme maker for Linux Mint and the Cinnamon desktop: your colors and shapes, drawn by a style, for GTK 3 and GTK 4 apps, libadwaita apps, the Cinnamon panel and menus, and the window borders."
 msgstr ""
-"Temaverktyget xl-Cheeselooks för Linux Mint och skrivbordsmiljön Cinnamon. "
-"Använd dina färger och former med en stil för GTK 3- och GTK 4-program, "
-"libadwaita-program, Cinnamons panel och menyer samt fönsterkanterna."
+"Temaverktyget xl-Cheeselooks för Linux Mint och skrivbordsmiljön Cinnamon. Använd dina färger och former med en stil för GTK 3- och GTK 4-program, libadwaita-program, Cinnamons panel och menyer samt fönsterkanterna."
 
 #: cheeselooks/app.py:1285
 msgid "Website"
@@ -884,29 +762,21 @@ msgstr "Ta bort Theme Roller från skrivbordet?"
 
 #: cheeselooks/app.py:1308
 msgid ""
-"Mint's default theme comes back, Theme Roller's colors leave your apps, and "
-"the theme watcher stops starting at login. Do this before uninstalling Theme"
-" Roller."
+"Mint's default theme comes back, Theme Roller's colors leave your apps, and the theme watcher stops starting at login. Do this before uninstalling Theme Roller."
 msgstr ""
-"Mints standardtema återställs, Theme Rollers färger tas bort från dina "
-"program och temaövervakaren startar inte längre vid inloggning. Gör detta "
-"innan du avinstallerar Theme Roller."
+"Mints standardtema återställs, Theme Rollers färger tas bort från dina program och temaövervakaren startar inte längre vid inloggning. Gör detta innan du avinstallerar Theme Roller."
 
 #: cheeselooks/app.py:1312
 msgid ""
-"Also delete my settings, along with any themes and styles created with Theme"
-" Roller"
+"Also delete my settings, along with any themes and styles created with Theme Roller"
 msgstr ""
-"Radera även mina inställningar och alla teman och stilar som skapats med "
-"Theme Roller"
+"Radera även mina inställningar och alla teman och stilar som skapats med Theme Roller"
 
 #: cheeselooks/app.py:1315
 msgid ""
-"Leaves no trace of Theme Roller in your home folder. Leave this off to pick "
-"up where you left off if you install it again."
+"Leaves no trace of Theme Roller in your home folder. Leave this off to pick up where you left off if you install it again."
 msgstr ""
-"Lämnar inga spår av Theme Roller i din hemkatalog. Låt detta vara avstängt "
-"för att fortsätta där du slutade om du installerar det igen."
+"Lämnar inga spår av Theme Roller i din hemkatalog. Låt detta vara avstängt för att fortsätta där du slutade om du installerar det igen."
 
 #: cheeselooks/app.py:1324
 msgid "Removing… the desktop flickers once while it reloads."
@@ -914,11 +784,9 @@ msgstr "Tar bort… skrivbordet blinkar en gång när det läses in på nytt."
 
 #: cheeselooks/app.py:1333
 msgid ""
-"Theme Roller is off your desktop. You can uninstall it now; Apply puts it "
-"back."
+"Theme Roller is off your desktop. You can uninstall it now; Apply puts it back."
 msgstr ""
-"Theme Roller är borta från skrivbordet. Du kan avinstallera det nu. "
-"Verkställ lägger tillbaka det."
+"Theme Roller är borta från skrivbordet. Du kan avinstallera det nu. Verkställ lägger tillbaka det."
 
 #: cheeselooks/app.py:1336
 #, python-brace-format
@@ -931,13 +799,9 @@ msgstr "Theme Roller är borta från skrivbordet"
 
 #: cheeselooks/app.py:1344
 msgid ""
-"Your settings and your own themes and styles are deleted too, so nothing of "
-"Theme Roller is left in your home folder. You can uninstall it now. Theme "
-"Roller closes."
+"Your settings and your own themes and styles are deleted too, so nothing of Theme Roller is left in your home folder. You can uninstall it now. Theme Roller closes."
 msgstr ""
-"Dina inställningar och egna teman och stilar har också raderats, så inget av"
-" Theme Roller finns kvar i hemkatalogen. Du kan avinstallera det nu. Theme "
-"Roller stängs."
+"Dina inställningar och egna teman och stilar har också raderats, så inget av Theme Roller finns kvar i hemkatalogen. Du kan avinstallera det nu. Theme Roller stängs."
 
 #: cheeselooks/app.py:1364
 msgid "Create a starter style…"
@@ -949,11 +813,9 @@ msgstr "Kontrollera en stilmall…"
 
 #: cheeselooks/app.py:1367
 msgid ""
-"Pick a style.toml: it's checked as Theme Roller reads it, and any problems "
-"are listed with what to fix"
+"Pick a style.toml: it's checked as Theme Roller reads it, and any problems are listed with what to fix"
 msgstr ""
-"Välj en style.toml-fil. Den kontrolleras när Theme Roller läser den och "
-"eventuella problem listas med anvisningar om vad som ska rättas"
+"Välj en style.toml-fil. Den kontrolleras när Theme Roller läser den och eventuella problem listas med anvisningar om vad som ska rättas"
 
 #: cheeselooks/app.py:1374
 msgid "Full documentation (online)"
@@ -1036,26 +898,15 @@ msgstr "{file} har skapats. Redigera den och välj den sedan på fliken Stil."
 
 #: cheeselooks/app.py:1444
 msgid ""
-"Share a theme as one file (.xltheme). It holds every setting, the theme's "
-"name, the version of Theme Roller it was made with, and your style when the "
-"theme uses one of your own, so the person importing it gets exactly your "
-"look."
+"Share a theme as one file (.xltheme). It holds every setting, the theme's name, the version of Theme Roller it was made with, and your style when the theme uses one of your own, so the person importing it gets exactly your look."
 msgstr ""
-"Dela ett tema som en enda fil (.xltheme). Den innehåller alla inställningar,"
-" temats namn, versionen av Theme Roller som det skapades med och din stil om"
-" temat använder en egen. Då får den som importerar temat exakt ditt "
-"utseende."
+"Dela ett tema som en enda fil (.xltheme). Den innehåller alla inställningar, temats namn, versionen av Theme Roller som det skapades med och din stil om temat använder en egen. Då får den som importerar temat exakt ditt utseende."
 
 #: cheeselooks/app.py:1451
 msgid ""
-"Only themes made with Theme Roller (.xltheme files) can be imported. Themes "
-"installed on your computer, in ~/.themes or /usr/share/themes, can't: "
-"they're finished style sheets, with no settings for Theme Roller to read."
+"Only themes made with Theme Roller (.xltheme files) can be imported. Themes installed on your computer, in ~/.themes or /usr/share/themes, can't: they're finished style sheets, with no settings for Theme Roller to read."
 msgstr ""
-"Endast teman skapade med Theme Roller (.xltheme-filer) kan importeras. Teman"
-" installerade på datorn i ~/.themes eller /usr/share/themes kan inte "
-"importeras. De är färdiga stilmallar utan inställningar som Theme Roller kan"
-" läsa."
+"Endast teman skapade med Theme Roller (.xltheme-filer) kan importeras. Teman installerade på datorn i ~/.themes eller /usr/share/themes kan inte importeras. De är färdiga stilmallar utan inställningar som Theme Roller kan läsa."
 
 #: cheeselooks/app.py:1456
 msgid "Export the current theme…"
@@ -1237,17 +1088,14 @@ msgstr "<b>{name}</b> mappstil"
 #, python-brace-format
 msgid "Put every tab back to {theme}. Your latest changes stay in Custom."
 msgstr ""
-"Återställ alla flikar till {theme}. Dina senaste ändringar finns kvar i "
-"Anpassat."
+"Återställ alla flikar till {theme}. Dina senaste ändringar finns kvar i Anpassat."
 
 #: cheeselooks/app.py:1971
 #, python-brace-format
 msgid ""
-"Put Global back to {theme}. Other tabs keep what you set there, but colors "
-"on “Follow theme” and shapes that follow Global change with it."
+"Put Global back to {theme}. Other tabs keep what you set there, but colors on “Follow theme” and shapes that follow Global change with it."
 msgstr ""
-"Återställ Globalt till {theme}. Övriga flikar behåller sina inställningar, "
-"men färger som följer temat och former som följer Globalt ändras med det."
+"Återställ Globalt till {theme}. Övriga flikar behåller sina inställningar, men färger som följer temat och former som följer Globalt ändras med det."
 
 #: cheeselooks/app.py:1975
 #, python-brace-format
@@ -1263,8 +1111,7 @@ msgstr "Tema: {theme}"
 #, python-brace-format
 msgid "Every tab reset to {theme}. Your latest changes are still in Custom."
 msgstr ""
-"Alla flikar har återställts till {theme}. Dina senaste ändringar finns kvar "
-"i Anpassat."
+"Alla flikar har återställts till {theme}. Dina senaste ändringar finns kvar i Anpassat."
 
 #: cheeselooks/app.py:2024
 #, python-brace-format
@@ -1284,8 +1131,7 @@ msgstr "Spara"
 msgid ""
 "Name your theme. It uses the style “{style}” and all your current settings."
 msgstr ""
-"Ge ditt tema ett namn. Det använder stilen ”{style}” och alla dina nuvarande"
-" inställningar."
+"Ge ditt tema ett namn. Det använder stilen ”{style}” och alla dina nuvarande inställningar."
 
 #: cheeselooks/app.py:2052
 #, python-brace-format
@@ -1297,8 +1143,7 @@ msgstr "Kopia av {theme}"
 msgid ""
 "Up to {count} characters. Built-in themes can't be replaced; your own can."
 msgstr ""
-"Högst {count} tecken. Inbyggda teman kan inte ersättas, men dina egna kan "
-"det."
+"Högst {count} tecken. Inbyggda teman kan inte ersättas, men dina egna kan det."
 
 #: cheeselooks/app.py:2068
 #, python-brace-format
@@ -1406,11 +1251,9 @@ msgstr "”{theme}” är ett av Theme Rollers inbyggda teman."
 #: cheeselooks/app.py:2261
 #, python-brace-format
 msgid ""
-"Built-in themes can't be replaced. Keep both (the one you're importing is "
-"saved as “{copy}”), or skip it."
+"Built-in themes can't be replaced. Keep both (the one you're importing is saved as “{copy}”), or skip it."
 msgstr ""
-"Inbyggda teman kan inte ersättas. Behåll båda (det importerade sparas som "
-"”{copy}”) eller hoppa över det."
+"Inbyggda teman kan inte ersättas. Behåll båda (det importerade sparas som ”{copy}”) eller hoppa över det."
 
 #: cheeselooks/app.py:2264
 #, python-brace-format
@@ -1420,11 +1263,9 @@ msgstr "Du har redan ett tema som heter ”{theme}”."
 #: cheeselooks/app.py:2265
 #, python-brace-format
 msgid ""
-"Replace yours with the one you're importing (its style too), or keep both: "
-"the new one is saved as “{copy}”."
+"Replace yours with the one you're importing (its style too), or keep both: the new one is saved as “{copy}”."
 msgstr ""
-"Ersätt ditt tema med det importerade (inklusive stilen), eller behåll båda. "
-"Det nya sparas som ”{copy}”."
+"Ersätt ditt tema med det importerade (inklusive stilen), eller behåll båda. Det nya sparas som ”{copy}”."
 
 #: cheeselooks/app.py:2270
 msgid "Skip"
@@ -1486,8 +1327,7 @@ msgstr "Återställningen misslyckades: {problem}"
 msgid ""
 "The previous theme is back on the desktop. Your settings here are unchanged."
 msgstr ""
-"Det förra temat är tillbaka på skrivbordet. Dina inställningar här är "
-"oförändrade."
+"Det förra temat är tillbaka på skrivbordet. Dina inställningar här är oförändrade."
 
 #: cheeselooks/appscan.py:395
 msgid "GNOME runtime"
@@ -1499,13 +1339,9 @@ msgstr "KDE-körmiljö"
 
 #: cheeselooks/editor.py:250
 msgid ""
-"Gives Xed, gedit and Meld a color scheme from your theme, mainly for syntax "
-"colors and highlights. Most editors' own schemes follow your theme too. "
-"Reopen them to see changes."
+"Gives Xed, gedit and Meld a color scheme from your theme, mainly for syntax colors and highlights. Most editors' own schemes follow your theme too. Reopen them to see changes."
 msgstr ""
-"Ger Xed, gedit och Meld ett färgschema från ditt tema, främst för "
-"syntaxfärger och markeringar. De flesta redigerarnas egna scheman följer "
-"också temat. Öppna dem på nytt för att se ändringarna."
+"Ger Xed, gedit och Meld ett färgschema från ditt tema, främst för syntaxfärger och markeringar. De flesta redigerarnas egna scheman följer också temat. Öppna dem på nytt för att se ändringarna."
 
 #: cheeselooks/icons.py:63
 msgid "Racing stripes"
@@ -1513,14 +1349,9 @@ msgstr "Tävlingsränder"
 
 #: cheeselooks/icons.py:64
 msgid ""
-"Binders in your colors: the folder color follows your accent. Racing stripes"
-" are off until you pick a color for them; No stripes takes them off again. "
-"Every other icon stays as in your current icon theme. Apply to use them."
+"Binders in your colors: the folder color follows your accent. Racing stripes are off until you pick a color for them; No stripes takes them off again. Every other icon stays as in your current icon theme. Apply to use them."
 msgstr ""
-"Mappar i dina färger: mappfärgen följer accentfärgen. Tävlingsränderna är "
-"avstängda tills du väljer en färg för dem. Med Inga ränder stängs de av "
-"igen. Alla andra ikoner förblir som i ditt nuvarande ikontema. Klicka på "
-"Verkställ för att använda dem."
+"Mappar i dina färger: mappfärgen följer accentfärgen. Tävlingsränderna är avstängda tills du väljer en färg för dem. Med Inga ränder stängs de av igen. Alla andra ikoner förblir som i ditt nuvarande ikontema. Klicka på Verkställ för att använda dem."
 
 #: cheeselooks/icons.py:71
 msgid "Wavy lines"
@@ -1528,16 +1359,9 @@ msgstr "Vågiga linjer"
 
 #: cheeselooks/icons.py:72
 msgid ""
-"Binders in your colors: the folder color follows your accent, and the wavy "
-"lines a darker shade of it. Choose either and both keep their colors from "
-"then on; Reset Icons follows the theme again. Every other icon stays as in "
-"your current icon theme. Apply to use them."
+"Binders in your colors: the folder color follows your accent, and the wavy lines a darker shade of it. Choose either and both keep their colors from then on; Reset Icons follows the theme again. Every other icon stays as in your current icon theme. Apply to use them."
 msgstr ""
-"Mappar i dina färger: mappfärgen följer accentfärgen och de vågiga linjerna "
-"får en mörkare nyans av den. Väljer du någon av färgerna låses båda "
-"färgerna. Med Återställ ikoner följer de temat igen. Alla andra ikoner "
-"förblir som i ditt nuvarande ikontema. Klicka på Verkställ för att använda "
-"dem."
+"Mappar i dina färger: mappfärgen följer accentfärgen och de vågiga linjerna får en mörkare nyans av den. Väljer du någon av färgerna låses båda färgerna. Med Återställ ikoner följer de temat igen. Alla andra ikoner förblir som i ditt nuvarande ikontema. Klicka på Verkställ för att använda dem."
 
 #: cheeselooks/qt.py:553
 #, python-brace-format
@@ -1556,13 +1380,9 @@ msgstr ""
 
 #: cheeselooks/qt.py:566
 msgid ""
-"The first time, log out and back in to see your colors in Qt apps; after "
-"that, reopening them is enough. If you had your own Qt setup, it's saved and"
-" comes back when this is off."
+"The first time, log out and back in to see your colors in Qt apps; after that, reopening them is enough. If you had your own Qt setup, it's saved and comes back when this is off."
 msgstr ""
-"Första gången behöver du logga ut och in igen för att se dina färger i Qt-"
-"programmen. Därefter räcker det att öppna dem på nytt. Om du hade en egen "
-"Qt-konfiguration sparas den och återkommer när detta stängs av."
+"Första gången behöver du logga ut och in igen för att se dina färger i Qt-programmen. Därefter räcker det att öppna dem på nytt. Om du hade en egen Qt-konfiguration sparas den och återkommer när detta stängs av."
 
 #: cheeselooks/qt.py:573
 msgid "Needs qt5ct: sudo apt install qt5ct"
@@ -1612,12 +1432,9 @@ msgstr "{file} är inte en temafil för Theme Roller"
 #: cheeselooks/themes.py:347
 #, python-brace-format
 msgid ""
-"This theme was made with a newer Theme Roller ({version}). Some of it may "
-"not show as intended; updating Theme Roller is recommended."
+"This theme was made with a newer Theme Roller ({version}). Some of it may not show as intended; updating Theme Roller is recommended."
 msgstr ""
-"Detta tema skapades med en nyare version av Theme Roller ({version}). Vissa "
-"delar kanske inte visas som avsett. Vi rekommenderar att du uppdaterar Theme"
-" Roller."
+"Detta tema skapades med en nyare version av Theme Roller ({version}). Vissa delar kanske inte visas som avsett. Vi rekommenderar att du uppdaterar Theme Roller."
 
 #: cheeselooks/themes.py:352
 #, python-brace-format
@@ -1629,11 +1446,9 @@ msgstr ""
 #: cheeselooks/themes.py:360
 #, python-brace-format
 msgid ""
-"You already have a style folder “{folder}”: kept yours, so the theme uses "
-"your copy of that style."
+"You already have a style folder “{folder}”: kept yours, so the theme uses your copy of that style."
 msgstr ""
-"Du har redan en stilkatalog ”{folder}”. Din behölls, så temat använder din "
-"kopia av stilen."
+"Du har redan en stilkatalog ”{folder}”. Din behölls, så temat använder din kopia av stilen."
 
 #: cheeselooks/themes.py:369
 msgid "the theme file contains an unsafe path"

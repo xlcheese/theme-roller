@@ -2568,7 +2568,7 @@ class RenderAndInstallTests(unittest.TestCase):
         wanted = set(upd.marked()) | set(upd.built_labels())
         wanted.discard("")
         langs = sorted(p.stem for p in (REPO / "po").glob("*.po"))
-        self.assertEqual(langs, ["de", "es", "fr", "it", "nl", "pt_BR", "ru"])
+        self.assertEqual(langs, ["de", "es", "fr", "it", "nl", "pt_BR", "ru", "sv"])
         for lang in langs:
             table = i18n.read_po(REPO / "po" / f"{lang}.po")
             self.assertEqual(wanted - set(table), set(), f"{lang}: untranslated")

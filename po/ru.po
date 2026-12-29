@@ -1250,7 +1250,8 @@ msgstr "«{theme}» — одна из встроенных тем Theme Roller."
 #, python-brace-format
 msgid ""
 "Built-in themes can't be replaced. Keep both (the one you're importing is saved as “{copy}”), or skip it."
-msgstr "Встроенные темы нельзя заменить. Оставьте обе (импортируемая сохранится как «{copy}») или пропустите её."
+msgstr ""
+"Встроенные темы нельзя заменить. Оставьте обе (импортируемая сохранится как «{copy}») или пропустите её."
 
 #: cheeselooks/app.py:2264
 #, python-brace-format
@@ -1261,7 +1262,8 @@ msgstr "У вас уже есть тема «{theme}»."
 #, python-brace-format
 msgid ""
 "Replace yours with the one you're importing (its style too), or keep both: the new one is saved as “{copy}”."
-msgstr "Замените свою импортируемой (вместе со стилем) или оставьте обе: новая сохранится как «{copy}»."
+msgstr ""
+"Замените свою импортируемой (вместе со стилем) или оставьте обе: новая сохранится как «{copy}»."
 
 #: cheeselooks/app.py:2270
 msgid "Skip"
